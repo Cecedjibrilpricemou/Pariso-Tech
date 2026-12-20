@@ -19,6 +19,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { RequestsQueryDto } from './dto/admin-request.dto.js';
 import { ANSWERS_DTOS } from './dto/answers.dto.js';
 import type { SubmitRequestDto } from './dto/submit-request.dto.js';
+import { requestReference } from './reference.js';
 
 /** Une démo se réserve au moins 2 heures à l'avance, au plus 60 jours. */
 export const BOOKING_MIN_NOTICE_MS = 2 * 60 * 60 * 1000;
@@ -42,8 +43,8 @@ const isUniqueViolation = (error: unknown) =>
   error instanceof Prisma.PrismaClientKnownRequestError &&
   error.code === 'P2002';
 
-/** Référence courte donnée à l'internaute : 8 premiers caractères. */
-const reference = (id: string) => id.slice(0, 8).toUpperCase();
+/** Référence courte donnée à l'internaute (voir reference.ts). */
+const reference = requestReference;
 
 @Injectable()
 export class RequestsService {

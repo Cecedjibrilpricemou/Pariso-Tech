@@ -50,7 +50,7 @@ describe('Demandes, créneaux et statistiques (e2e)', () => {
       prisma.service.create({
         data: {
           slug: 'dev-web',
-          title: { fr: 'Développement web' },
+          title: { fr: 'Développement web', en: 'Web development' },
           description: { fr: 'd' },
         },
       }),
@@ -98,6 +98,21 @@ describe('Demandes, créneaux et statistiques (e2e)', () => {
   afterAll(async () => {
     await deleteAdmin(prisma, adminId);
     await app.close();
+  });
+
+  it('donne au formulaire les listes à proposer, sans les éléments masqués', async () => {
+    const res = await visitor
+      .get('/api/public/request-options?locale=en')
+      .expect(200);
+    expect(res.body.products).toEqual([
+      { id: productId, slug: 'keneya', name: 'Keneya', kind: 'APPLICATION' },
+    ]);
+    expect(res.body.services).toEqual([
+      { id: serviceId, slug: 'dev-web', title: 'Web development' },
+    ]);
+    expect(res.body.jobs).toEqual([
+      { id: jobOfferId, slug: 'dev-vue', title: 'Développeur Vue' },
+    ]);
   });
 
   describe('démo avec réservation de créneau', () => {

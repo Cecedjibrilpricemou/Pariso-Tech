@@ -2,6 +2,8 @@
 import type { Service } from '#shared/types/site';
 
 defineProps<{ items: Service[] }>();
+const { t } = useI18n();
+const localePath = useLocalePath();
 </script>
 
 <template>
@@ -15,6 +17,12 @@ defineProps<{ items: Service[] }>();
       </span>
       <h3 class="text-xl">{{ service.title }}</h3>
       <p v-if="service.description" class="mt-3 text-ardoise">{{ service.description }}</p>
+      <NuxtLink
+        :to="localePath({ name: 'demande', query: { type: 'devis', service: service.slug } })"
+        class="mt-4 inline-block font-medium underline underline-offset-4 hover:text-ardoise"
+      >
+        {{ t('request.quoteService') }}<span class="sr-only"> : {{ service.title }}</span>
+      </NuxtLink>
     </li>
   </ul>
 </template>

@@ -112,8 +112,158 @@
   },
   "request": {
     "title": "Make a request",
-    "soon": "The online form opens very soon: demo, quote, partnership, support or job application.",
-    "meanwhile": "In the meantime, contact us directly."
+    "lead": "Demo, quote, partnership, support or job application: tell us what you need and we will reply on WhatsApp or by email.",
+    "optional": "optional",
+    "typeLegend": "Your request is about",
+    "types": {
+      "DEMO": {
+        "label": "A demo",
+        "hint": "See one of our platforms in action"
+      },
+      "QUOTE": {
+        "label": "A quote",
+        "hint": "Price a website, an app or software"
+      },
+      "PARTNERSHIP": {
+        "label": "A partnership",
+        "hint": "Build something together"
+      },
+      "SUPPORT": {
+        "label": "Support",
+        "hint": "An issue with one of our apps"
+      },
+      "APPLICATION": {
+        "label": "A job application",
+        "hint": "Join the team"
+      }
+    },
+    "needTitle": "Your needs",
+    "contactTitle": "Your contact details",
+    "fields": {
+      "select": "Choose…",
+      "demoProduct": "Platform to discover",
+      "productUndecided": "Not sure yet",
+      "supportProduct": "App concerned",
+      "organizationSize": "Size of your organisation",
+      "projectType": "Project type",
+      "service": "Service",
+      "serviceNone": "No preference",
+      "budget": "Expected budget",
+      "budgetHint": "A range is enough, for example 20 to 30 million GNF.",
+      "deadline": "Desired timeline",
+      "partnershipType": "Partnership type",
+      "organizationWebsite": "Your organisation’s website",
+      "urgency": "Urgency",
+      "job": "Position",
+      "jobSpontaneous": "Open application",
+      "applicationHint": "Attach your CV, or else a link to your LinkedIn profile or portfolio.",
+      "cv": "CV",
+      "cvHint": "PDF, 5 MB maximum.",
+      "cvSize": "{size} MB",
+      "cvRemove": "Remove",
+      "linkedinUrl": "LinkedIn profile",
+      "portfolioUrl": "Portfolio or GitHub",
+      "fullName": "Full name",
+      "companyName": "Company or organisation",
+      "channel": "How would you like to receive our reply?",
+      "phone": "WhatsApp number",
+      "phoneHint": "With the country code, for example +224 620 00 00 00.",
+      "email": "Email address"
+    },
+    "channels": {
+      "WHATSAPP": "On WhatsApp",
+      "EMAIL": "By email"
+    },
+    "message": {
+      "DEMO": "What you would like to see",
+      "QUOTE": "Describe your project",
+      "PARTNERSHIP": "Present your proposal",
+      "SUPPORT": "Describe the problem",
+      "APPLICATION": "Why you want to join"
+    },
+    "choices": {
+      "organizationSize": {
+        "1-10": "1 to 10 people",
+        "11-50": "11 to 50 people",
+        "51-200": "51 to 200 people",
+        "200+": "More than 200 people"
+      },
+      "projectType": {
+        "site_web": "Website",
+        "application_mobile": "Mobile app",
+        "plateforme": "Online platform",
+        "logiciel_sur_mesure": "Custom software",
+        "autre": "Other"
+      },
+      "deadline": {
+        "urgent": "Urgent",
+        "1_3_mois": "1 to 3 months",
+        "3_6_mois": "3 to 6 months",
+        "flexible": "No fixed date"
+      },
+      "partnershipType": {
+        "commercial": "Commercial",
+        "technique": "Technical",
+        "investissement": "Investment",
+        "distribution": "Distribution",
+        "autre": "Other"
+      },
+      "urgency": {
+        "basse": "Low",
+        "normale": "Normal",
+        "haute": "High",
+        "bloquante": "Blocking"
+      }
+    },
+    "slots": {
+      "title": "Pick a time slot",
+      "timezone": "Conakry time (GMT).",
+      "day": "Day",
+      "time": "Time",
+      "none": "None of these slots work for me: suggest a date.",
+      "empty": "No free slots right now: we will suggest a date.",
+      "loading": "Loading time slots…",
+      "loadError": "The time slots could not be loaded.",
+      "retry": "Try again"
+    },
+    "errors": {
+      "type": "Choose the type of your request.",
+      "required": "This field is required.",
+      "choose": "Choose an option.",
+      "phone": "Invalid number: include the country code, for example +224 620 00 00 00.",
+      "email": "Invalid email address.",
+      "url": "Invalid link, for example https://linkedin.com/in/your-name.",
+      "cvType": "The CV must be a PDF file.",
+      "cvSize": "The file is larger than 5 MB.",
+      "cvOrLink": "Attach a CV or add a LinkedIn or portfolio link.",
+      "slotTaken": "This slot was just booked. Choose another one.",
+      "summary": "The form has one error. | The form has {n} errors."
+    },
+    "submit": "Send my request",
+    "sending": "Sending…",
+    "privacy": "Your information is only used to handle your request.",
+    "sent": {
+      "title": "Request sent",
+      "reference": "Reference",
+      "keep": "Keep this reference: it lets us find your request.",
+      "appointment": "Your demo is booked for {date}.",
+      "replyWhatsapp": "We will reply on WhatsApp at {phone}.",
+      "replyEmail": "We will reply by email at {email}.",
+      "home": "Back to home",
+      "another": "Make another request"
+    },
+    "aside": {
+      "label": "How it works",
+      "title": "How it works",
+      "directTitle": "Prefer to write directly?",
+      "directText": "Our team also reads WhatsApp and email."
+    },
+    "steps": {
+      "send": "You describe what you need.",
+      "study": "Our team looks into it.",
+      "reply": "We reply through the channel you chose."
+    },
+    "quoteService": "Request a quote"
   },
   "careers": {
     "title": "Careers",

@@ -198,6 +198,38 @@ export class SiteService {
     };
   }
 
+  /** Listes du formulaire « Faire une demande » (identifiants à renvoyer). */
+  async requestOptions(locale: Locale) {
+    const [products, services, jobs] = await Promise.all([
+      this.prisma.product.findMany({
+        ...VISIBLE,
+        select: { id: true, slug: true, name: true, kind: true },
+      }),
+      this.prisma.service.findMany({
+        ...VISIBLE,
+        select: { id: true, slug: true, title: true },
+      }),
+      this.prisma.jobOffer.findMany({
+        where: { isOpen: true },
+        orderBy: { publishedAt: 'desc' },
+        select: { id: true, slug: true, title: true },
+      }),
+    ]);
+    return {
+      products,
+      services: services.map((s) => ({
+        id: s.id,
+        slug: s.slug,
+        title: localize(s.title, locale),
+      })),
+      jobs: jobs.map((j) => ({
+        id: j.id,
+        slug: j.slug,
+        title: localize(j.title, locale),
+      })),
+    };
+  }
+
   /** Pages publiques à déclarer aux moteurs de recherche (sitemap.xml). */
   async sitemap() {
     const slugAndDate = { slug: true, updatedAt: true } as const;
