@@ -50,10 +50,57 @@ npm run dev:web        # Site sur http://localhost:3000
 - Il n'y a aucun lien de connexion sur le site.
 - Vérification : `npm run typecheck -w web`, puis `npm run build -w web`.
 
-> Windows avec le « contrôle intelligent des applications » activé : Windows
-> peut bloquer un module natif récent (par exemple `oxc-transform`), et
-> `nuxt dev` s'arrête sur « Cannot find native binding ». Ce n'est pas un défaut
-> du projet : le site se construit normalement sous Linux (CI, production).
+### Pages publiques
+
+| Page | Français | Anglais |
+|---|---|---|
+| Accueil (blocs dans l'ordre du back office) | `/` | `/en` |
+| Fiche d'une plateforme ou application | `/plateformes/<slug>` | `/en/platforms/<slug>` |
+| Réalisation | `/realisations/<slug>` | `/en/projects/<slug>` |
+| Actualités, article | `/actualites`, `/actualites/<slug>` | `/en/news`, `/en/news/<slug>` |
+| Carrières, offre | `/carrieres`, `/carrieres/<slug>` | `/en/careers`, `/en/careers/<slug>` |
+| Faire une demande (formulaire au lot 9) | `/demande` | `/en/request` |
+
+- Un bloc de l'accueil masqué ou vide n'est pas affiché ; le bloc « Avis »
+  reste visible même sans avis, pour permettre d'en laisser un.
+- Les avis déposés sur le site attendent la validation du back office.
+- Les articles s'écrivent en Markdown (le HTML brut est ignoré). Les autres
+  textes longs sont du texte simple : une ligne vide crée un paragraphe.
+- Icônes des services et des valeurs, à saisir par leur nom : `code`, `mobile`,
+  `web`, `security`, `payment`, `card`, `server`, `cloud`, `data`, `chart`,
+  `design`, `support`, `team`, `partnership`, `idea`, `launch`, `care`,
+  `goal`, `education`, `health`, `privacy`, `quality`.
+- Vidéos des témoignages (YouTube, Vimeo) : chargées seulement quand le
+  visiteur clique sur « Voir le témoignage vidéo ».
+- Statistiques : chaque page vue est comptée (chemin et langue, sans cookie).
+
+### Référencement
+
+- Titre, description et aperçu de partage (Open Graph) sur chaque page ;
+  image par défaut `apps/web/public/og-image.png`.
+- Lien canonique et versions FR/EN (`hreflang`) générés automatiquement.
+- `/sitemap.xml` (pages publiques dans les deux langues, avec leur date) et
+  `/robots.txt`, construits à partir de l'API.
+- Données structurées : entreprise (accueil), article, offre d'emploi.
+- Anti-robots des formulaires : renseigner `NUXT_PUBLIC_TURNSTILE_SITE_KEY`
+  (site) avec `TURNSTILE_SECRET` (API). Vides en local : pas de vérification.
+
+### Windows avec le « contrôle intelligent des applications »
+
+Windows peut bloquer un module natif récent (par exemple `oxc-transform`) :
+`nuxt dev` s'arrête alors sur « Cannot find native binding ». Ce n'est pas un
+défaut du projet (le site se construit normalement sous Linux : CI, production),
+et `npm install` va quand même jusqu'au bout. Dans ce cas, lancer le site dans
+Docker, l'API restant sous Windows :
+
+```bash
+npm run dev:api          # premier terminal
+npm run dev:web:docker   # second terminal : site sur http://127.0.0.1:3000
+```
+
+Les modifications de fichiers sont prises en compte en direct. Le premier
+lancement installe les modules dans des volumes Docker (quelques minutes).
+Après une modification de `nuxt.config.ts`, relancer la commande.
 
 ## API
 

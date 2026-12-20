@@ -1,4 +1,4 @@
-import type { SiteSettings, SocialNetwork } from '~/types/site';
+import type { SiteSettings, SocialNetwork } from '#shared/types/site';
 
 const SOCIAL_LABELS: Record<SocialNetwork, string> = {
   facebook: 'Facebook',

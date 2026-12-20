@@ -51,6 +51,11 @@ const year = new Date().getFullYear();
             </NuxtLink>
           </li>
           <li>
+            <NuxtLink :to="localePath('actualites')" class="hover:text-white">
+              {{ t('footer.news') }}
+            </NuxtLink>
+          </li>
+          <li>
             <NuxtLink :to="localePath('carrieres')" class="hover:text-white">
               {{ t('footer.careers') }}
             </NuxtLink>
