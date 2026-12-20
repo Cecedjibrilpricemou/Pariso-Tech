@@ -3,10 +3,13 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AdminModule } from './admin/admin.module.js';
+import { AnalyticsModule } from './analytics/analytics.js';
+import { AppointmentsModule } from './appointments/appointments.js';
 import { AuditModule } from './audit/audit.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { SessionGuard } from './auth/session.guard.js';
 import { CareersModule } from './careers/careers.js';
+import { AntiSpamModule } from './common/anti-spam/anti-spam.module.js';
 import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter.js';
 import {
   type EnvironmentVariables,
@@ -15,11 +18,13 @@ import {
 import { ContentModule } from './content/content.module.js';
 import { HealthController } from './health/health.controller.js';
 import { MediaModule } from './media/media.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 import { PartnersModule } from './partners/partners.js';
 import { PostsModule } from './posts/posts.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProductsModule } from './products/products.js';
 import { ProjectsModule } from './projects/projects.js';
+import { RequestsModule } from './requests/requests.module.js';
 import { ReviewsModule } from './reviews/reviews.js';
 import { SiteModule } from './site/site.controller.js';
 import { TestimonialsModule } from './testimonials/testimonials.js';
@@ -48,6 +53,8 @@ import { TestimonialsModule } from './testimonials/testimonials.js';
     }),
     PrismaModule,
     AuditModule,
+    AntiSpamModule,
+    NotificationsModule,
     AuthModule,
     AdminModule,
     MediaModule,
@@ -60,6 +67,9 @@ import { TestimonialsModule } from './testimonials/testimonials.js';
     PostsModule,
     CareersModule,
     SiteModule,
+    RequestsModule,
+    AppointmentsModule,
+    AnalyticsModule,
   ],
   controllers: [HealthController],
   providers: [
