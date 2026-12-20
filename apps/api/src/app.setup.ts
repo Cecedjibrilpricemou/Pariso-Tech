@@ -13,7 +13,8 @@ export const API_PREFIX = 'api';
  * préfixe /api, en-têtes de sécurité, CORS, cookies, validation, Swagger.
  */
 export function configureApp(app: INestApplication) {
-  const config = app.get<ConfigService<EnvironmentVariables, true>>(ConfigService);
+  const config =
+    app.get<ConfigService<EnvironmentVariables, true>>(ConfigService);
   const expressApp = app as NestExpressApplication;
 
   // Derrière Caddy : l'adresse IP réelle vient de X-Forwarded-For.

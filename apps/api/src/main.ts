@@ -9,7 +9,8 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   configureApp(app);
 
-  const config = app.get<ConfigService<EnvironmentVariables, true>>(ConfigService);
+  const config =
+    app.get<ConfigService<EnvironmentVariables, true>>(ConfigService);
   const port = config.get('PORT', { infer: true });
   await app.listen(port);
 
