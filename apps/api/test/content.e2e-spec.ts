@@ -501,4 +501,13 @@ describe('Contenus et médias (e2e)', () => {
     ).toHaveLength(0);
     await visitor.get('/api/public/jobs/developpeur-vue-js').expect(404);
   });
+
+  it('sitemap : seulement les pages publiques, avec leur date', async () => {
+    const res = await visitor.get('/api/public/sitemap').expect(200);
+    const slugs = (list: { slug: string }[]) => list.map((x) => x.slug);
+    expect(slugs(res.body.posts)).toContain('lancement-de-keneya');
+    expect(slugs(res.body.jobs)).not.toContain('developpeur-vue-js');
+    expect(res.body.posts[0].updatedAt).toBeTruthy();
+    expect(res.body.homeUpdatedAt).toBeTruthy();
+  });
 });

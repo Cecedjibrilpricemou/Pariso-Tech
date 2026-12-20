@@ -198,6 +198,38 @@ export class SiteService {
     };
   }
 
+  /** Pages publiques à déclarer aux moteurs de recherche (sitemap.xml). */
+  async sitemap() {
+    const slugAndDate = { slug: true, updatedAt: true } as const;
+    const [home, products, projects, posts, jobs] = await Promise.all([
+      this.prisma.homeSection.aggregate({ _max: { updatedAt: true } }),
+      this.prisma.product.findMany({
+        where: { isVisible: true },
+        select: slugAndDate,
+      }),
+      this.prisma.project.findMany({
+        where: { isVisible: true },
+        select: slugAndDate,
+      }),
+      this.prisma.post.findMany({
+        where: publishedPosts(),
+        orderBy: { publishedAt: 'desc' },
+        select: slugAndDate,
+      }),
+      this.prisma.jobOffer.findMany({
+        where: { isOpen: true },
+        select: slugAndDate,
+      }),
+    ]);
+    return {
+      homeUpdatedAt: home._max.updatedAt,
+      products,
+      projects,
+      posts,
+      jobs,
+    };
+  }
+
   /** Note moyenne, nombre d'avis publiés et les 6 plus récents. */
   async reviewsSummary() {
     const where = { status: ReviewStatus.PUBLISHED };

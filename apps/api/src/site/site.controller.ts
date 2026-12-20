@@ -36,6 +36,12 @@ export class SiteController {
     return this.site.settings();
   }
 
+  @Get('sitemap')
+  @Header('Cache-Control', 'public, max-age=300')
+  sitemap() {
+    return this.site.sitemap();
+  }
+
   @Get('home')
   @Header('Cache-Control', 'public, max-age=60')
   home(@Query() query: LocaleQueryDto) {
