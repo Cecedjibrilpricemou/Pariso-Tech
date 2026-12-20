@@ -71,6 +71,18 @@ export class EnvironmentVariables {
   })
   TOTP_ENCRYPTION_KEY: string;
 
+  /** Dossier des fichiers envoyés (images). Monté sur un volume en production. */
+  @IsString()
+  UPLOADS_DIR = 'storage/uploads';
+
+  /** Limite globale de requêtes par minute et par adresse IP. */
+  @Transform(({ value }) =>
+    value === undefined || value === '' ? undefined : Number(value),
+  )
+  @IsInt()
+  @Min(10)
+  THROTTLE_LIMIT = 120;
+
   /** Cookies en HTTPS uniquement. Activé par défaut en production. */
   @IsOptional()
   @Transform(toBoolean)

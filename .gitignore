@@ -31,3 +31,6 @@ Thumbs.db
 
 # Client Prisma généré (npm run db:generate)
 apps/api/src/generated/
+
+# Fichiers envoyés par le back office
+apps/api/storage/

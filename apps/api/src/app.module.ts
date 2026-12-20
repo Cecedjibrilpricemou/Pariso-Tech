@@ -1,15 +1,28 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AdminModule } from './admin/admin.module.js';
 import { AuditModule } from './audit/audit.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { SessionGuard } from './auth/session.guard.js';
+import { CareersModule } from './careers/careers.js';
 import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter.js';
-import { validateEnv } from './config/env.validation.js';
+import {
+  type EnvironmentVariables,
+  validateEnv,
+} from './config/env.validation.js';
+import { ContentModule } from './content/content.module.js';
 import { HealthController } from './health/health.controller.js';
+import { MediaModule } from './media/media.module.js';
+import { PartnersModule } from './partners/partners.js';
+import { PostsModule } from './posts/posts.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { ProductsModule } from './products/products.js';
+import { ProjectsModule } from './projects/projects.js';
+import { ReviewsModule } from './reviews/reviews.js';
+import { SiteModule } from './site/site.controller.js';
+import { TestimonialsModule } from './testimonials/testimonials.js';
 
 @Module({
   imports: [
@@ -19,15 +32,34 @@ import { PrismaModule } from './prisma/prisma.module.js';
       ignoreEnvFile: true,
       validate: validateEnv,
     }),
-    // Limite globale : 120 requêtes par minute et par adresse IP.
-    // La connexion a sa propre limite, plus stricte.
-    ThrottlerModule.forRoot({
-      throttlers: [{ name: 'default', ttl: 60_000, limit: 120 }],
+    // Limite globale par minute et par adresse IP (THROTTLE_LIMIT, 120 par défaut).
+    // La connexion et les formulaires publics ont leurs propres limites.
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<EnvironmentVariables, true>) => ({
+        throttlers: [
+          {
+            name: 'default',
+            ttl: 60_000,
+            limit: config.get('THROTTLE_LIMIT', { infer: true }),
+          },
+        ],
+      }),
     }),
     PrismaModule,
     AuditModule,
     AuthModule,
     AdminModule,
+    MediaModule,
+    ContentModule,
+    ProductsModule,
+    ProjectsModule,
+    PartnersModule,
+    TestimonialsModule,
+    ReviewsModule,
+    PostsModule,
+    CareersModule,
+    SiteModule,
   ],
   controllers: [HealthController],
   providers: [
