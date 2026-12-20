@@ -24,10 +24,33 @@ Le dépôt utilise les **npm workspaces** : un seul `npm install` à la racine i
 
 ```bash
 npm install
-cp .env.example .env
-npm run dev:api   # API sur http://localhost:3001
-npm run dev:web   # Site sur http://localhost:3000
+cp .env.example .env   # puis remplir les mots de passe et ADMIN_EMAIL
+npm run db:up          # PostgreSQL dans Docker
+npm run db:migrate     # crée / met à jour les tables
+npm run db:seed        # compte admin, blocs de l'accueil, réglages
+npm run dev:api        # API sur http://localhost:3001 (santé : /health)
+npm run dev:web        # Site sur http://localhost:3000
 ```
+
+## Base de données
+
+| Commande             | Rôle                                                        |
+| -------------------- | ----------------------------------------------------------- |
+| `npm run db:up`      | démarre PostgreSQL (port 5432, accessible en local seulement) |
+| `npm run db:down`    | l'arrête (les données restent dans le volume Docker)        |
+| `npm run db:migrate` | crée une migration après une modification du schéma         |
+| `npm run db:seed`    | ajoute les données de départ manquantes, sans rien écraser  |
+| `npm run db:studio`  | ouvre Prisma Studio pour consulter les tables               |
+
+Le schéma est dans `apps/api/prisma/schema.prisma`. Les textes du site sont
+bilingues et stockés en JSON : `{ "fr": "...", "en": "..." }`.
+
+## Branches et CI
+
+- Un lot = une branche (`lot-N/nom`), fusionnée dans `main` par pull request.
+- La CI (GitHub Actions) vérifie chaque pull request : migrations sur une base
+  de test, concordance schéma / migrations, seed, lint, tests et compilation
+  de l'API, compilation du site.
 
 ## Ajouter un paquet
 
