@@ -1,5 +1,7 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
+import type { EnvironmentVariables } from '../config/env.validation.js';
 import { PrismaClient } from '../generated/prisma/client.js';
 
 /**
@@ -8,9 +10,9 @@ import { PrismaClient } from '../generated/prisma/client.js';
  */
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleDestroy {
-  constructor() {
+  constructor(config: ConfigService<EnvironmentVariables, true>) {
     super({
-      adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+      adapter: new PrismaPg({ connectionString: config.get('DATABASE_URL', { infer: true }) }),
     });
   }
 
