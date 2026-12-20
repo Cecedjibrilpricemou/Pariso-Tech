@@ -1,0 +1,24 @@
+# Services de développement local (la production arrive au lot 12).
+# Lancer : npm run db:up    Arrêter : npm run db:down
+name: pariso-tech-dev
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pariso}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pariso}
+      POSTGRES_DB: ${POSTGRES_DB:-pariso_tech}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:
