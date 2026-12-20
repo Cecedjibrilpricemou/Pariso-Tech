@@ -5,10 +5,10 @@ const localePath = useLocalePath();
 const route = useRoute();
 
 const links = computed(() => [
-  { hash: '#plateformes', label: t('nav.platforms') },
-  { hash: '#services', label: t('nav.services') },
-  { hash: '#projets', label: t('nav.projects') },
-  { hash: '#actualites', label: t('nav.news') },
+  { to: { path: localePath('/'), hash: '#plateformes' }, label: t('nav.platforms') },
+  { to: { path: localePath('/'), hash: '#services' }, label: t('nav.services') },
+  { to: { path: localePath('/'), hash: '#projets' }, label: t('nav.projects') },
+  { to: localePath('actualites'), label: t('nav.news') },
 ]);
 
 const menuOpen = ref(false);
@@ -24,9 +24,9 @@ watch(() => route.fullPath, () => (menuOpen.value = false));
 
       <nav :aria-label="t('nav.label')" class="hidden lg:block">
         <ul class="flex gap-7 text-[0.9375rem] font-medium">
-          <li v-for="link in links" :key="link.hash">
+          <li v-for="link in links" :key="link.label">
             <NuxtLink
-              :to="{ path: localePath('/'), hash: link.hash }"
+              :to="link.to"
               class="underline-offset-8 hover:underline"
             >
               {{ link.label }}
@@ -75,9 +75,9 @@ watch(() => route.fullPath, () => (menuOpen.value = false));
     >
       <nav :aria-label="t('nav.label')">
         <ul class="divide-y divide-trait text-lg font-medium">
-          <li v-for="link in links" :key="link.hash">
+          <li v-for="link in links" :key="link.label">
             <NuxtLink
-              :to="{ path: localePath('/'), hash: link.hash }"
+              :to="link.to"
               class="block py-3.5"
               @click="menuOpen = false"
             >

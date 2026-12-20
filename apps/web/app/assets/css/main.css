@@ -61,3 +61,71 @@
     }
   }
 }
+
+/* Texte long (articles en Markdown, fiches) : rythme de lecture confortable. */
+@layer components {
+  .prose {
+    line-height: 1.7;
+  }
+  .prose > * + * {
+    margin-top: 1.25em;
+  }
+  .prose h2,
+  .prose h3 {
+    margin-top: 2em;
+  }
+  .prose h2 {
+    font-size: 1.75rem;
+  }
+  .prose h3 {
+    font-size: 1.375rem;
+  }
+  .prose a {
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .prose ul,
+  .prose ol {
+    padding-left: 1.4em;
+  }
+  .prose ul {
+    list-style: disc;
+  }
+  .prose ol {
+    list-style: decimal;
+  }
+  .prose li + li {
+    margin-top: 0.4em;
+  }
+  .prose li::marker {
+    color: var(--color-ardoise);
+  }
+  .prose blockquote {
+    border-left: 3px solid var(--color-action);
+    padding-left: 1.25em;
+    color: var(--color-ardoise);
+  }
+  .prose code {
+    border-radius: 4px;
+    background: var(--color-brume);
+    padding: 0.1em 0.35em;
+    font-size: 0.9em;
+  }
+  .prose pre {
+    overflow-x: auto;
+    border-radius: 12px;
+    background: var(--color-brume);
+    padding: 1em 1.25em;
+  }
+  .prose pre code {
+    background: none;
+    padding: 0;
+  }
+  .prose img {
+    border-radius: 12px;
+  }
+  .prose hr {
+    border-color: var(--color-trait);
+  }
+}

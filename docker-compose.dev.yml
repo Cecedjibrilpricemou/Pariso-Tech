@@ -1,5 +1,7 @@
 # Services de développement local (la production arrive au lot 12).
 # Lancer : npm run db:up    Arrêter : npm run db:down
+# Site dans Docker (Windows avec contrôle intelligent des applications) :
+#   npm run dev:web:docker
 name: pariso-tech-dev
 
 services:
@@ -20,5 +22,37 @@ services:
       timeout: 3s
       retries: 10
 
+  # Site Nuxt sous Linux, avec rechargement à chaque modification.
+  # Les modules npm restent dans des volumes : ceux de Windows ne sont pas touchés.
+  web:
+    profiles: [site]
+    image: node:24-alpine
+    working_dir: /app
+    command: >-
+      sh -c "npm install --no-audit --no-fund --loglevel=error &&
+      cd apps/web && npx nuxt dev --host 0.0.0.0 --port 3000"
+    env_file: .env
+    environment:
+      NUXT_API_BASE: http://host.docker.internal:3001/api
+      NUXT_DEV_POLLING: "true"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - .:/app
+      - web-node-modules:/app/node_modules
+      - web-node-modules-web:/app/apps/web/node_modules
+      - web-node-modules-api:/app/apps/api/node_modules
+      - web-nuxt:/app/apps/web/.nuxt
+      - web-prisma-client:/app/apps/api/src/generated
+      - npm-cache:/root/.npm
+
 volumes:
   db-data:
+  web-node-modules:
+  web-node-modules-web:
+  web-node-modules-api:
+  web-nuxt:
+  web-prisma-client:
+  npm-cache:

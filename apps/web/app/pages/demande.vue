@@ -3,10 +3,7 @@
 const { t } = useI18n();
 const site = useSiteStore();
 
-useSeoMeta({
-  title: () => t('request.title'),
-  robots: 'noindex',
-});
+usePageSeo({ title: () => t('request.title'), noindex: true });
 </script>
 
 <template>

@@ -12,8 +12,14 @@
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu"
   },
+  "breadcrumb": {
+    "label": "Fil d'Ariane",
+    "home": "Accueil"
+  },
   "cta": {
-    "request": "Faire une demande"
+    "request": "Faire une demande",
+    "title": "Un projet, une démo, une question ?",
+    "text": "Dites-nous ce dont vous avez besoin : nous vous répondons par WhatsApp ou par e-mail."
   },
   "lang": {
     "label": "Langue"
@@ -24,6 +30,7 @@
     "company": "Entreprise",
     "socials": "Réseaux sociaux",
     "careers": "Carrières",
+    "news": "Actualités",
     "request": "Faire une demande",
     "whatsapp": "WhatsApp",
     "noContact": "Passez par «\u00a0Faire une demande\u00a0»\u00a0: nous vous répondons par WhatsApp ou par e-mail.",
@@ -35,6 +42,74 @@
     "heroSubheadline": "Plateformes, applications et services sur mesure, conçus en Guinée.",
     "discover": "Découvrir nos plateformes"
   },
+  "sections": {
+    "key_figures": "Pariso Tech en chiffres",
+    "products": "Nos plateformes et applications",
+    "services": "Nos services",
+    "projects": "Nos réalisations",
+    "testimonials": "Ils nous font confiance",
+    "reviews": "Avis des internautes",
+    "partners": "Nos partenaires",
+    "values": "Nos valeurs",
+    "posts": "Actualités",
+    "faq": "Questions fréquentes"
+  },
+  "products": {
+    "kind": {
+      "PLATFORM": "Plateforme",
+      "APPLICATION": "Application"
+    },
+    "askDemo": "Demander une démo",
+    "visit": "Visiter le site",
+    "screenshots": "Aperçu",
+    "ctaTitle": "Voir {name} en action",
+    "ctaText": "Réservez une démonstration : nous vous montrons l'outil avec vos propres cas d'usage."
+  },
+  "projects": {
+    "client": "Client",
+    "sector": "Secteur",
+    "completedAt": "Livré le",
+    "ctaTitle": "Un projet similaire ?",
+    "ctaText": "Décrivez-nous votre besoin : nous revenons vers vous avec une proposition."
+  },
+  "testimonials": {
+    "watch": "Voir le témoignage vidéo"
+  },
+  "reviews": {
+    "ratingLabel": "Note : {rating} sur 5",
+    "count": "sur {count} avis | sur {count} avis",
+    "empty": "Aucun avis publié pour l'instant. Soyez le premier à partager votre expérience.",
+    "form": {
+      "title": "Donner votre avis",
+      "name": "Votre nom",
+      "rating": "Votre note",
+      "stars": "{count} étoile | {count} étoiles",
+      "comment": "Votre commentaire",
+      "commentHelp": "10 caractères au minimum.",
+      "moderation": "Votre avis sera publié après validation par notre équipe.",
+      "submit": "Envoyer mon avis",
+      "sending": "Envoi…",
+      "sent": "Merci ! Votre avis a bien été reçu. Il sera publié après validation.",
+      "ratingRequired": "Choisissez une note de 1 à 5 étoiles."
+    }
+  },
+  "form": {
+    "turnstilePending": "Patientez le temps de la vérification anti-robots, puis renvoyez.",
+    "tooMany": "Trop d'envois depuis votre connexion. Réessayez dans une heure.",
+    "invalid": "Certaines informations sont incomplètes. Vérifiez le formulaire et renvoyez.",
+    "failed": "L'envoi n'a pas abouti. Vérifiez votre connexion et réessayez."
+  },
+  "posts": {
+    "title": "Actualités",
+    "titlePage": "Actualités, page {page}",
+    "lead": "Lancements, nouveautés et vie de l'entreprise.",
+    "all": "Toutes les actualités",
+    "empty": "Aucun article publié pour l'instant.",
+    "pagination": "Pages des actualités",
+    "previous": "Articles plus récents",
+    "next": "Articles plus anciens",
+    "pageOf": "Page {page} sur {pages}"
+  },
   "request": {
     "title": "Faire une demande",
     "soon": "Le formulaire en ligne ouvre très bientôt : démonstration, devis, partenariat, support ou candidature.",
@@ -42,7 +117,15 @@
   },
   "careers": {
     "title": "Carrières",
-    "soon": "Nos offres d'emploi seront publiées sur cette page."
+    "lead": "Rejoignez l'équipe qui construit les outils numériques de demain en Guinée.",
+    "empty": "Aucune offre ouverte pour le moment.",
+    "spontaneousTitle": "Candidature spontanée",
+    "spontaneousText": "Votre profil nous intéresse même sans offre publiée : envoyez-nous votre CV.",
+    "spontaneous": "Envoyer ma candidature",
+    "contract": "Contrat",
+    "location": "Lieu",
+    "published": "Publiée le",
+    "apply": "Postuler"
   },
   "error": {
     "notFoundTitle": "Page introuvable",

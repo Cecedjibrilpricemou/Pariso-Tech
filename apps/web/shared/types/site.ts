@@ -1,0 +1,193 @@
+/** Réponses de l'API publique utilisées par le site. */
+
+export type Locale = 'fr' | 'en';
+
+export interface SiteSettings {
+  contact: { email?: string; phone?: string; address?: string };
+  whatsapp: { number?: string };
+  socials: Partial<Record<SocialNetwork, string>>;
+}
+
+export type SocialNetwork =
+  | 'facebook'
+  | 'linkedin'
+  | 'instagram'
+  | 'x'
+  | 'youtube'
+  | 'tiktok';
+
+/** Image avec plusieurs largeurs (voir AppImage). */
+export interface Media {
+  src: string;
+  srcset: string;
+  width: number | null;
+  height: number | null;
+  alt: string;
+}
+
+export type ProductKind = 'PLATFORM' | 'APPLICATION';
+
+export interface ProductSummary {
+  slug: string;
+  kind: ProductKind;
+  name: string;
+  tagline: string | null;
+  logo: Media | null;
+}
+
+export interface ProductDetail extends ProductSummary {
+  description: string | null;
+  websiteUrl: string | null;
+  screenshots: Media[];
+  updatedAt: string;
+}
+
+export interface Service {
+  slug: string;
+  title: string | null;
+  description: string | null;
+  icon: string | null;
+}
+
+export interface ProjectSummary {
+  slug: string;
+  title: string | null;
+  clientName: string;
+  sector: string | null;
+  cover: Media | null;
+}
+
+export interface ProjectDetail extends ProjectSummary {
+  description: string | null;
+  completedAt: string | null;
+  images: Media[];
+}
+
+export interface Testimonial {
+  id: string;
+  authorName: string;
+  authorRole: string | null;
+  companyName: string | null;
+  quote: string | null;
+  photo: Media | null;
+  companyLogo: Media | null;
+  videoUrl: string | null;
+}
+
+export interface Review {
+  id: string;
+  authorName: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
+export interface ReviewsSummary {
+  average: number | null;
+  count: number;
+  items: Review[];
+}
+
+export interface Partner {
+  id: string;
+  name: string;
+  websiteUrl: string | null;
+  logo: Media | null;
+}
+
+export interface CompanyValue {
+  id: string;
+  title: string | null;
+  description: string | null;
+  icon: string | null;
+}
+
+export interface PostSummary {
+  slug: string;
+  title: string | null;
+  excerpt: string | null;
+  publishedAt: string;
+  cover: Media | null;
+}
+
+export interface PostDetail extends PostSummary {
+  content: string | null;
+  updatedAt: string;
+}
+
+export interface PostsPage {
+  items: PostSummary[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface Faq {
+  id: string;
+  question: string | null;
+  answer: string | null;
+}
+
+export interface JobSummary {
+  slug: string;
+  title: string | null;
+  location: string | null;
+  contractType: string | null;
+  publishedAt: string | null;
+}
+
+export interface JobDetail extends JobSummary {
+  description: string | null;
+}
+
+export interface KeyFigure {
+  id: string;
+  value: string;
+  label: string | null;
+}
+
+export type HomeSectionKey =
+  | 'hero'
+  | 'key_figures'
+  | 'products'
+  | 'services'
+  | 'projects'
+  | 'testimonials'
+  | 'reviews'
+  | 'partners'
+  | 'values'
+  | 'posts'
+  | 'faq';
+
+export interface HomeSection {
+  key: HomeSectionKey;
+  title: string | null;
+  subtitle: string | null;
+}
+
+/** Chaque liste vaut null quand son bloc est masqué dans le back office. */
+export interface HomeResponse {
+  locale: Locale;
+  settings: SiteSettings & {
+    hero: { headline: string | null; subheadline: string | null };
+  };
+  sections: HomeSection[];
+  keyFigures: KeyFigure[] | null;
+  products: ProductSummary[] | null;
+  services: Service[] | null;
+  projects: ProjectSummary[] | null;
+  testimonials: Testimonial[] | null;
+  reviews: ReviewsSummary | null;
+  partners: Partner[] | null;
+  values: CompanyValue[] | null;
+  posts: PostSummary[] | null;
+  faqs: Faq[] | null;
+}
+
+export interface SitemapResponse {
+  homeUpdatedAt: string | null;
+  products: { slug: string; updatedAt: string }[];
+  projects: { slug: string; updatedAt: string }[];
+  posts: { slug: string; updatedAt: string }[];
+  jobs: { slug: string; updatedAt: string }[];
+}

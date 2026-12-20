@@ -2,6 +2,10 @@ import tailwindcss from '@tailwindcss/vite';
 
 // Adresse de l'API pour le serveur Nuxt (rendu SSR) et pour le relais local.
 const apiBase = process.env.NUXT_API_BASE ?? 'http://localhost:3001/api';
+// Site lancé dans Docker sous Windows : les changements de fichiers ne sont
+// visibles qu'en interrogeant le disque régulièrement.
+const polling = process.env.NUXT_DEV_POLLING === 'true';
+const pollingWatch = polling ? { usePolling: true, interval: 300 } : undefined;
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -11,7 +15,11 @@ export default defineNuxtConfig({
   modules: ['@nuxtjs/i18n', '@nuxt/fonts', '@pinia/nuxt'],
 
   css: ['~/assets/css/main.css'],
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [tailwindcss()],
+    server: { watch: pollingWatch },
+  },
+  watchers: { chokidar: pollingWatch ?? {} },
 
   runtimeConfig: {
     // Serveur uniquement : NUXT_API_BASE
@@ -19,6 +27,8 @@ export default defineNuxtConfig({
     public: {
       // Navigateur : même origine que le site
       apiBase: '/api',
+      // Clé publique Cloudflare Turnstile : NUXT_PUBLIC_TURNSTILE_SITE_KEY
+      turnstileSiteKey: '',
     },
   },
 
@@ -59,9 +69,16 @@ export default defineNuxtConfig({
     ],
     detectBrowserLanguage: false,
     customRoutes: 'config',
+    // Adresses anglaises des pages (le français suit les noms de fichiers).
+    // À garder en phase avec server/routes/sitemap.xml.ts.
     pages: {
-      demande: { fr: '/demande', en: '/request' },
-      carrieres: { fr: '/carrieres', en: '/careers' },
+      demande: { en: '/request' },
+      carrieres: { en: '/careers' },
+      'carrieres-slug': { en: '/careers/[slug]' },
+      actualites: { en: '/news' },
+      'actualites-slug': { en: '/news/[slug]' },
+      'plateformes-slug': { en: '/platforms/[slug]' },
+      'realisations-slug': { en: '/projects/[slug]' },
     },
   },
 });

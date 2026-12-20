@@ -12,8 +12,14 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
   },
+  "breadcrumb": {
+    "label": "Breadcrumb",
+    "home": "Home"
+  },
   "cta": {
-    "request": "Make a request"
+    "request": "Make a request",
+    "title": "A project, a demo, a question?",
+    "text": "Tell us what you need: we reply by WhatsApp or email."
   },
   "lang": {
     "label": "Language"
@@ -24,6 +30,7 @@
     "company": "Company",
     "socials": "Social media",
     "careers": "Careers",
+    "news": "News",
     "request": "Make a request",
     "whatsapp": "WhatsApp",
     "noContact": "Use “Make a request”: we reply by WhatsApp or email.",
@@ -35,6 +42,74 @@
     "heroSubheadline": "Platforms, apps and tailored services, built in Guinea.",
     "discover": "Explore our platforms"
   },
+  "sections": {
+    "key_figures": "Pariso Tech in numbers",
+    "products": "Our platforms and apps",
+    "services": "Our services",
+    "projects": "Our work",
+    "testimonials": "They trust us",
+    "reviews": "Reviews",
+    "partners": "Our partners",
+    "values": "Our values",
+    "posts": "News",
+    "faq": "FAQ"
+  },
+  "products": {
+    "kind": {
+      "PLATFORM": "Platform",
+      "APPLICATION": "App"
+    },
+    "askDemo": "Request a demo",
+    "visit": "Visit the website",
+    "screenshots": "Preview",
+    "ctaTitle": "See {name} in action",
+    "ctaText": "Book a demo: we walk you through the tool with your own use cases."
+  },
+  "projects": {
+    "client": "Client",
+    "sector": "Sector",
+    "completedAt": "Delivered",
+    "ctaTitle": "A similar project?",
+    "ctaText": "Describe what you need: we get back to you with a proposal."
+  },
+  "testimonials": {
+    "watch": "Watch the video"
+  },
+  "reviews": {
+    "ratingLabel": "Rated {rating} out of 5",
+    "count": "from {count} review | from {count} reviews",
+    "empty": "No reviews published yet. Be the first to share your experience.",
+    "form": {
+      "title": "Leave a review",
+      "name": "Your name",
+      "rating": "Your rating",
+      "stars": "{count} star | {count} stars",
+      "comment": "Your comment",
+      "commentHelp": "At least 10 characters.",
+      "moderation": "Your review will be published once our team has approved it.",
+      "submit": "Send my review",
+      "sending": "Sending…",
+      "sent": "Thank you! Your review was received. It will be published once approved.",
+      "ratingRequired": "Choose a rating from 1 to 5 stars."
+    }
+  },
+  "form": {
+    "turnstilePending": "Wait for the anti-bot check to finish, then send again.",
+    "tooMany": "Too many submissions from your connection. Try again in an hour.",
+    "invalid": "Some details are missing. Check the form and send again.",
+    "failed": "The form could not be sent. Check your connection and try again."
+  },
+  "posts": {
+    "title": "News",
+    "titlePage": "News, page {page}",
+    "lead": "Launches, updates and company news.",
+    "all": "All news",
+    "empty": "No articles published yet.",
+    "pagination": "News pages",
+    "previous": "Newer articles",
+    "next": "Older articles",
+    "pageOf": "Page {page} of {pages}"
+  },
   "request": {
     "title": "Make a request",
     "soon": "The online form opens very soon: demo, quote, partnership, support or job application.",
@@ -42,7 +117,15 @@
   },
   "careers": {
     "title": "Careers",
-    "soon": "Our job openings will be posted on this page."
+    "lead": "Join the team building tomorrow's digital tools in Guinea.",
+    "empty": "No open positions at the moment.",
+    "spontaneousTitle": "Open application",
+    "spontaneousText": "We are interested in your profile even without a posted job: send us your CV.",
+    "spontaneous": "Send my application",
+    "contract": "Contract",
+    "location": "Location",
+    "published": "Posted",
+    "apply": "Apply"
   },
   "error": {
     "notFoundTitle": "Page not found",
