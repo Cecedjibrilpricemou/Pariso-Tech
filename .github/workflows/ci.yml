@@ -68,5 +68,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Vérification des types
+        run: npm run typecheck -w web
       - name: Build
         run: npm run build -w web
