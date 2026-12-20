@@ -21,15 +21,22 @@ datasource db {
 // ─────────────────────────── Administration ───────────────────────────
 
 model Admin {
-  id           String    @id @default(uuid(7)) @db.Uuid
-  email        String    @unique
-  passwordHash String
-  /// Clé TOTP de la vérification en deux étapes, chiffrée par l'API.
-  totpSecret   String?
-  totpEnabled  Boolean   @default(false)
-  lastLoginAt  DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id                String    @id @default(uuid(7)) @db.Uuid
+  email             String    @unique
+  passwordHash      String
+  passwordChangedAt DateTime  @default(now())
+  /// Clé TOTP de la vérification en deux étapes, chiffrée (AES-256-GCM).
+  totpSecret        String?
+  totpEnabled       Boolean   @default(false)
+  /// Dernier pas de temps TOTP accepté : un code ne sert qu'une fois.
+  totpLastUsedStep  Int?
+  /// Échecs de connexion consécutifs, remis à zéro après une réussite.
+  failedLoginCount  Int       @default(0)
+  /// Compte bloqué jusqu'à cette date après trop d'échecs.
+  lockedUntil       DateTime?
+  lastLoginAt       DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   sessions  Session[]
   auditLogs AuditLog[]
@@ -38,15 +45,21 @@ model Admin {
   @@map("admins")
 }
 
+/// Session du back office. Le jeton est dans un cookie httpOnly ;
+/// seule son empreinte SHA-256 est stockée ici.
 model Session {
-  id               String    @id @default(uuid(7)) @db.Uuid
-  adminId          String    @db.Uuid
-  refreshTokenHash String    @unique
-  userAgent        String?
-  ipAddress        String?
-  expiresAt        DateTime
-  revokedAt        DateTime?
-  createdAt        DateTime  @default(now())
+  id                String    @id @default(uuid(7)) @db.Uuid
+  adminId           String    @db.Uuid
+  tokenHash         String    @unique
+  userAgent         String?
+  ipAddress         String?
+  /// Fin si inactive : repoussée à chaque utilisation.
+  expiresAt         DateTime
+  /// Fin définitive, même en cas d'activité.
+  absoluteExpiresAt DateTime
+  lastUsedAt        DateTime  @default(now())
+  revokedAt         DateTime?
+  createdAt         DateTime  @default(now())
 
   admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
 

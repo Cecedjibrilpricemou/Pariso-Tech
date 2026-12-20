@@ -49,6 +49,8 @@ jobs:
         run: npm run db:seed -w api
       - name: Lint
         run: npm run lint -w api
+      - name: Typage
+        run: npm run typecheck -w api
       - name: Tests unitaires
         run: npm test -w api
       - name: Tests de bout en bout
