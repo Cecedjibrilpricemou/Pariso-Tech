@@ -18,6 +18,8 @@ import { ApiCreatedResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { AuditService } from '../audit/audit.service.js';
+import { AntiSpam } from '../common/anti-spam/anti-spam.guard.js';
+import { isBot } from '../common/anti-spam/honeypot.js';
 import {
   type AdminContext,
   adminContext,
@@ -44,6 +46,7 @@ export class ReviewsService {
   ) {}
 
   async submit(dto: SubmitReviewDto) {
+    if (isBot(dto)) return; // champ piège rempli : ignoré sans le dire
     await this.prisma.review.create({
       data: {
         authorName: dto.authorName.trim(),
@@ -103,6 +106,7 @@ export class PublicReviewsController {
 
   /** Dépose un avis, publié seulement après validation. 3 avis par heure et par IP. */
   @Public()
+  @AntiSpam()
   @Throttle({ default: { limit: 3, ttl: 3_600_000 } })
   @Post()
   @ApiCreatedResponse({ description: 'Avis reçu, en attente de validation.' })

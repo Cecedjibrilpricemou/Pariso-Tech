@@ -11,11 +11,12 @@ import {
   MinLength,
 } from 'class-validator';
 import { PaginationQueryDto } from '../admin/dto/pagination-query.dto.js';
+import { HoneypotDto } from '../common/anti-spam/honeypot.js';
 import { LOCALES, type Locale } from '../common/i18n/localize.js';
 import { ReviewStatus } from '../generated/prisma/enums.js';
 
 /** Avis laissé par un internaute depuis le site. */
-export class SubmitReviewDto {
+export class SubmitReviewDto extends HoneypotDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(80)

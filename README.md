@@ -92,6 +92,30 @@ Tout ce que montre l'accueil se gère depuis le back office, sans code.
 - Images : converties en WebP en 480, 960 et 1600 px (sans agrandir),
   métadonnées retirées, SVG converti en image ; 10 Mo maximum.
 
+## Demandes
+
+`POST /api/public/requests` reçoit les demandes du site : démo, devis,
+partenariat, support ou candidature.
+
+- **Canal de réponse** : WhatsApp (numéro `+224…` obligatoire) ou e-mail.
+- **Questions guidées** dans `answers`, propres à chaque type (taille de
+  l'organisation, type de projet, urgence…), vérifiées par l'API.
+- **Démo** : `slotId` réserve un créneau libre (`GET /api/public/demo-slots`),
+  dans la même transaction que la demande ; un créneau ne peut être pris qu'une fois.
+- **Candidature** : en `multipart/form-data`, champ `payload` (la demande en
+  JSON) et champ `cv` (PDF, 5 Mo), rangé dans un dossier privé ; ou un lien
+  LinkedIn / portfolio.
+- **Réponse** : `{ reference, status: "received", appointment }`.
+- **Anti-robots** : jeton Cloudflare Turnstile (en-tête `X-Turnstile-Token`),
+  champ piège `website`, 5 demandes par heure et par IP.
+- **E-mails** : alerte à `ALERT_EMAIL` et confirmation à l'internaute dans sa
+  langue, envoyées en arrière-plan. Sans `SMTP_HOST`, ils sont seulement journalisés.
+
+Back office : `/api/admin/requests` (filtres, recherche, statut, notes, CV),
+`/api/admin/demo-slots` (créneaux, dont une journée entière en une fois),
+`/api/admin/analytics/summary` (visites, demandes par type et par service,
+taux de demandes gagnées). Les visites sont comptées sans cookie ni IP.
+
 ## Base de données
 
 | Commande             | Rôle                                                        |
