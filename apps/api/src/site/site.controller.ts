@@ -30,6 +30,12 @@ export class PostsQueryDto extends PaginationQueryDto {
 export class SiteController {
   constructor(private readonly site: SiteService) {}
 
+  @Get('settings')
+  @Header('Cache-Control', 'public, max-age=60')
+  settings() {
+    return this.site.settings();
+  }
+
   @Get('home')
   @Header('Cache-Control', 'public, max-age=60')
   home(@Query() query: LocaleQueryDto) {

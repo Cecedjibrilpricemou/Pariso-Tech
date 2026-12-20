@@ -17,6 +17,18 @@ const publishedPosts = () => ({
   publishedAt: { lte: new Date() },
 });
 
+type SettingRow = { key: string; value: unknown };
+
+function contactSettings(rows: SettingRow[]) {
+  const get = (key: string) =>
+    (rows.find((r) => r.key === key)?.value ?? {}) as Record<string, string>;
+  return {
+    contact: get('contact'),
+    whatsapp: get('whatsapp'),
+    socials: get('socials'),
+  };
+}
+
 /**
  * Lecture des contenus pour le site public : uniquement ce qui est visible
  * ou publié, textes dans la langue demandée (repli sur le français).
@@ -24,6 +36,14 @@ const publishedPosts = () => ({
 @Injectable()
 export class SiteService {
   constructor(private readonly prisma: PrismaService) {}
+
+  /** Coordonnées et réseaux, affichés sur toutes les pages du site. */
+  async settings() {
+    const rows = await this.prisma.setting.findMany({
+      where: { key: { in: ['contact', 'whatsapp', 'socials'] } },
+    });
+    return contactSettings(rows);
+  }
 
   /** Tout l'accueil en une requête, dans l'ordre des blocs visibles. */
   async home(locale: Locale) {
@@ -99,9 +119,7 @@ export class SiteService {
           headline: t(hero?.headline),
           subheadline: t(hero?.subheadline),
         },
-        contact: setting('contact') ?? {},
-        whatsapp: setting('whatsapp') ?? {},
-        socials: setting('socials') ?? {},
+        ...contactSettings(settings),
       },
       sections: sections.map((s) => ({
         key: s.key,
