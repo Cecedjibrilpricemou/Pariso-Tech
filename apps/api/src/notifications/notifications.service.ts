@@ -8,6 +8,7 @@ import {
 import type { EnvironmentVariables } from '../config/env.validation.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { MailerService } from './mailer.service.js';
+import { requestReference } from '../requests/reference.js';
 import {
   CHANNEL_LABELS,
   REQUEST_TYPE_LABELS,
@@ -128,7 +129,7 @@ export class NotificationsService {
       request.appointment
         ? t.demo(formatDate(request.appointment.slot.startsAt, locale))
         : null,
-      `${t.reference} : ${request.id.slice(0, 8).toUpperCase()}`,
+      `${t.reference} : ${requestReference(request.id)}`,
     ].filter(Boolean) as string[];
 
     await this.mailer.send({
