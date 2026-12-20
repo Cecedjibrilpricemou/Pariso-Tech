@@ -32,6 +32,29 @@ npm run dev:api        # API sur http://localhost:3001/api
 npm run dev:web        # Site sur http://localhost:3000
 ```
 
+## Site (Nuxt)
+
+- Rendu côté serveur, en français par défaut (`/`) et en anglais sous `/en`.
+  Les traductions sont dans `apps/web/i18n/locales/` ; une page française et
+  sa version anglaise peuvent avoir des adresses différentes (`/demande` et
+  `/en/request`, réglées dans `nuxt.config.ts`). En production, renseigner
+  `NUXT_PUBLIC_I18N_BASE_URL` avec l'adresse publique du site.
+- Le navigateur appelle toujours l'API sur `/api`, à la même adresse que le
+  site : en local, Nuxt relaie `/api` vers `NUXT_API_BASE` ; en production,
+  Caddy s'en charge. Le serveur du site, lui, appelle `NUXT_API_BASE` en direct.
+- Identité : couleurs et polices dans `apps/web/app/assets/css/main.css`
+  (Tailwind 4). Seules ces couleurs existent, l'orange est réservé aux boutons
+  d'action, avec un texte bleu nuit pour rester lisible.
+- Coordonnées et réseaux sociaux du pied de page : `GET /api/public/settings`,
+  modifiables dans le back office. Un champ vide n'est pas affiché.
+- Il n'y a aucun lien de connexion sur le site.
+- Vérification : `npm run typecheck -w web`, puis `npm run build -w web`.
+
+> Windows avec le « contrôle intelligent des applications » activé : Windows
+> peut bloquer un module natif récent (par exemple `oxc-transform`), et
+> `nuxt dev` s'arrête sur « Cannot find native binding ». Ce n'est pas un défaut
+> du projet : le site se construit normalement sous Linux (CI, production).
+
 ## API
 
 - Toutes les routes sont sous `/api` (santé : `/api/health`).

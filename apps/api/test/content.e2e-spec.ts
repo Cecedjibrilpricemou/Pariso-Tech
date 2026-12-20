@@ -438,6 +438,13 @@ describe('Contenus et médias (e2e)', () => {
     const home = await visitor.get('/api/public/home?locale=en').expect(200);
     expect(home.body.settings.hero.headline).toBe('Digital for your growth');
     expect(home.body.settings.whatsapp.number).toBe('+224620000000');
+
+    const site = await visitor.get('/api/public/settings').expect(200);
+    expect(site.body.whatsapp.number).toBe('+224620000000');
+    expect(site.body.socials.linkedin).toBe(
+      'https://linkedin.com/company/pariso',
+    );
+    expect(site.body).not.toHaveProperty('hero');
   });
 
   it("blocs de l'accueil : masquer un bloc retire ses données, l'ordre est respecté", async () => {
