@@ -68,6 +68,30 @@ npm run admin -- set-email <ancien> <nouveau>
 npm run admin -- unlock <email>             # débloque après trop d'échecs
 ```
 
+## Contenus du site
+
+Tout ce que montre l'accueil se gère depuis le back office, sans code.
+
+| Contenu | Administration | Site public |
+| --- | --- | --- |
+| Blocs de l'accueil (ordre, affichage, titres) | `/api/admin/home-sections` | `GET /api/public/home` |
+| Réglages : bandeau, contact, WhatsApp, réseaux | `/api/admin/settings/:clé` | inclus dans l'accueil |
+| Chiffres clés, services, valeurs, FAQ | `/api/admin/key-figures`, `services`, `values`, `faqs` | accueil, `/api/public/faqs` |
+| Plateformes et applications | `/api/admin/products` | `/api/public/products/:slug` |
+| Réalisations | `/api/admin/projects` | `/api/public/projects/:slug` |
+| Partenaires, témoignages | `/api/admin/partners`, `testimonials` | accueil |
+| Actualités (brouillon / publié) | `/api/admin/posts` | `/api/public/posts`, `/api/public/posts/:slug` |
+| Offres d'emploi | `/api/admin/job-offers` | `/api/public/jobs`, `/api/public/jobs/:slug` |
+| Avis (déposés puis validés) | `/api/admin/reviews` | `POST /api/public/reviews`, accueil |
+| Images | `/api/admin/media` | `/api/uploads/<fichier>.webp` |
+
+- Chaque collection : liste, fiche, création, modification (`isVisible: false`
+  pour masquer), suppression et `PUT …/order` pour l'ordre d'affichage.
+- Le site public reçoit les textes dans sa langue (`?locale=fr|en`), avec repli
+  sur le français, et seulement les contenus visibles ou publiés.
+- Images : converties en WebP en 480, 960 et 1600 px (sans agrandir),
+  métadonnées retirées, SVG converti en image ; 10 Mo maximum.
+
 ## Base de données
 
 | Commande             | Rôle                                                        |
