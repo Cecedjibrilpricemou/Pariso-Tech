@@ -10,7 +10,9 @@ import { PrismaClient } from '../src/generated/prisma/client.js';
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {
-  throw new Error('DATABASE_URL manquante : copiez .env.example en .env à la racine du dépôt.');
+  throw new Error(
+    'DATABASE_URL manquante : copiez .env.example en .env à la racine du dépôt.',
+  );
 }
 
 const prisma = new PrismaClient({
@@ -19,11 +21,23 @@ const prisma = new PrismaClient({
 
 const HOME_SECTIONS = [
   { key: 'hero', title: null },
-  { key: 'key_figures', title: { fr: 'Pariso Tech en chiffres', en: 'Pariso Tech in numbers' } },
-  { key: 'products', title: { fr: 'Nos plateformes et applications', en: 'Our platforms and apps' } },
+  {
+    key: 'key_figures',
+    title: { fr: 'Pariso Tech en chiffres', en: 'Pariso Tech in numbers' },
+  },
+  {
+    key: 'products',
+    title: {
+      fr: 'Nos plateformes et applications',
+      en: 'Our platforms and apps',
+    },
+  },
   { key: 'services', title: { fr: 'Nos services', en: 'Our services' } },
   { key: 'projects', title: { fr: 'Nos réalisations', en: 'Our work' } },
-  { key: 'testimonials', title: { fr: 'Ils nous font confiance', en: 'They trust us' } },
+  {
+    key: 'testimonials',
+    title: { fr: 'Ils nous font confiance', en: 'They trust us' },
+  },
   { key: 'reviews', title: { fr: 'Avis des internautes', en: 'Reviews' } },
   { key: 'partners', title: { fr: 'Nos partenaires', en: 'Our partners' } },
   { key: 'values', title: { fr: 'Nos valeurs', en: 'Our values' } },
@@ -44,14 +58,23 @@ const SETTINGS: Record<string, unknown> = {
   },
   contact: { email: '', phone: '', address: '' },
   whatsapp: { number: '' },
-  socials: { facebook: '', linkedin: '', instagram: '', x: '', youtube: '', tiktok: '' },
+  socials: {
+    facebook: '',
+    linkedin: '',
+    instagram: '',
+    x: '',
+    youtube: '',
+    tiktok: '',
+  },
 };
 
 async function seedAdmin() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
   if (!email || !password) {
-    console.warn('ADMIN_EMAIL ou ADMIN_PASSWORD absent : compte administrateur non créé.');
+    console.warn(
+      'ADMIN_EMAIL ou ADMIN_PASSWORD absent : compte administrateur non créé.',
+    );
     return;
   }
   if (password.length < 12) {
@@ -64,7 +87,10 @@ async function seedAdmin() {
     return;
   }
   await prisma.admin.create({
-    data: { email, passwordHash: await argon2.hash(password, { type: argon2.argon2id }) },
+    data: {
+      email,
+      passwordHash: await argon2.hash(password, { type: argon2.argon2id }),
+    },
   });
   console.log(`Administrateur ${email} créé.`);
 }

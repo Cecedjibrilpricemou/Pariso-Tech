@@ -40,7 +40,33 @@ npm run dev:web        # Site sur http://localhost:3000
   invalide arrête l'API avec un message qui la nomme.
 - Sécurité : en-têtes Helmet, CORS limité au site, 120 requêtes par minute et
   par IP, champs inconnus refusés dans les requêtes.
-- Tests : `npm test -w api` (unitaires), `npm run test:e2e -w api` (bout en bout).
+- Tests : `npm test -w api` (unitaires), `npm run test:e2e -w api` (bout en bout,
+  sur une base séparée `<nom>_test` créée automatiquement).
+
+## Connexion au back office
+
+Toutes les routes exigent une session admin, sauf celles marquées `@Public()`.
+
+1. `POST /api/auth/login` (e-mail + mot de passe) → `{ next: 'totp' }`, ou
+   `{ next: 'totp_setup' }` à la toute première connexion.
+2. Première connexion : `GET /api/auth/totp/setup` renvoie le QR code à scanner
+   dans Google Authenticator (ou équivalent), puis `POST /api/auth/totp/setup`
+   avec le premier code active la vérification en deux étapes.
+3. Ensuite : `POST /api/auth/totp` avec le code à 6 chiffres ouvre la session.
+
+Protections : session dans un cookie httpOnly / SameSite=Strict, fermée après
+8 h d'inactivité et au plus tard après 7 jours ; un code ne sert qu'une fois ;
+5 essais par minute et par IP ; compte bloqué 15 minutes après 5 échecs ;
+clé 2FA chiffrée en base ; chaque action inscrite au journal d'audit.
+
+### Outil de secours (à lancer sur le serveur)
+
+```bash
+npm run admin -- reset-2fa <email>          # téléphone perdu : nouveau QR code
+npm run admin -- reset-password <email>     # nouveau mot de passe aléatoire
+npm run admin -- set-email <ancien> <nouveau>
+npm run admin -- unlock <email>             # débloque après trop d'échecs
+```
 
 ## Base de données
 

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config';
+import { testDatabaseUrl } from './test/test-env.js';
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -6,12 +7,17 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
+    globalSetup: ['./test/global-setup.ts'],
+    hookTimeout: 60_000,
     // La configuration est validée au chargement d'AppModule : ces valeurs
-    // doivent exister avant. La base est simulée dans les tests.
+    // doivent exister avant. Les tests utilisent une base séparée (_test).
     env: {
       NODE_ENV: 'test',
-      DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+      DATABASE_URL: testDatabaseUrl(),
       CORS_ORIGINS: 'http://localhost:3000',
+      JWT_SECRET: 'secret-de-test-uniquement-pour-les-tests-e2e',
+      TOTP_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
+      TRUST_PROXY: 'true',
     },
   },
 });
