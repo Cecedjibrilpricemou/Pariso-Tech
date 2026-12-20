@@ -19,3 +19,6 @@ export const ACCEPTED_IMAGE_TYPES = [
 /** Largeurs produites pour chaque image (affichage mobile, tablette, grand écran). */
 export const VARIANT_WIDTHS = [480, 960, 1600] as const;
 export const WEBP_QUALITY = 80;
+
+/** Taille maximale d'un CV (PDF). */
+export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;

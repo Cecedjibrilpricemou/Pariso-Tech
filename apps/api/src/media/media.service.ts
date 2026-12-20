@@ -18,6 +18,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { LocalizedTextDto } from '../common/dto/localized-text.dto.js';
 import {
   ACCEPTED_IMAGE_TYPES,
+  MAX_DOCUMENT_BYTES,
   PRIVATE_SUBDIR,
   PUBLIC_SUBDIR,
   VARIANT_WIDTHS,
@@ -127,6 +128,37 @@ export class MediaService implements OnModuleInit {
       ),
     );
     await this.log('delete', id, ctx);
+  }
+
+  /**
+   * CV d'une candidature : PDF uniquement (vérifié sur son contenu),
+   * rangé dans le dossier privé, jamais servi publiquement.
+   */
+  async savePrivatePdf(file: Express.Multer.File) {
+    if (file.size > MAX_DOCUMENT_BYTES) {
+      throw new BadRequestException('Le CV ne doit pas dépasser 5 Mo.');
+    }
+    if (!file.buffer.subarray(0, 5).equals(Buffer.from('%PDF-'))) {
+      throw new BadRequestException('Le CV doit être un fichier PDF.');
+    }
+    const id = randomUUID();
+    const fileName = `${id}.pdf`;
+    await writeFile(this.privatePath(fileName), file.buffer);
+    return this.prisma.media.create({
+      data: {
+        id,
+        fileName,
+        originalName: file.originalname.slice(0, 255),
+        mimeType: 'application/pdf',
+        sizeBytes: file.size,
+        isPrivate: true,
+      },
+    });
+  }
+
+  /** Chemin d'un fichier privé, sans possibilité de sortir du dossier. */
+  privatePath(fileName: string) {
+    return path.join(this.root, PRIVATE_SUBDIR, path.basename(fileName));
   }
 
   private async writeVariants(id: string, file: Express.Multer.File) {
