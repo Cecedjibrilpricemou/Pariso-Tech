@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "nuxt build",
-    "dev": "nuxt dev --dotenv ../../.env",
+    "dev": "nuxt dev --dotenv ../../.env --port 3000",
     "generate": "nuxt generate",
     "preview": "nuxt preview --dotenv ../../.env",
     "typecheck": "nuxt typecheck",
