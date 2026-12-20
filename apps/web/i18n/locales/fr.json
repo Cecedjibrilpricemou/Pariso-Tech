@@ -1,0 +1,54 @@
+{
+  "skipToContent": "Aller au contenu",
+  "brand": {
+    "home": "Pariso Tech, accueil"
+  },
+  "nav": {
+    "label": "Navigation principale",
+    "platforms": "Plateformes",
+    "services": "Services",
+    "projects": "Projets",
+    "news": "Actualités",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu"
+  },
+  "cta": {
+    "request": "Faire une demande"
+  },
+  "lang": {
+    "label": "Langue"
+  },
+  "footer": {
+    "tagline": "Plateformes, applications et services numériques, conçus en Guinée.",
+    "contact": "Contact",
+    "company": "Entreprise",
+    "socials": "Réseaux sociaux",
+    "careers": "Carrières",
+    "request": "Faire une demande",
+    "whatsapp": "WhatsApp",
+    "noContact": "Passez par «\u00a0Faire une demande\u00a0»\u00a0: nous vous répondons par WhatsApp ou par e-mail.",
+    "rights": "Tous droits réservés."
+  },
+  "home": {
+    "title": "Solutions numériques en Guinée",
+    "heroHeadline": "Des solutions numériques qui font grandir votre activité",
+    "heroSubheadline": "Plateformes, applications et services sur mesure, conçus en Guinée.",
+    "discover": "Découvrir nos plateformes"
+  },
+  "request": {
+    "title": "Faire une demande",
+    "soon": "Le formulaire en ligne ouvre très bientôt : démonstration, devis, partenariat, support ou candidature.",
+    "meanwhile": "En attendant, écrivez-nous directement."
+  },
+  "careers": {
+    "title": "Carrières",
+    "soon": "Nos offres d'emploi seront publiées sur cette page."
+  },
+  "error": {
+    "notFoundTitle": "Page introuvable",
+    "notFoundText": "L'adresse demandée n'existe pas ou a changé.",
+    "genericTitle": "La page n'a pas pu s'afficher",
+    "genericText": "Réessayez dans un instant. Si le problème continue, contactez-nous.",
+    "back": "Revenir à l'accueil"
+  }
+}

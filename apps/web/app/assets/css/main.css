@@ -1,0 +1,63 @@
+@import 'tailwindcss';
+
+/*
+ * Identité Pariso Tech.
+ * Palette volontairement courte : on retire celle de Tailwind pour n'utiliser
+ * que ces couleurs. L'orange est réservé aux actions (boutons).
+ */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-nuit: #0a1a33;
+  --color-nuit-profond: #06111f;
+  --color-action: #f28c28;
+  --color-action-vif: #ffa24a;
+  --color-brume: #f2f4f7;
+  --color-trait: #dde2ea;
+  --color-ardoise: #5b6577;
+  --color-ardoise-clair: #a9b3c4;
+
+  --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-bloc: 1.75rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-white font-sans text-nuit antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  /* Focus clavier : bleu nuit sur fond clair, orange sur fond sombre. */
+  :focus-visible {
+    outline: 3px solid var(--color-nuit);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  .sur-fond-sombre :focus-visible {
+    outline-color: var(--color-action);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "skipToContent": "Skip to content",
+  "brand": {
+    "home": "Pariso Tech, home"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "platforms": "Platforms",
+    "services": "Services",
+    "projects": "Projects",
+    "news": "News",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "cta": {
+    "request": "Make a request"
+  },
+  "lang": {
+    "label": "Language"
+  },
+  "footer": {
+    "tagline": "Digital platforms, apps and services, built in Guinea.",
+    "contact": "Contact",
+    "company": "Company",
+    "socials": "Social media",
+    "careers": "Careers",
+    "request": "Make a request",
+    "whatsapp": "WhatsApp",
+    "noContact": "Use “Make a request”: we reply by WhatsApp or email.",
+    "rights": "All rights reserved."
+  },
+  "home": {
+    "title": "Digital solutions in Guinea",
+    "heroHeadline": "Digital solutions that grow your business",
+    "heroSubheadline": "Platforms, apps and tailored services, built in Guinea.",
+    "discover": "Explore our platforms"
+  },
+  "request": {
+    "title": "Make a request",
+    "soon": "The online form opens very soon: demo, quote, partnership, support or job application.",
+    "meanwhile": "In the meantime, contact us directly."
+  },
+  "careers": {
+    "title": "Careers",
+    "soon": "Our job openings will be posted on this page."
+  },
+  "error": {
+    "notFoundTitle": "Page not found",
+    "notFoundText": "The address you requested does not exist or has changed.",
+    "genericTitle": "This page could not be displayed",
+    "genericText": "Try again in a moment. If the problem continues, contact us.",
+    "back": "Back to home"
+  }
+}
