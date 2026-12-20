@@ -9,12 +9,7 @@ export interface SiteSettings {
 }
 
 export type SocialNetwork =
-  | 'facebook'
-  | 'linkedin'
-  | 'instagram'
-  | 'x'
-  | 'youtube'
-  | 'tiktok';
+  'facebook' | 'linkedin' | 'instagram' | 'x' | 'youtube' | 'tiktok';
 
 /** Image avec plusieurs largeurs (voir AppImage). */
 export interface Media {
@@ -190,4 +185,29 @@ export interface SitemapResponse {
   projects: { slug: string; updatedAt: string }[];
   posts: { slug: string; updatedAt: string }[];
   jobs: { slug: string; updatedAt: string }[];
+}
+
+/** Listes proposées dans le formulaire « Faire une demande ». */
+export interface RequestOptions {
+  products: { id: string; slug: string; name: string; kind: ProductKind }[];
+  services: { id: string; slug: string; title: string | null }[];
+  jobs: { id: string; slug: string; title: string | null }[];
+}
+
+export type RequestType =
+  'DEMO' | 'QUOTE' | 'PARTNERSHIP' | 'SUPPORT' | 'APPLICATION';
+
+export type ContactChannel = 'WHATSAPP' | 'EMAIL';
+
+/** Créneau de démo libre (heures UTC, celles de Conakry). */
+export interface DemoSlot {
+  id: string;
+  startsAt: string;
+  endsAt: string;
+}
+
+export interface RequestReceipt {
+  reference: string;
+  status: 'received';
+  appointment: { startsAt: string } | null;
 }

@@ -33,7 +33,7 @@
     "news": "Actualités",
     "request": "Faire une demande",
     "whatsapp": "WhatsApp",
-    "noContact": "Passez par «\u00a0Faire une demande\u00a0»\u00a0: nous vous répondons par WhatsApp ou par e-mail.",
+    "noContact": "Passez par « Faire une demande » : nous vous répondons par WhatsApp ou par e-mail.",
     "rights": "Tous droits réservés."
   },
   "home": {
@@ -112,8 +112,158 @@
   },
   "request": {
     "title": "Faire une demande",
-    "soon": "Le formulaire en ligne ouvre très bientôt : démonstration, devis, partenariat, support ou candidature.",
-    "meanwhile": "En attendant, écrivez-nous directement."
+    "lead": "Démonstration, devis, partenariat, support ou candidature : dites-nous ce qu’il vous faut, nous vous répondons par WhatsApp ou par e-mail.",
+    "optional": "facultatif",
+    "typeLegend": "Votre demande concerne",
+    "types": {
+      "DEMO": {
+        "label": "Une démonstration",
+        "hint": "Voir une de nos plateformes en action"
+      },
+      "QUOTE": {
+        "label": "Un devis",
+        "hint": "Chiffrer un site, une application, un logiciel"
+      },
+      "PARTNERSHIP": {
+        "label": "Un partenariat",
+        "hint": "Construire quelque chose ensemble"
+      },
+      "SUPPORT": {
+        "label": "Du support",
+        "hint": "Un souci avec une de nos applications"
+      },
+      "APPLICATION": {
+        "label": "Une candidature",
+        "hint": "Rejoindre l’équipe"
+      }
+    },
+    "needTitle": "Votre besoin",
+    "contactTitle": "Vos coordonnées",
+    "fields": {
+      "select": "Choisissez…",
+      "demoProduct": "Plateforme à découvrir",
+      "productUndecided": "Je ne sais pas encore",
+      "supportProduct": "Application concernée",
+      "organizationSize": "Taille de votre organisation",
+      "projectType": "Type de projet",
+      "service": "Service concerné",
+      "serviceNone": "Pas de préférence",
+      "budget": "Budget envisagé",
+      "budgetHint": "Une fourchette suffit, par exemple 20 à 30 millions GNF.",
+      "deadline": "Délai souhaité",
+      "partnershipType": "Type de partenariat",
+      "organizationWebsite": "Site web de votre organisation",
+      "urgency": "Urgence",
+      "job": "Poste visé",
+      "jobSpontaneous": "Candidature spontanée",
+      "applicationHint": "Joignez votre CV, ou à défaut un lien vers votre profil LinkedIn ou votre portfolio.",
+      "cv": "CV",
+      "cvHint": "PDF, 5 Mo maximum.",
+      "cvSize": "{size} Mo",
+      "cvRemove": "Retirer",
+      "linkedinUrl": "Profil LinkedIn",
+      "portfolioUrl": "Portfolio ou GitHub",
+      "fullName": "Nom complet",
+      "companyName": "Entreprise ou organisation",
+      "channel": "Comment souhaitez-vous recevoir notre réponse ?",
+      "phone": "Numéro WhatsApp",
+      "phoneHint": "Avec l’indicatif, par exemple +224 620 00 00 00.",
+      "email": "Adresse e-mail"
+    },
+    "channels": {
+      "WHATSAPP": "Sur WhatsApp",
+      "EMAIL": "Par e-mail"
+    },
+    "message": {
+      "DEMO": "Ce que vous aimeriez voir",
+      "QUOTE": "Décrivez votre projet",
+      "PARTNERSHIP": "Présentez votre proposition",
+      "SUPPORT": "Décrivez le problème",
+      "APPLICATION": "Votre motivation"
+    },
+    "choices": {
+      "organizationSize": {
+        "1-10": "1 à 10 personnes",
+        "11-50": "11 à 50 personnes",
+        "51-200": "51 à 200 personnes",
+        "200+": "Plus de 200 personnes"
+      },
+      "projectType": {
+        "site_web": "Site web",
+        "application_mobile": "Application mobile",
+        "plateforme": "Plateforme en ligne",
+        "logiciel_sur_mesure": "Logiciel sur mesure",
+        "autre": "Autre"
+      },
+      "deadline": {
+        "urgent": "Urgent",
+        "1_3_mois": "1 à 3 mois",
+        "3_6_mois": "3 à 6 mois",
+        "flexible": "Pas de date fixe"
+      },
+      "partnershipType": {
+        "commercial": "Commercial",
+        "technique": "Technique",
+        "investissement": "Investissement",
+        "distribution": "Distribution",
+        "autre": "Autre"
+      },
+      "urgency": {
+        "basse": "Basse",
+        "normale": "Normale",
+        "haute": "Haute",
+        "bloquante": "Bloquante"
+      }
+    },
+    "slots": {
+      "title": "Choisissez un créneau",
+      "timezone": "Heures de Conakry (GMT).",
+      "day": "Jour",
+      "time": "Heure",
+      "none": "Aucun de ces créneaux ne me convient : proposez-moi une date.",
+      "empty": "Aucun créneau libre pour le moment : nous vous proposerons une date.",
+      "loading": "Chargement des créneaux…",
+      "loadError": "Les créneaux n’ont pas pu être chargés.",
+      "retry": "Réessayer"
+    },
+    "errors": {
+      "type": "Choisissez le type de votre demande.",
+      "required": "Ce champ est obligatoire.",
+      "choose": "Choisissez une option.",
+      "phone": "Numéro invalide : indiquez l’indicatif, par exemple +224 620 00 00 00.",
+      "email": "Adresse e-mail invalide.",
+      "url": "Lien invalide, par exemple https://linkedin.com/in/votre-nom.",
+      "cvType": "Le CV doit être un fichier PDF.",
+      "cvSize": "Le fichier dépasse 5 Mo.",
+      "cvOrLink": "Joignez un CV ou indiquez un lien LinkedIn ou portfolio.",
+      "slotTaken": "Ce créneau vient d’être réservé. Choisissez-en un autre.",
+      "summary": "Le formulaire contient une erreur. | Le formulaire contient {n} erreurs."
+    },
+    "submit": "Envoyer ma demande",
+    "sending": "Envoi en cours…",
+    "privacy": "Vos informations servent uniquement à traiter votre demande.",
+    "sent": {
+      "title": "Demande envoyée",
+      "reference": "Référence",
+      "keep": "Gardez cette référence : elle nous permet de retrouver votre demande.",
+      "appointment": "Votre démonstration est réservée le {date}.",
+      "replyWhatsapp": "Nous vous répondons sur WhatsApp au {phone}.",
+      "replyEmail": "Nous vous répondons par e-mail à {email}.",
+      "home": "Retour à l’accueil",
+      "another": "Faire une autre demande"
+    },
+    "aside": {
+      "label": "Déroulement",
+      "title": "Comment ça se passe",
+      "directTitle": "Vous préférez écrire directement ?",
+      "directText": "Notre équipe vous lit aussi sur WhatsApp et par e-mail."
+    },
+    "steps": {
+      "send": "Vous décrivez votre besoin.",
+      "study": "Notre équipe l’étudie.",
+      "reply": "Nous vous répondons par le canal choisi."
+    },
+    "quoteService": "Demander un devis"
   },
   "careers": {
     "title": "Carrières",

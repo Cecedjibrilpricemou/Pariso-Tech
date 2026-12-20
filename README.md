@@ -59,7 +59,7 @@ npm run dev:web        # Site sur http://localhost:3000
 | Réalisation | `/realisations/<slug>` | `/en/projects/<slug>` |
 | Actualités, article | `/actualites`, `/actualites/<slug>` | `/en/news`, `/en/news/<slug>` |
 | Carrières, offre | `/carrieres`, `/carrieres/<slug>` | `/en/careers`, `/en/careers/<slug>` |
-| Faire une demande (formulaire au lot 9) | `/demande` | `/en/request` |
+| Faire une demande | `/demande` | `/en/request` |
 
 - Un bloc de l'accueil masqué ou vide n'est pas affiché ; le bloc « Avis »
   reste visible même sans avis, pour permettre d'en laisser un.
@@ -73,6 +73,21 @@ npm run dev:web        # Site sur http://localhost:3000
 - Vidéos des témoignages (YouTube, Vimeo) : chargées seulement quand le
   visiteur clique sur « Voir le témoignage vidéo ».
 - Statistiques : chaque page vue est comptée (chemin et langue, sans cookie).
+
+### Formulaire « Faire une demande »
+
+Une seule page : le visiteur choisit le type, puis les questions propres à ce
+type s'affichent (voir [Demandes](#demandes)), puis ses coordonnées.
+
+- Liens préremplis : `?type=demo|devis|partenariat|support|candidature`,
+  avec `&produit=<slug>`, `&offre=<slug>` ou `&service=<slug>`.
+- Démo : les créneaux libres s'affichent par jour, en heure de Conakry (GMT).
+  Si le créneau vient d'être pris, la liste se recharge et le visiteur en
+  choisit un autre.
+- Numéro WhatsApp : `620 00 00 00` ou `00224…` deviennent `+224620000000`.
+- Candidature : CV en PDF (5 Mo) ou lien LinkedIn / portfolio.
+- Après l'envoi : la référence de la demande, le canal de réponse et, pour une
+  démo, la date réservée.
 
 ### Référencement
 
