@@ -1,0 +1,27 @@
+{
+  "name": "pariso-tech",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plateforme web Pariso Tech : site public, back office et API",
+  "workspaces": [
+    "apps/web",
+    "apps/api"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev:web": "npm run dev -w web",
+    "dev:api": "npm run start:dev -w api",
+    "build": "npm run build -w api && npm run build -w web",
+    "lint": "npm run lint -w api",
+    "test": "npm test -w api",
+    "format": "prettier --write \"apps/**/*.{ts,vue,json}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}
