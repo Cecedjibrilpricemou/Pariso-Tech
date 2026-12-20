@@ -12,6 +12,7 @@
   },
   "scripts": {
     "dev:web": "npm run dev -w web",
+    "dev:web:docker": "docker compose -f docker-compose.dev.yml --profile site up web",
     "dev:api": "npm run start:dev -w api",
     "build": "npm run build -w api && npm run build -w web",
     "lint": "npm run lint -w api",
