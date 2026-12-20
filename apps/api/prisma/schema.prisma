@@ -1,0 +1,503 @@
+// Schéma de la base Pariso Tech.
+//
+// Conventions :
+// - Tables en snake_case au pluriel (@@map), colonnes en camelCase.
+// - Les textes affichés sur le site sont bilingues, stockés en JSON :
+//   { "fr": "...", "en": "..." }. Le français est obligatoire, l'anglais
+//   optionnel (repli sur le français). Champs repérés par « Bilingue ».
+// - position : ordre d'affichage. isVisible : bloc affiché ou masqué.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────── Administration ───────────────────────────
+
+model Admin {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  email        String    @unique
+  passwordHash String
+  /// Clé TOTP de la vérification en deux étapes, chiffrée par l'API.
+  totpSecret   String?
+  totpEnabled  Boolean   @default(false)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  sessions  Session[]
+  auditLogs AuditLog[]
+  notes     RequestNote[]
+
+  @@map("admins")
+}
+
+model Session {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  adminId          String    @db.Uuid
+  refreshTokenHash String    @unique
+  userAgent        String?
+  ipAddress        String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@map("sessions")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  adminId   String?  @db.Uuid
+  /// Exemple : "product.update", "review.publish", "auth.login".
+  action    String
+  entity    String?
+  entityId  String?
+  details   Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  admin Admin? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+  @@map("audit_logs")
+}
+
+// ─────────────────────────── Médias ───────────────────────────
+
+model Media {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  /// Nom du fichier enregistré sur le disque.
+  fileName     String   @unique
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+  /// Versions compressées : { "sm": "...webp", "md": "...", "lg": "..." }.
+  variants     Json?
+  /// Texte alternatif. Bilingue.
+  alt          Json?
+  /// Fichier privé (CV d'une candidature) : jamais servi publiquement.
+  isPrivate    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  productLogos       Product[]           @relation("ProductLogo")
+  productScreenshots ProductScreenshot[]
+  projectCovers      Project[]           @relation("ProjectCover")
+  projectImages      ProjectImage[]
+  testimonialPhotos  Testimonial[]       @relation("TestimonialPhoto")
+  testimonialLogos   Testimonial[]       @relation("TestimonialLogo")
+  partnerLogos       Partner[]
+  postCovers         Post[]
+  requestAttachments Request[]
+
+  @@map("media")
+}
+
+// ─────────────────────────── Contenu de l'accueil ───────────────────────────
+
+/// Blocs de l'accueil : ordre, affichage et titre de chaque bloc.
+model HomeSection {
+  /// hero, key_figures, products, services, projects, testimonials,
+  /// reviews, partners, values, posts, faq.
+  key       String   @id
+  position  Int
+  isVisible Boolean  @default(true)
+  /// Bilingue.
+  title     Json?
+  /// Bilingue.
+  subtitle  Json?
+  updatedAt DateTime @updatedAt
+
+  @@map("home_sections")
+}
+
+/// Réglages généraux : phrase d'accroche, coordonnées, réseaux, WhatsApp.
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+
+  @@map("settings")
+}
+
+model KeyFigure {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  /// Exemple : "50+".
+  value     String
+  /// Bilingue.
+  label     Json
+  position  Int      @default(0)
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("key_figures")
+}
+
+enum ProductKind {
+  PLATFORM
+  APPLICATION
+}
+
+/// Plateformes et applications, chacune avec sa fiche.
+model Product {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  slug        String      @unique
+  kind        ProductKind
+  name        String
+  /// Bilingue.
+  tagline     Json
+  /// Bilingue.
+  description Json
+  logoId      String?     @db.Uuid
+  websiteUrl  String?
+  position    Int         @default(0)
+  isVisible   Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  logo        Media?              @relation("ProductLogo", fields: [logoId], references: [id], onDelete: SetNull)
+  screenshots ProductScreenshot[]
+  requests    Request[]
+
+  @@map("products")
+}
+
+model ProductScreenshot {
+  productId String @db.Uuid
+  mediaId   String @db.Uuid
+  position  Int    @default(0)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  media   Media   @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@id([productId, mediaId])
+  @@map("product_screenshots")
+}
+
+model Service {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  slug        String   @unique
+  /// Bilingue.
+  title       Json
+  /// Bilingue.
+  description Json
+  /// Nom d'icône (bibliothèque d'icônes du site).
+  icon        String?
+  position    Int      @default(0)
+  isVisible   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  requests Request[]
+
+  @@map("services")
+}
+
+/// Réalisations.
+model Project {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  slug        String    @unique
+  /// Bilingue.
+  title       Json
+  clientName  String
+  /// Bilingue.
+  sector      Json?
+  /// Bilingue.
+  description Json
+  coverId     String?   @db.Uuid
+  completedAt DateTime?
+  position    Int       @default(0)
+  isVisible   Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  cover  Media?         @relation("ProjectCover", fields: [coverId], references: [id], onDelete: SetNull)
+  images ProjectImage[]
+
+  @@map("projects")
+}
+
+model ProjectImage {
+  projectId String @db.Uuid
+  mediaId   String @db.Uuid
+  position  Int    @default(0)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  media   Media   @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, mediaId])
+  @@map("project_images")
+}
+
+/// Témoignages choisis par l'administrateur.
+model Testimonial {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  authorName    String
+  /// Fonction. Bilingue.
+  authorRole    Json?
+  companyName   String?
+  /// Bilingue.
+  quote         Json
+  photoId       String?  @db.Uuid
+  companyLogoId String?  @db.Uuid
+  /// Lien d'une vidéo hébergée (YouTube, Vimeo…).
+  videoUrl      String?
+  position      Int      @default(0)
+  isVisible     Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  photo       Media? @relation("TestimonialPhoto", fields: [photoId], references: [id], onDelete: SetNull)
+  companyLogo Media? @relation("TestimonialLogo", fields: [companyLogoId], references: [id], onDelete: SetNull)
+
+  @@map("testimonials")
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  REJECTED
+}
+
+/// Avis laissés par les internautes, validés avant publication.
+model Review {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  authorName  String
+  /// Note de 1 à 5 (contrainte CHECK dans la migration).
+  rating      Int
+  comment     String
+  locale      String       @default("fr")
+  status      ReviewStatus @default(PENDING)
+  moderatedAt DateTime?
+  createdAt   DateTime     @default(now())
+
+  @@index([status, createdAt])
+  @@map("reviews")
+}
+
+model Partner {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  name       String
+  logoId     String?  @db.Uuid
+  websiteUrl String?
+  position   Int      @default(0)
+  isVisible  Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  logo Media? @relation(fields: [logoId], references: [id], onDelete: SetNull)
+
+  @@map("partners")
+}
+
+/// Nos valeurs.
+model CompanyValue {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  /// Bilingue.
+  title       Json
+  /// Bilingue.
+  description Json
+  icon        String?
+  position    Int      @default(0)
+  isVisible   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("company_values")
+}
+
+model Faq {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  /// Bilingue.
+  question  Json
+  /// Bilingue.
+  answer    Json
+  position  Int      @default(0)
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("faqs")
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// Actualités.
+model Post {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  slug        String     @unique
+  /// Bilingue.
+  title       Json
+  /// Bilingue.
+  excerpt     Json?
+  /// Bilingue (contenu riche).
+  content     Json
+  coverId     String?    @db.Uuid
+  status      PostStatus @default(DRAFT)
+  publishedAt DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  cover Media? @relation(fields: [coverId], references: [id], onDelete: SetNull)
+
+  @@index([status, publishedAt])
+  @@map("posts")
+}
+
+/// Offres de la page carrières.
+model JobOffer {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  slug         String    @unique
+  /// Bilingue.
+  title        Json
+  /// Bilingue.
+  description  Json
+  location     String?
+  /// Exemple : CDI, stage, freelance.
+  contractType String?
+  isOpen       Boolean   @default(true)
+  publishedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  applications Request[]
+
+  @@map("job_offers")
+}
+
+// ─────────────────────────── Demandes ───────────────────────────
+
+enum RequestType {
+  DEMO
+  QUOTE
+  PARTNERSHIP
+  SUPPORT
+  APPLICATION
+}
+
+enum RequestStatus {
+  NEW
+  IN_PROGRESS
+  QUOTE_SENT
+  WON
+  LOST
+}
+
+enum ContactChannel {
+  WHATSAPP
+  EMAIL
+}
+
+model Request {
+  id           String         @id @default(uuid(7)) @db.Uuid
+  type         RequestType
+  status       RequestStatus  @default(NEW)
+  fullName     String
+  companyName  String?
+  email        String?
+  phone        String?
+  /// Canal de réponse choisi par l'internaute.
+  channel      ContactChannel
+  message      String?
+  /// Réponses du formulaire guidé, propres à chaque type.
+  answers      Json?
+  locale       String         @default("fr")
+  /// Service ou application concerné, pour les statistiques.
+  serviceId    String?        @db.Uuid
+  productId    String?        @db.Uuid
+  /// Offre visée par une candidature.
+  jobOfferId   String?        @db.Uuid
+  /// CV d'une candidature (fichier privé).
+  attachmentId String?        @db.Uuid
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  service     Service?      @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  product     Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+  jobOffer    JobOffer?     @relation(fields: [jobOfferId], references: [id], onDelete: SetNull)
+  attachment  Media?        @relation(fields: [attachmentId], references: [id], onDelete: SetNull)
+  notes       RequestNote[]
+  appointment Appointment?
+
+  @@index([status, createdAt])
+  @@index([type, createdAt])
+  @@map("requests")
+}
+
+/// Notes internes de l'administrateur sur une demande.
+model RequestNote {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  requestId String   @db.Uuid
+  adminId   String?  @db.Uuid
+  content   String
+  createdAt DateTime @default(now())
+
+  request Request @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  admin   Admin?  @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([requestId])
+  @@map("request_notes")
+}
+
+/// Créneaux de démo ouverts par l'administrateur.
+model DemoSlot {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  startsAt  DateTime @unique
+  endsAt    DateTime
+  createdAt DateTime @default(now())
+
+  appointment Appointment?
+
+  @@map("demo_slots")
+}
+
+enum AppointmentStatus {
+  BOOKED
+  CANCELLED
+  DONE
+}
+
+/// Créneau réservé, lié à une demande de démo. Un créneau = un rendez-vous.
+model Appointment {
+  id        String            @id @default(uuid(7)) @db.Uuid
+  slotId    String            @unique @db.Uuid
+  requestId String            @unique @db.Uuid
+  status    AppointmentStatus @default(BOOKED)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  slot    DemoSlot @relation(fields: [slotId], references: [id], onDelete: Restrict)
+  request Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@map("appointments")
+}
+
+// ─────────────────────────── Statistiques ───────────────────────────
+
+/// Visites anonymes agrégées : un compteur par page, langue et jour.
+model PageView {
+  id     Int      @id @default(autoincrement())
+  day    DateTime @db.Date
+  path   String
+  locale String
+  views  Int      @default(0)
+
+  @@unique([day, path, locale])
+  @@index([day])
+  @@map("page_views")
+}
