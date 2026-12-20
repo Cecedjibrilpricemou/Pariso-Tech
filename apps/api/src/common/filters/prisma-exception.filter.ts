@@ -5,7 +5,10 @@ import { Prisma } from '../../generated/prisma/client.js';
 /** Codes d'erreur Prisma traduits en réponses HTTP compréhensibles. */
 const PRISMA_ERRORS: Record<string, { status: HttpStatus; message: string }> = {
   P2002: { status: HttpStatus.CONFLICT, message: 'Cette valeur existe déjà.' },
-  P2003: { status: HttpStatus.CONFLICT, message: 'Élément lié introuvable ou encore utilisé.' },
+  P2003: {
+    status: HttpStatus.CONFLICT,
+    message: 'Élément lié introuvable ou encore utilisé.',
+  },
   P2025: { status: HttpStatus.NOT_FOUND, message: 'Élément introuvable.' },
 };
 
@@ -18,7 +21,10 @@ const PRISMA_ERRORS: Record<string, { status: HttpStatus; message: string }> = {
 export class PrismaExceptionFilter extends BaseExceptionFilter {
   private readonly logger = new Logger(PrismaExceptionFilter.name);
 
-  override catch(exception: Prisma.PrismaClientKnownRequestError, host: ArgumentsHost) {
+  override catch(
+    exception: Prisma.PrismaClientKnownRequestError,
+    host: ArgumentsHost,
+  ) {
     const known = PRISMA_ERRORS[exception.code];
     if (!known || host.getType() !== 'http') {
       return super.catch(exception, host);

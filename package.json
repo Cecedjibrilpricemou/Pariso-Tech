@@ -21,7 +21,8 @@
     "db:down": "docker compose -f docker-compose.dev.yml down",
     "db:migrate": "npm run db:migrate -w api",
     "db:seed": "npm run db:seed -w api",
-    "db:studio": "npm run db:studio -w api"
+    "db:studio": "npm run db:studio -w api",
+    "admin": "npm run admin -w api --"
   },
   "devDependencies": {
     "prettier": "^3.4.2"

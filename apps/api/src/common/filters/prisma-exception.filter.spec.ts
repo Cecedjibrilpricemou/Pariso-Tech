@@ -12,7 +12,10 @@ function httpHost() {
 }
 
 const prismaError = (code: string) =>
-  new Prisma.PrismaClientKnownRequestError('erreur', { code, clientVersion: 'test' });
+  new Prisma.PrismaClientKnownRequestError('erreur', {
+    code,
+    clientVersion: 'test',
+  });
 
 describe('PrismaExceptionFilter', () => {
   it.each([
@@ -23,7 +26,9 @@ describe('PrismaExceptionFilter', () => {
     const { host, response } = httpHost();
     new PrismaExceptionFilter().catch(prismaError(code), host);
     expect(response.status).toHaveBeenCalledWith(status);
-    expect(response.json).toHaveBeenCalledWith(expect.objectContaining({ statusCode: status, code }));
+    expect(response.json).toHaveBeenCalledWith(
+      expect.objectContaining({ statusCode: status, code }),
+    );
   });
 
   it('laisse le traitement standard pour un code inconnu', () => {
