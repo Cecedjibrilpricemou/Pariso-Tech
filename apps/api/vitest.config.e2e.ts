@@ -1,3 +1,5 @@
+import os from 'node:os';
+import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 import { testDatabaseUrl } from './test/test-env.js';
 
@@ -18,6 +20,8 @@ export default defineConfig({
       JWT_SECRET: 'secret-de-test-uniquement-pour-les-tests-e2e',
       TOTP_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
       TRUST_PROXY: 'true',
+      // Images des tests dans un dossier temporaire, jamais dans storage/.
+      UPLOADS_DIR: path.join(os.tmpdir(), 'pariso-tech-e2e-uploads'),
     },
   },
 });

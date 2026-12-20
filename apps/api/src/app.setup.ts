@@ -5,6 +5,8 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import type { EnvironmentVariables } from './config/env.validation.js';
+import { UPLOADS_URL_PREFIX } from './media/media.constants.js';
+import { MediaService } from './media/media.service.js';
 
 export const API_PREFIX = 'api';
 
@@ -42,6 +44,15 @@ export function configureApp(app: INestApplication) {
       transform: true, // convertit le corps en instance du DTO
     }),
   );
+
+  // Images publiques : noms uniques, donc mises en cache un an par le navigateur.
+  expressApp.useStaticAssets(app.get(MediaService).publicDir, {
+    prefix: `${UPLOADS_URL_PREFIX}/`,
+    index: false,
+    dotfiles: 'deny',
+    immutable: true,
+    maxAge: '365d',
+  });
 
   app.enableShutdownHooks();
 
