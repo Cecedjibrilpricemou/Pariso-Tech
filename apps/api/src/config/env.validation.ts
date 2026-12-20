@@ -1,6 +1,8 @@
 import { plainToInstance, Transform } from 'class-transformer';
 import {
   IsBoolean,
+  IsEmail,
+  IsUrl,
   IsIn,
   IsInt,
   IsOptional,
@@ -88,7 +90,63 @@ export class EnvironmentVariables {
   @Transform(toBoolean)
   @IsBoolean()
   COOKIE_SECURE?: boolean;
+
+  /** Adresse publique du site, pour les liens des e-mails. */
+  @IsUrl({ require_tld: false, require_protocol: true })
+  PUBLIC_SITE_URL = 'http://localhost:3000';
+
+  /** Lien direct vers le back office dans les alertes (optionnel). */
+  @IsOptional()
+  @IsUrl({ require_tld: false, require_protocol: true })
+  BACKOFFICE_URL?: string;
+
+  /** Clé secrète Cloudflare Turnstile (anti-robots). Vide : contrôle désactivé. */
+  @IsOptional()
+  @IsString()
+  TURNSTILE_SECRET?: string;
+
+  /** Serveur d'envoi des e-mails. Vide : les e-mails sont seulement journalisés. */
+  @IsOptional()
+  @IsString()
+  SMTP_HOST?: string;
+
+  @Transform(({ value }) =>
+    value === undefined || value === '' ? undefined : Number(value),
+  )
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  SMTP_PORT = 587;
+
+  /** true pour le port 465 (TLS direct), false pour 587 (STARTTLS). */
+  @Transform(toBoolean)
+  @IsBoolean()
+  SMTP_SECURE = false;
+
+  @IsOptional()
+  @IsString()
+  SMTP_USER?: string;
+
+  @IsOptional()
+  @IsString()
+  SMTP_PASSWORD?: string;
+
+  /** Expéditeur des e-mails. @example Pariso Tech <no-reply@pariso.tech> */
+  @IsString()
+  MAIL_FROM = 'Pariso Tech <no-reply@localhost>';
+
+  /** Adresse qui reçoit l'alerte de chaque nouvelle demande. */
+  @IsOptional()
+  @IsEmail()
+  ALERT_EMAIL?: string;
 }
+
+/** Variables sans lesquelles la production perdrait des demandes ou des alertes. */
+const REQUIRED_IN_PRODUCTION = [
+  'SMTP_HOST',
+  'ALERT_EMAIL',
+  'TURNSTILE_SECRET',
+] as const;
 
 export function validateEnv(
   config: Record<string, unknown>,
@@ -107,6 +165,16 @@ export function validateEnv(
     throw new Error(
       `Configuration invalide, vérifiez le fichier .env :\n${details}`,
     );
+  }
+  if (env.NODE_ENV === 'production') {
+    const missing = REQUIRED_IN_PRODUCTION.filter((key) => !env[key]);
+    if (missing.length > 0) {
+      throw new Error(
+        `Configuration invalide, vérifiez le fichier .env :\n${missing
+          .map((key) => `  - ${key} : obligatoire en production`)
+          .join('\n')}`,
+      );
+    }
   }
   env.SWAGGER_ENABLED ??= env.NODE_ENV !== 'production';
   env.COOKIE_SECURE ??= env.NODE_ENV === 'production';

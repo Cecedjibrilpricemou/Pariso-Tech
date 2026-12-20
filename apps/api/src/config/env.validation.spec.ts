@@ -6,7 +6,22 @@ const base = {
   TOTP_ENCRYPTION_KEY: Buffer.alloc(32, 1).toString('base64'),
 };
 
+/** Variables exigées en production. */
+const production = {
+  NODE_ENV: 'production',
+  SMTP_HOST: 'smtp.exemple.com',
+  ALERT_EMAIL: 'alertes@exemple.com',
+  TURNSTILE_SECRET: 'secret',
+};
+
 describe('validateEnv', () => {
+  it('exige en production les e-mails et l’anti-robots', () => {
+    expect(() => validateEnv({ ...base, NODE_ENV: 'production' })).toThrow(
+      /SMTP_HOST.*\n.*ALERT_EMAIL.*\n.*TURNSTILE_SECRET/s,
+    );
+    expect(() => validateEnv({ ...base, ...production })).not.toThrow();
+  });
+
   it('applique les valeurs par défaut', () => {
     const env = validateEnv({ ...base });
     expect(env.PORT).toBe(3001);
@@ -30,7 +45,7 @@ describe('validateEnv', () => {
   });
 
   it('désactive Swagger et impose les cookies HTTPS par défaut en production', () => {
-    const env = validateEnv({ ...base, NODE_ENV: 'production' });
+    const env = validateEnv({ ...base, ...production });
     expect(env.SWAGGER_ENABLED).toBe(false);
     expect(env.COOKIE_SECURE).toBe(true);
   });
