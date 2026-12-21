@@ -13,6 +13,7 @@ await callOnce('site-settings', site.load);
 
 <template>
   <NuxtRouteAnnouncer />
+  <NuxtPwaManifest />
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
