@@ -132,6 +132,25 @@ type s'affichent (voir [Demandes](#demandes)), puis ses coordonnées.
 - Anti-robots des formulaires : renseigner `NUXT_PUBLIC_TURNSTILE_SITE_KEY`
   (site) avec `TURNSTILE_SECRET` (API). Vides en local : pas de vérification.
 
+### Application installable et hors connexion
+
+- Le site s'installe sur téléphone (« Ajouter à l'écran d'accueil ») : nom,
+  couleurs et icônes dans `nuxt.config.ts` (`pwa.manifest`), icônes tirées du
+  monogramme P dans `apps/web/public/icons/` (192, 512, version « maskable »
+  pour Android, 180 pour iPhone).
+- Pages publiques déjà ouvertes lisibles sans connexion (liste fermée dans
+  `pwa.generateSW.runtimeCaching`, en français et en anglais). Une page jamais
+  ouverte affiche `apps/web/public/offline.html`. Le back office n'est jamais
+  gardé ni connu du service worker.
+- Nouvelle page publique : ajouter son adresse (FR et EN) à cette liste.
+- Le service worker (`/sw.js`) n'existe qu'après `npm run build` ; il est
+  désactivé avec `npm run dev`. En production, `/sw.js` et `/manifest.webmanifest`
+  ne doivent pas être gardés en cache longtemps par le serveur (lot 12), sinon
+  les mises à jour tardent à arriver.
+- Performance : les fichiers sont compressés au moment du build (brotli, gzip) ;
+  le serveur de production doit aussi compresser les pages (Caddy : `encode`).
+  Score Lighthouse mobile mesuré : 93 accueil, 94 demande et actualités.
+
 ### Windows avec le « contrôle intelligent des applications »
 
 Windows peut bloquer un module natif récent (par exemple `oxc-transform`) :
