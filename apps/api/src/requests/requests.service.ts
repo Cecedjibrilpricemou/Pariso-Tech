@@ -235,15 +235,19 @@ export class RequestsService {
 
   async list(query: RequestsQueryDto) {
     const q = query.q?.trim();
+    const byReference = q ? await this.idsWithReference(q) : [];
     const where: Prisma.RequestWhereInput = {
       status: query.status,
       type: query.type,
       OR: q
-        ? (['fullName', 'companyName', 'email', 'phone'] as const).map(
-            (field) => ({
-              [field]: { contains: q, mode: 'insensitive' as const },
-            }),
-          )
+        ? [
+            ...(['fullName', 'companyName', 'email', 'phone'] as const).map(
+              (field) => ({
+                [field]: { contains: q, mode: 'insensitive' as const },
+              }),
+            ),
+            ...(byReference.length > 0 ? [{ id: { in: byReference } }] : []),
+          ]
         : undefined,
     };
     const [items, total] = await this.prisma.$transaction([
@@ -261,7 +265,20 @@ export class RequestsService {
       }),
       this.prisma.request.count({ where }),
     ]);
-    return { items, total, page: query.page, limit: query.limit };
+    return {
+      items: items.map((item) => ({ ...item, reference: reference(item.id) })),
+      total,
+      page: query.page,
+      limit: query.limit,
+    };
+  }
+
+  /** Demandes dont la référence (fin de l'identifiant) est celle cherchée. */
+  private async idsWithReference(q: string): Promise<string[]> {
+    if (!/^[0-9a-f]{8}$/i.test(q)) return [];
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT id FROM requests WHERE id::text LIKE ${`%${q.toLowerCase()}`}`;
+    return rows.map((row) => row.id);
   }
 
   async detail(id: string) {

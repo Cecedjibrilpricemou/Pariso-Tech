@@ -1,0 +1,88 @@
+<script setup lang="ts">
+/**
+ * Visites par jour : une seule série, une barre par jour.
+ * Survol : date et nombre exact. Lecteurs d'écran : tableau équivalent.
+ */
+const props = defineProps<{ days: { day: string; views: number }[] }>();
+
+const max = computed(() => Math.max(1, ...props.days.map((d) => d.views)));
+// Graduation ronde au-dessus du maximum (1, 2, 5, 10, 20, 50…).
+const top = computed(() => {
+  const m = max.value;
+  const step = 10 ** Math.floor(Math.log10(m));
+  return [1, 2, 5, 10].map((k) => k * step).find((v) => v >= m) ?? m;
+});
+
+const dayFormat = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
+const shortFormat = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+const label = (day: string) => dayFormat.format(new Date(`${day}T00:00:00Z`));
+const short = (day: string) => shortFormat.format(new Date(`${day}T00:00:00Z`));
+
+const hovered = ref<number | null>(null);
+const ticks = computed(() => {
+  const n = props.days.length;
+  if (n === 0) return [];
+  return [...new Set([0, Math.floor((n - 1) / 2), n - 1])];
+});
+</script>
+
+<template>
+  <figure>
+    <div class="relative" @mouseleave="hovered = null">
+      <!-- Graduations (discrètes) -->
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-44" aria-hidden="true">
+        <div class="absolute inset-x-0 top-0 border-t border-dashed border-trait" />
+        <span class="absolute -top-2.5 right-0 bg-white pl-1 text-xs text-ardoise">{{ top }}</span>
+        <div class="absolute inset-x-0 top-1/2 border-t border-dashed border-trait" />
+        <span class="absolute top-1/2 right-0 -translate-y-1/2 bg-white pl-1 text-xs text-ardoise">{{ top / 2 }}</span>
+      </div>
+
+      <div class="relative flex h-44 items-end gap-[2px] border-b border-ardoise-clair pr-8" aria-hidden="true">
+        <div
+          v-for="(d, i) in days"
+          :key="d.day"
+          class="relative flex h-full flex-1 items-end"
+          @mouseenter="hovered = i"
+        >
+          <div
+            class="w-full rounded-t-[4px] transition-colors duration-100"
+            :class="hovered === i ? 'bg-nuit' : 'bg-nuit/75'"
+            :style="{ height: d.views ? `max(2px, ${(d.views / top) * 100}%)` : '0' }"
+          />
+          <div
+            v-if="hovered === i"
+            class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 rounded-md bg-nuit px-2.5 py-1.5 text-sm whitespace-nowrap text-white shadow-lg"
+          >
+            <span class="first-letter:uppercase">{{ label(d.day) }}</span> :
+            <strong class="font-semibold">{{ d.views }}</strong> visite{{ d.views > 1 ? 's' : '' }}
+          </div>
+        </div>
+      </div>
+
+      <div class="relative mt-2 h-5 pr-8 text-xs text-ardoise" aria-hidden="true">
+        <span
+          v-for="i in ticks"
+          :key="i"
+          class="absolute"
+          :class="i === 0 ? 'left-0' : i === days.length - 1 ? 'right-8' : '-translate-x-1/2'"
+          :style="i !== 0 && i !== days.length - 1 ? { left: `${((i + 0.5) / days.length) * 100}%` } : undefined"
+        >
+          {{ short(days[i]!.day) }}
+        </span>
+      </div>
+    </div>
+
+    <table class="sr-only">
+      <caption>Visites par jour</caption>
+      <thead>
+        <tr><th scope="col">Jour</th><th scope="col">Visites</th></tr>
+      </thead>
+      <tbody>
+        <tr v-for="d in days" :key="d.day">
+          <td>{{ label(d.day) }}</td>
+          <td>{{ d.views }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </figure>
+</template>

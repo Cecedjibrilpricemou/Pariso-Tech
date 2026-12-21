@@ -24,7 +24,7 @@ Le dépôt utilise les **npm workspaces** : un seul `npm install` à la racine i
 
 ```bash
 npm install
-cp .env.example .env   # puis remplir les mots de passe et ADMIN_EMAIL
+cp .env.example .env   # puis remplir les mots de passe, ADMIN_EMAIL et NUXT_ADMIN_PATH
 npm run db:up          # PostgreSQL dans Docker
 npm run db:migrate     # crée / met à jour les tables
 npm run db:seed        # compte admin, blocs de l'accueil, réglages
@@ -49,6 +49,28 @@ npm run dev:web        # Site sur http://localhost:3000
   modifiables dans le back office. Un champ vide n'est pas affiché.
 - Il n'y a aucun lien de connexion sur le site.
 - Vérification : `npm run typecheck -w web`, puis `npm run build -w web`.
+
+### Back office
+
+Le back office est dans le même site, à une adresse secrète choisie dans
+`NUXT_ADMIN_PATH` (au moins 8 caractères : minuscules, chiffres, tirets). Avec
+`NUXT_ADMIN_PATH=mon-espace-x7q2`, il s'ouvre sur `/mon-espace-x7q2`.
+
+- L'adresse n'est jamais écrite dans le dépôt : elle vit seulement dans le
+  `.env` de chaque machine. Vide, le back office est fermé.
+- Elle n'est lue que par le serveur du site et n'apparaît dans aucun fichier
+  envoyé au navigateur. Toute autre adresse affiche la page 404 habituelle du site.
+- Pages renvoyées avec `X-Robots-Tag: noindex, nofollow` et `Cache-Control:
+  no-store`, absentes du plan du site, sans statistiques de visite.
+- Première connexion : e-mail et mot de passe, puis scanner le QR code
+  affiché avec Google Authenticator (ou équivalent) et saisir le premier code.
+  Ensuite, chaque connexion demande le code à 6 chiffres.
+- Pages : tableau de bord (visites, demandes, taux de demandes, prochaines
+  démos), demandes (recherche par nom ou référence, statut, notes internes,
+  réponse WhatsApp ou e-mail préremplie), créneaux de démo, avis à valider,
+  mon compte (mot de passe, appareils connectés).
+- Code : `apps/web/app/pages/[espace]/`, gardé par
+  `apps/web/app/middleware/espace.global.ts`. En français uniquement.
 
 ### Pages publiques
 

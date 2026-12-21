@@ -392,6 +392,16 @@ describe('Demandes, créneaux et statistiques (e2e)', () => {
       expect(found.body.items[0].fullName).toBe('Fatou');
       const id = found.body.items[0].id;
 
+      // La référence donnée au visiteur suffit à retrouver sa demande.
+      const { reference } = found.body.items[0];
+      expect(reference).toMatch(/^[0-9A-F]{8}$/);
+      const byReference = await api
+        .get(`/api/admin/requests?q=${reference.toLowerCase()}`)
+        .expect(200);
+      expect(byReference.body.items.map((r: { id: string }) => r.id)).toEqual([
+        id,
+      ]);
+
       await api
         .patch(`/api/admin/requests/${id}/status`)
         .send({ status: 'QUOTE_SENT' })

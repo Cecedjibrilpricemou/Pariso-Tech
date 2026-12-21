@@ -24,6 +24,9 @@ export default defineNuxtConfig({
   runtimeConfig: {
     // Serveur uniquement : NUXT_API_BASE
     apiBase,
+    // Adresse secrète du back office, sans « / » : NUXT_ADMIN_PATH.
+    // Jamais envoyée au navigateur ; vide = back office fermé.
+    adminPath: '',
     public: {
       // Navigateur : même origine que le site
       apiBase: '/api',
@@ -79,6 +82,14 @@ export default defineNuxtConfig({
       'actualites-slug': { en: '/news/[slug]' },
       'plateformes-slug': { en: '/platforms/[slug]' },
       'realisations-slug': { en: '/projects/[slug]' },
+      // Back office (pages/[espace]) : en français seulement.
+      espace: false,
+      'espace-connexion': false,
+      'espace-demandes': false,
+      'espace-demandes-id': false,
+      'espace-creneaux': false,
+      'espace-avis': false,
+      'espace-compte': false,
     },
   },
 });
