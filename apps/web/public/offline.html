@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0A1A33" />
+    <title>Hors connexion – Pariso Tech</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!--
+      Page affichée par le service worker quand une page du site n'a jamais été
+      ouverte et que la connexion manque. Autonome : styles et logo intégrés.
+    -->
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 2rem 1.25rem;
+        background: #f2f4f7;
+        color: #0a1a33;
+        font: 400 1.0625rem/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      main {
+        width: 100%;
+        max-width: 30rem;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-weight: 700;
+        font-size: 1.125rem;
+      }
+      h1 {
+        margin: 2.5rem 0 0;
+        font-size: 2rem;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+      }
+      p {
+        margin: 0.75rem 0 0;
+        color: #5b6577;
+      }
+      .en {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #dde2ea;
+      }
+      .en h2 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+      button {
+        margin-top: 2rem;
+        height: 2.75rem;
+        padding: 0 1.25rem;
+        border: 0;
+        border-radius: 0.375rem;
+        background: #f28c28;
+        color: #0a1a33;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #ffa24a;
+      }
+      button:focus-visible {
+        outline: 3px solid #0a1a33;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="logo">
+        <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#0A1A33" />
+          <path d="M23 50V17.5h10.5a9.5 9.5 0 0 1 0 19H23" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" />
+        </svg>
+        Pariso Tech
+      </div>
+
+      <h1>Pas de connexion</h1>
+      <p>
+        Cette page n’a pas encore été ouverte sur cet appareil, elle n’est donc pas disponible hors connexion.
+        Les pages déjà visitées restent consultables.
+      </p>
+
+      <div class="en" lang="en">
+        <h2>You are offline</h2>
+        <p>This page has not been opened on this device yet. Pages you have already visited are still available.</p>
+      </div>
+
+      <button type="button" onclick="location.reload()">Réessayer / Try again</button>
+    </main>
+  </body>
+</html>
