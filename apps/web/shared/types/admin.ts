@@ -1,0 +1,98 @@
+/** Réponses de l'API du back office (/api/admin/…). */
+
+export interface Page<T> {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+type Translated = { fr?: string; en?: string } | null;
+
+export type RequestStatus = 'NEW' | 'IN_PROGRESS' | 'QUOTE_SENT' | 'WON' | 'LOST';
+export type AppointmentStatus = 'BOOKED' | 'CANCELLED' | 'DONE';
+
+export interface AdminRequestSummary {
+  id: string;
+  reference: string;
+  type: string;
+  status: RequestStatus;
+  fullName: string;
+  companyName: string | null;
+  email: string | null;
+  phone: string | null;
+  channel: 'WHATSAPP' | 'EMAIL';
+  message: string | null;
+  createdAt: string;
+  service: { id: string; title: Translated } | null;
+  product: { id: string; name: string } | null;
+  appointment: { status: AppointmentStatus; slot: { startsAt: string; endsAt: string } } | null;
+  _count: { notes: number };
+}
+
+export interface AdminRequestNote {
+  id: string;
+  content: string;
+  createdAt: string;
+  admin: { email: string } | null;
+}
+
+export interface AdminRequestDetail extends Omit<AdminRequestSummary, '_count'> {
+  answers: Record<string, string> | null;
+  locale: string;
+  jobOffer: { id: string; title: Translated } | null;
+  attachment: { id: string; originalName: string; sizeBytes: number } | null;
+  notes: AdminRequestNote[];
+  contact: { whatsapp: string | null; email: string | null };
+}
+
+export interface AdminSlot {
+  id: string;
+  startsAt: string;
+  endsAt: string;
+  appointment: {
+    status: AppointmentStatus;
+    request: { id: string; fullName: string; companyName: string | null };
+  } | null;
+}
+
+export type ReviewStatus = 'PENDING' | 'PUBLISHED' | 'REJECTED';
+
+export interface AdminReview {
+  id: string;
+  authorName: string;
+  rating: number;
+  comment: string;
+  locale: string;
+  status: ReviewStatus;
+  moderatedAt: string | null;
+  createdAt: string;
+}
+
+export interface AnalyticsSummary {
+  period: { from: string; to: string; days: number };
+  visits: {
+    total: number;
+    byDay: { day: string; views: number }[];
+    topPages: { path: string; views: number }[];
+  };
+  requests: {
+    total: number;
+    byType: Record<string, number>;
+    byStatus: Record<string, number>;
+    byService: { serviceId: string | null; title: string; count: number }[];
+    won: number;
+    lost: number;
+    winRate: number | null;
+    conversionRate: number | null;
+  };
+}
+
+export interface AdminSession {
+  id: string;
+  ipAddress: string | null;
+  userAgent: string | null;
+  createdAt: string;
+  lastUsedAt: string;
+  current: boolean;
+}

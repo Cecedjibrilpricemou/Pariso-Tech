@@ -10,13 +10,15 @@ const title = computed(() =>
   notFound.value ? t('error.notFoundTitle') : t('error.genericTitle'),
 );
 
+// Toujours la mise en page du site (voir le modèle) : une adresse inconnue
+// ne doit rien révéler du back office, même quand elle ressemble à la sienne.
 useHead({ title, meta: [{ name: 'robots', content: 'noindex' }] });
 
 const home = () => clearError({ redirect: localePath('/') });
 </script>
 
 <template>
-  <NuxtLayout>
+  <NuxtLayout name="default">
     <section class="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
       <p class="font-display text-7xl font-bold tracking-tight text-trait sm:text-8xl">
         {{ error.statusCode }}

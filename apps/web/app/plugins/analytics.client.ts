@@ -14,9 +14,13 @@ export default defineNuxtPlugin((nuxtApp) => {
     }).catch(() => {});
   };
 
-  nuxtApp.hook('app:mounted', () => send(router.currentRoute.value.path));
+  nuxtApp.hook('app:mounted', () => {
+    const route = router.currentRoute.value;
+    if (!isEspaceRoute(route.name)) send(route.path);
+  });
   router.afterEach((to, from, failure) => {
     // Première page déjà comptée à l'affichage (from.matched vide).
-    if (!failure && from.matched.length && to.path !== from.path) send(to.path);
+    // Le back office n'est pas compté (et son adresse reste hors des stats).
+    if (!failure && from.matched.length && to.path !== from.path && !isEspaceRoute(to.name)) send(to.path);
   });
 });
