@@ -1,5 +1,7 @@
 /** Réponses de l'API du back office (/api/admin/…). */
 
+import type { HomeSectionKey } from './site';
+
 export interface Page<T> {
   items: T[];
   total: number;
@@ -95,4 +97,42 @@ export interface AdminSession {
   createdAt: string;
   lastUsedAt: string;
   current: boolean;
+}
+
+// ─────────────────────────── Contenus du site ───────────────────────────
+
+/** Texte bilingue tel qu'il est stocké : le français est obligatoire. */
+export interface Localized {
+  fr: string;
+  en?: string;
+}
+
+/** Image de la médiathèque, telle que l'API d'administration la renvoie. */
+export interface AdminMedia {
+  id: string;
+  variants: { width: number; height: number; file: string }[] | null;
+  alt: Localized | null;
+  width: number | null;
+  height: number | null;
+  originalName?: string;
+  sizeBytes?: number;
+  createdAt?: string;
+}
+
+/** Élément d'une collection (plateforme, service, actualité…) : champs variables. */
+export type ContentItem = { id: string; updatedAt?: string; createdAt?: string } & Record<string, unknown>;
+
+export interface AdminHomeSection {
+  key: HomeSectionKey;
+  position: number;
+  isVisible: boolean;
+  title: Localized | null;
+  subtitle: Localized | null;
+}
+
+export interface AdminSettings {
+  hero?: { headline?: Localized; subheadline?: Localized };
+  contact?: { email?: string; phone?: string; address?: string };
+  whatsapp?: { number?: string };
+  socials?: Partial<Record<'facebook' | 'linkedin' | 'instagram' | 'x' | 'youtube' | 'tiktok', string>>;
 }
