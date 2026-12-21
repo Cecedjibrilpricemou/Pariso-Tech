@@ -90,6 +90,12 @@ export default defineNuxtConfig({
       'espace-creneaux': false,
       'espace-avis': false,
       'espace-compte': false,
+      'espace-accueil': false,
+      'espace-contenus': false,
+      'espace-contenus-type': false,
+      'espace-contenus-type-id': false,
+      'espace-images': false,
+      'espace-coordonnees': false,
     },
   },
 });

@@ -1,5 +1,22 @@
 <script setup lang="ts">
-import { CalendarClock, ExternalLink, Inbox, LayoutDashboard, LogOut, Menu, Star, UserRound, X } from '@lucide/vue';
+import type { Component } from 'vue';
+import {
+  BriefcaseBusiness,
+  CalendarClock,
+  ExternalLink,
+  Home,
+  Images,
+  Inbox,
+  LayoutDashboard,
+  LayoutGrid,
+  LogOut,
+  Menu,
+  Newspaper,
+  Phone,
+  Star,
+  UserRound,
+  X,
+} from '@lucide/vue';
 
 /**
  * Mise en page du back office. Rendu uniquement dans le navigateur : les
@@ -17,16 +34,54 @@ useHead({
 
 const isLogin = computed(() => route.name === 'espace-connexion');
 
-const links = computed(() => [
-  { to: base.value, label: 'Tableau de bord', icon: LayoutDashboard, exact: true },
-  { to: `${base.value}/demandes`, label: 'Demandes', icon: Inbox, badge: admin.counts.newRequests },
-  { to: `${base.value}/creneaux`, label: 'Créneaux de démo', icon: CalendarClock },
-  { to: `${base.value}/avis`, label: 'Avis', icon: Star, badge: admin.counts.pendingReviews },
-  { to: `${base.value}/compte`, label: 'Mon compte', icon: UserRound },
-]);
+interface NavLink {
+  to: string;
+  label: string;
+  icon: Component;
+  exact?: boolean;
+  badge?: number;
+  /** Sous-adresses qui ont leur propre entrée de menu. */
+  except?: string[];
+}
 
-const isActive = (link: { to: string; exact?: boolean }) =>
-  link.exact ? route.path === link.to : route.path === link.to || route.path.startsWith(`${link.to}/`);
+const groups = computed<{ label: string; links: NavLink[] }[]>(() => {
+  const b = base.value;
+  return [
+    {
+      label: 'Suivi',
+      links: [
+        { to: b, label: 'Tableau de bord', icon: LayoutDashboard, exact: true },
+        { to: `${b}/demandes`, label: 'Demandes', icon: Inbox, badge: admin.counts.newRequests },
+        { to: `${b}/creneaux`, label: 'Créneaux de démo', icon: CalendarClock },
+        { to: `${b}/avis`, label: 'Avis', icon: Star, badge: admin.counts.pendingReviews },
+      ],
+    },
+    {
+      label: 'Site',
+      links: [
+        { to: `${b}/accueil`, label: 'Page d’accueil', icon: Home },
+        {
+          to: `${b}/contenus`,
+          label: 'Contenus',
+          icon: LayoutGrid,
+          except: [`${b}/contenus/actualites`, `${b}/contenus/offres`],
+        },
+        { to: `${b}/contenus/actualites`, label: 'Actualités', icon: Newspaper },
+        { to: `${b}/contenus/offres`, label: 'Offres d’emploi', icon: BriefcaseBusiness },
+        { to: `${b}/images`, label: 'Images', icon: Images },
+        { to: `${b}/coordonnees`, label: 'Coordonnées', icon: Phone },
+      ],
+    },
+  ];
+});
+
+const within = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
+const isActive = (link: NavLink) =>
+  link.exact
+    ? route.path === link.to
+    : within(route.path, link.to) && !(link.except ?? []).some((prefix) => within(route.path, prefix));
+const accountPath = computed(() => `${base.value}/compte`);
+const accountActive = computed(() => within(route.path, accountPath.value));
 
 // Pastilles à jour à chaque changement de page ; menu mobile refermé.
 watch(
@@ -80,7 +135,7 @@ async function logout() {
         class="sur-fond-sombre bg-nuit text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col"
         :class="menuOpen ? 'block' : 'hidden lg:flex'"
       >
-        <div class="hidden h-20 items-center gap-3 px-6 lg:flex">
+        <div class="hidden h-16 shrink-0 items-center gap-3 px-6 lg:flex">
           <AppLogo tone="light" :with-name="false" />
           <span class="leading-tight">
             <span class="block font-display font-semibold">Pariso Tech</span>
@@ -88,54 +143,68 @@ async function logout() {
           </span>
         </div>
 
-        <nav aria-label="Back office" class="px-3 py-3 lg:flex-1">
-          <ul class="space-y-1">
-            <li v-for="link in links" :key="link.to">
-              <NuxtLink
-                :to="link.to"
-                class="relative flex h-11 items-center gap-3 rounded-md px-3 font-medium transition-colors duration-150"
-                :class="isActive(link) ? 'bg-white/10 text-white' : 'text-ardoise-clair hover:bg-white/5 hover:text-white'"
-                :aria-current="isActive(link) ? 'page' : undefined"
-              >
-                <span
-                  v-if="isActive(link)"
-                  class="absolute top-2 bottom-2 left-0 w-[3px] rounded-full bg-action"
-                  aria-hidden="true"
-                />
-                <component :is="link.icon" class="size-5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
-                <span class="flex-1">{{ link.label }}</span>
-                <span
-                  v-if="link.badge"
-                  class="min-w-6 rounded-full bg-action px-1.5 text-center text-sm font-semibold text-nuit"
+        <nav aria-label="Back office" class="px-3 py-2 lg:flex-1 lg:overflow-y-auto">
+          <div v-for="group in groups" :key="group.label" class="mb-3 last:mb-0">
+            <p class="px-3 pb-1 text-sm text-ardoise-clair" aria-hidden="true">{{ group.label }}</p>
+            <ul class="space-y-0.5" :aria-label="group.label">
+              <li v-for="link in group.links" :key="link.to">
+                <NuxtLink
+                  :to="link.to"
+                  class="relative flex h-10 items-center gap-3 rounded-md px-3 font-medium transition-colors duration-150 lg:[@media(max-height:760px)]:h-9"
+                  :class="isActive(link) ? 'bg-white/10 text-white' : 'text-ardoise-clair hover:bg-white/5 hover:text-white'"
+                  :aria-current="isActive(link) ? 'page' : undefined"
                 >
-                  {{ link.badge }}<span class="sr-only"> à traiter</span>
-                </span>
-              </NuxtLink>
-            </li>
-          </ul>
+                  <span
+                    v-if="isActive(link)"
+                    class="absolute top-2 bottom-2 left-0 w-[3px] rounded-full bg-action"
+                    aria-hidden="true"
+                  />
+                  <component :is="link.icon" class="size-5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
+                  <span class="flex-1">{{ link.label }}</span>
+                  <span
+                    v-if="link.badge"
+                    class="min-w-6 rounded-full bg-action px-1.5 text-center text-sm font-semibold text-nuit"
+                  >
+                    {{ link.badge }}<span class="sr-only"> à traiter</span>
+                  </span>
+                </NuxtLink>
+              </li>
+            </ul>
+          </div>
         </nav>
 
-        <div class="border-t border-white/10 px-3 py-4">
-          <p v-if="admin.me" class="truncate px-3 text-sm text-ardoise-clair" :title="admin.me.email">
-            {{ admin.me.email }}
-          </p>
-          <a
-            href="/"
-            target="_blank"
-            rel="noopener"
-            class="mt-2 flex h-10 items-center gap-3 rounded-md px-3 text-ardoise-clair hover:bg-white/5 hover:text-white"
+        <div class="shrink-0 border-t border-white/10 px-3 py-2">
+          <NuxtLink
+            :to="accountPath"
+            class="relative flex h-12 items-center gap-3 rounded-md px-3 transition-colors duration-150"
+            :class="accountActive ? 'bg-white/10 text-white' : 'text-ardoise-clair hover:bg-white/5 hover:text-white'"
+            :aria-current="accountActive ? 'page' : undefined"
           >
-            <ExternalLink class="size-5" :stroke-width="1.75" aria-hidden="true" />
-            Voir le site
-          </a>
-          <button
-            type="button"
-            class="flex h-10 w-full items-center gap-3 rounded-md px-3 text-ardoise-clair hover:bg-white/5 hover:text-white"
-            @click="logout"
-          >
-            <LogOut class="size-5" :stroke-width="1.75" aria-hidden="true" />
-            Se déconnecter
-          </button>
+            <UserRound class="size-5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
+            <span class="min-w-0 leading-tight">
+              <span class="block font-medium">Mon compte</span>
+              <span v-if="admin.me" class="block truncate text-sm" :title="admin.me.email">{{ admin.me.email }}</span>
+            </span>
+          </NuxtLink>
+          <div class="mt-1">
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener"
+              class="flex h-9 w-full items-center gap-3 rounded-md px-3 text-ardoise-clair hover:bg-white/5 hover:text-white"
+            >
+              <ExternalLink class="size-5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
+              Voir le site<span class="sr-only"> (nouvel onglet)</span>
+            </a>
+            <button
+              type="button"
+              class="flex h-9 w-full items-center gap-3 rounded-md px-3 text-ardoise-clair hover:bg-white/5 hover:text-white"
+              @click="logout"
+            >
+              <LogOut class="size-5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
+              Se déconnecter
+            </button>
+          </div>
         </div>
       </aside>
 

@@ -65,12 +65,22 @@ Le back office est dans le même site, à une adresse secrète choisie dans
 - Première connexion : e-mail et mot de passe, puis scanner le QR code
   affiché avec Google Authenticator (ou équivalent) et saisir le premier code.
   Ensuite, chaque connexion demande le code à 6 chiffres.
-- Pages : tableau de bord (visites, demandes, taux de demandes, prochaines
+- Suivi : tableau de bord (visites, demandes, taux de demandes, prochaines
   démos), demandes (recherche par nom ou référence, statut, notes internes,
   réponse WhatsApp ou e-mail préremplie), créneaux de démo, avis à valider,
   mon compte (mot de passe, appareils connectés).
+- Site : page d'accueil (bandeau, ordre, affichage et titres des blocs),
+  contenus (plateformes, services, réalisations, témoignages, partenaires,
+  chiffres clés, valeurs, questions fréquentes), actualités (Markdown avec
+  aperçu, brouillon ou publié), offres d'emploi, images (envoi, description,
+  suppression) et coordonnées (contact, WhatsApp, réseaux sociaux).
+- Chaque contenu a un texte français obligatoire et un anglais facultatif :
+  sans traduction, le site anglais affiche le français. Le site public est à
+  jour d'ici une minute (cache de l'API).
 - Code : `apps/web/app/pages/[espace]/`, gardé par
-  `apps/web/app/middleware/espace.global.ts`. En français uniquement.
+  `apps/web/app/middleware/espace.global.ts`. En français uniquement. Les
+  rubriques de contenu sont décrites dans `apps/web/app/utils/content.ts` :
+  une même page de liste et un même formulaire servent pour toutes.
 
 ### Pages publiques
 

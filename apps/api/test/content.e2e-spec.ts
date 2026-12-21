@@ -477,6 +477,39 @@ describe('Contenus et médias (e2e)', () => {
     ).toBe('What we do');
   });
 
+  it('vide un champ facultatif en envoyant null', async () => {
+    const project = await api
+      .post('/api/admin/projects')
+      .send({
+        title: { fr: 'Portail élèves' },
+        clientName: 'Lycée Donka',
+        sector: { fr: 'Éducation', en: 'Education' },
+        description: { fr: 'Un portail.' },
+        completedAt: '2026-06-30',
+      })
+      .expect(201);
+    const cleared = await api
+      .patch(`/api/admin/projects/${project.body.id}`)
+      .send({ sector: null, completedAt: null })
+      .expect(200);
+    expect(cleared.body.sector).toBeNull();
+    expect(cleared.body.completedAt).toBeNull();
+
+    // Titre d'un bloc de l'accueil : null rend le titre par défaut.
+    await api
+      .patch('/api/admin/home-sections/values')
+      .send({ title: { fr: 'Nos engagements' } })
+      .expect(200);
+    const section = await api
+      .patch('/api/admin/home-sections/values')
+      .send({ title: null, subtitle: null })
+      .expect(200);
+    expect(section.body.title).toBeNull();
+    expect(section.body.subtitle).toBeNull();
+
+    await api.delete(`/api/admin/projects/${project.body.id}`).expect(204);
+  });
+
   it("offres d'emploi : seules les offres ouvertes sont publiées", async () => {
     const job = await api
       .post('/api/admin/job-offers')
