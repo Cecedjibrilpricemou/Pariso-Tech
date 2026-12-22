@@ -53,6 +53,19 @@ npm run dev:web        # Site sur http://localhost:3000
   collecte : à mettre à jour si un formulaire ou un service extérieur change.
 - Il n'y a aucun lien de connexion sur le site.
 - Vérification : `npm run typecheck -w web`, puis `npm run build -w web`.
+- Tests dans un navigateur (Playwright), sur le site construit et une fausse
+  API (`apps/web/e2e/mock-api.mjs`), sans base de données : envoi d'une
+  demande, connexion au back office avec le code en 6 cases, page légale et
+  coordonnées. Chaque test passe sur ordinateur et sur téléphone.
+
+  ```bash
+  npm run build -w web
+  npx playwright install chromium   # une seule fois
+  npm run test:e2e -w web
+  ```
+
+  Le back office y répond à une adresse de test (`espace-tests-e2e`), jamais
+  à celle du vrai site.
 
 ### Back office
 
@@ -305,7 +318,8 @@ bilingues et stockés en JSON : `{ "fr": "...", "en": "..." }`.
 - Un lot = une branche (`lot-N/nom`), fusionnée dans `main` par pull request.
 - La CI (GitHub Actions) vérifie chaque pull request : migrations sur une base
   de test, concordance schéma / migrations, seed, lint, tests et compilation
-  de l'API, compilation du site.
+  de l'API, compilation et tests du site dans un navigateur. En cas d'échec,
+  le rapport des tests du site est joint à l'exécution (« playwright-report »).
 
 ## Ajouter un paquet
 
