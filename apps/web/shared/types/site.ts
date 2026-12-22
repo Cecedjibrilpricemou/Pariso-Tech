@@ -8,6 +8,15 @@ export interface SiteSettings {
   socials: Partial<Record<SocialNetwork, string>>;
 }
 
+/** Photos d'en-tête des pages intérieures. */
+export type PageImageSlot = 'request' | 'news' | 'careers';
+
+/** Réponse de /public/settings : coordonnées et photos des pages. */
+export interface PublicSettings extends SiteSettings {
+  /** null : photo par défaut du site. */
+  images: Record<PageImageSlot, Media | null>;
+}
+
 export type SocialNetwork =
   'facebook' | 'linkedin' | 'instagram' | 'x' | 'youtube' | 'tiktok';
 

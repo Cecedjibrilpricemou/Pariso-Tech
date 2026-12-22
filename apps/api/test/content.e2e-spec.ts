@@ -497,10 +497,28 @@ describe('Contenus et médias (e2e)', () => {
     expect(home.body.settings.images.hero.src).toContain('/uploads/');
     expect(home.body.settings.images.team).toBeNull();
 
+    // Photos des pages intérieures : même règle, servies avec les coordonnées.
+    await api
+      .put('/api/admin/settings/page_images')
+      .send({ careers: prive.id })
+      .expect(400);
+    await api
+      .put('/api/admin/settings/page_images')
+      .send({ careers: photo.body.id })
+      .expect(200);
+    const pages = await api.get('/api/admin/page-images').expect(200);
+    expect(pages.body.careers.id).toBe(photo.body.id);
+    expect(pages.body.request).toBeNull();
+    let site = await visitor.get('/api/public/settings?locale=en').expect(200);
+    expect(site.body.images.careers.src).toContain('/uploads/');
+    expect(site.body.images.news).toBeNull();
+
     // Photo supprimée de la médiathèque : le site revient à sa photo par défaut.
     await api.delete(`/api/admin/media/${photo.body.id}`).expect(204);
     home = await visitor.get('/api/public/home').expect(200);
     expect(home.body.settings.images.hero).toBeNull();
+    site = await visitor.get('/api/public/settings').expect(200);
+    expect(site.body.images.careers).toBeNull();
     await prisma.media.delete({ where: { id: prive.id } });
   });
 

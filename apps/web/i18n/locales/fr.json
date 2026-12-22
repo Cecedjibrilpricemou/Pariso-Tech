@@ -27,7 +27,7 @@
   "footer": {
     "tagline": "Plateformes, applications et services numériques, conçus en Guinée.",
     "contact": "Contact",
-    "company": "Entreprise",
+    "company": "Plan du site",
     "socials": "Réseaux sociaux",
     "careers": "Carrières",
     "news": "Actualités",
@@ -151,7 +151,9 @@
     "pagination": "Pages des actualités",
     "previous": "Articles plus récents",
     "next": "Articles plus anciens",
-    "pageOf": "Page {page} sur {pages}"
+    "pageOf": "Page {page} sur {pages}",
+    "emptyText": "Nos lancements et nouveautés seront publiés ici. En attendant, découvrez nos plateformes.",
+    "photo": "Une équipe se serre la main dans un espace de travail lumineux"
   },
   "request": {
     "title": "Faire une demande",
@@ -299,7 +301,8 @@
       "label": "Déroulement",
       "title": "Comment ça se passe",
       "directTitle": "Vous préférez écrire directement ?",
-      "directText": "Notre équipe vous lit aussi sur WhatsApp et par e-mail."
+      "directText": "Notre équipe vous lit aussi sur WhatsApp et par e-mail.",
+      "photo": "Deux collègues souriantes, ordinateurs portables en main"
     },
     "steps": {
       "send": "Vous décrivez votre besoin.",
@@ -318,7 +321,9 @@
     "contract": "Contrat",
     "location": "Lieu",
     "published": "Publiée le",
-    "apply": "Postuler"
+    "apply": "Postuler",
+    "emptyText": "Les postes sont publiés ici dès qu'ils s'ouvrent. Vous pouvez aussi nous écrire dès maintenant.",
+    "photo": "Des collègues se tapent dans la main autour d'un ordinateur portable"
   },
   "error": {
     "notFoundTitle": "Page introuvable",

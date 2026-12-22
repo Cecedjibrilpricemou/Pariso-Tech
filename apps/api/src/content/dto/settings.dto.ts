@@ -47,8 +47,32 @@ export class HomeImagesSettingsDto {
   team?: string | null;
 }
 
-export const HOME_IMAGE_SLOTS = ['hero', 'process', 'team'] as const;
-export type HomeImageSlot = (typeof HOME_IMAGE_SLOTS)[number];
+/** Photos d'en-tête des pages intérieures, choisies dans la médiathèque. */
+export class PageImagesSettingsDto {
+  /** Page « Faire une demande ». */
+  @IsOptional()
+  @IsUUID()
+  request?: string | null;
+
+  /** Page « Actualités ». */
+  @IsOptional()
+  @IsUUID()
+  news?: string | null;
+
+  /** Page « Carrières ». */
+  @IsOptional()
+  @IsUUID()
+  careers?: string | null;
+}
+
+/** Réglages de photos et leurs emplacements. */
+export const IMAGE_SETTINGS = {
+  home_images: ['hero', 'process', 'team'],
+  page_images: ['request', 'news', 'careers'],
+} as const;
+export type ImageSettingKey = keyof typeof IMAGE_SETTINGS;
+export const isImageSetting = (key: string): key is ImageSettingKey =>
+  key in IMAGE_SETTINGS;
 
 export class ContactSettingsDto {
   @ValidateIf((o: ContactSettingsDto) => emptyOr(o.email))
@@ -108,6 +132,7 @@ export const SETTINGS_DTOS = {
   whatsapp: WhatsappSettingsDto,
   socials: SocialsSettingsDto,
   home_images: HomeImagesSettingsDto,
+  page_images: PageImagesSettingsDto,
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS_DTOS;

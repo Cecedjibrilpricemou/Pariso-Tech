@@ -1,8 +1,20 @@
 <script setup lang="ts">
+import { Mail, MapPin, MessageCircle, Phone } from '@lucide/vue';
+
 const { t } = useI18n();
 const localePath = useLocalePath();
 const site = useSiteStore();
 const year = new Date().getFullYear();
+
+/** Liens du pied de page : les blocs de l'accueil, puis les pages. */
+const links = computed(() => [
+  { to: { path: localePath('/'), hash: '#plateformes' }, label: t('nav.platforms') },
+  { to: { path: localePath('/'), hash: '#services' }, label: t('nav.services') },
+  { to: { path: localePath('/'), hash: '#projets' }, label: t('nav.projects') },
+  { to: localePath('actualites'), label: t('footer.news') },
+  { to: localePath('carrieres'), label: t('footer.careers') },
+  { to: localePath('demande'), label: t('footer.request') },
+]);
 </script>
 
 <template>
@@ -19,24 +31,28 @@ const year = new Date().getFullYear();
 
       <section aria-labelledby="pied-contact">
         <h2 id="pied-contact" class="text-base text-white">{{ t('footer.contact') }}</h2>
-        <ul v-if="site.hasContact" class="mt-4 space-y-2.5 text-[0.9375rem]">
-          <li v-if="site.contact.email">
-            <a :href="`mailto:${site.contact.email}`" class="hover:text-white">
+        <ul v-if="site.hasContact" class="mt-4 space-y-3 text-[0.9375rem]">
+          <li v-if="site.contact.email" class="flex gap-3">
+            <Mail class="mt-0.5 size-4.5 shrink-0" aria-hidden="true" />
+            <a :href="`mailto:${site.contact.email}`" class="break-all hover:text-white">
               {{ site.contact.email }}
             </a>
           </li>
-          <li v-if="site.contact.phone">
+          <li v-if="site.contact.phone" class="flex gap-3">
+            <Phone class="mt-0.5 size-4.5 shrink-0" aria-hidden="true" />
             <a :href="`tel:${site.contact.phone.replace(/\s/g, '')}`" class="hover:text-white">
               {{ site.contact.phone }}
             </a>
           </li>
-          <li v-if="site.whatsappUrl">
+          <li v-if="site.whatsappUrl" class="flex gap-3">
+            <MessageCircle class="mt-0.5 size-4.5 shrink-0" aria-hidden="true" />
             <a :href="site.whatsappUrl" rel="noopener" target="_blank" class="hover:text-white">
               {{ t('footer.whatsapp') }}
             </a>
           </li>
-          <li v-if="site.contact.address" class="whitespace-pre-line">
-            {{ site.contact.address }}
+          <li v-if="site.contact.address" class="flex gap-3">
+            <MapPin class="mt-0.5 size-4.5 shrink-0" aria-hidden="true" />
+            <span class="whitespace-pre-line">{{ site.contact.address }}</span>
           </li>
         </ul>
         <p v-else class="mt-4 text-[0.9375rem]">{{ t('footer.noContact') }}</p>
@@ -45,20 +61,8 @@ const year = new Date().getFullYear();
       <section aria-labelledby="pied-entreprise">
         <h2 id="pied-entreprise" class="text-base text-white">{{ t('footer.company') }}</h2>
         <ul class="mt-4 space-y-2.5 text-[0.9375rem]">
-          <li>
-            <NuxtLink :to="localePath('demande')" class="hover:text-white">
-              {{ t('footer.request') }}
-            </NuxtLink>
-          </li>
-          <li>
-            <NuxtLink :to="localePath('actualites')" class="hover:text-white">
-              {{ t('footer.news') }}
-            </NuxtLink>
-          </li>
-          <li>
-            <NuxtLink :to="localePath('carrieres')" class="hover:text-white">
-              {{ t('footer.careers') }}
-            </NuxtLink>
+          <li v-for="link in links" :key="link.label">
+            <NuxtLink :to="link.to" class="hover:text-white">{{ link.label }}</NuxtLink>
           </li>
         </ul>
       </section>

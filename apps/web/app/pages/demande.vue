@@ -3,6 +3,7 @@ import type { RequestOptions } from '#shared/types/site';
 
 const { t, locale } = useI18n();
 const site = useSiteStore();
+const photo = computed(() => sitePhoto('request', site.pageImage('request'), t('request.aside.photo')));
 
 // Sans ces listes, le formulaire reste utilisable (champs facultatifs masqués).
 const { data: options } = await useApi<RequestOptions>(
@@ -37,6 +38,9 @@ const steps = computed(() => [
         class="lg:sticky lg:top-28 lg:self-start"
         :aria-label="t('request.aside.label')"
       >
+        <div class="relative mb-8 aspect-[4/3] overflow-hidden rounded-2xl bg-brume">
+          <AppImage :media="photo" sizes="(min-width: 1024px) 320px, 100vw" class="absolute inset-0 size-full object-cover" />
+        </div>
         <h2 class="text-xl">{{ t('request.aside.title') }}</h2>
         <ol class="mt-5 space-y-4">
           <li v-for="(step, i) in steps" :key="i" class="flex gap-4">

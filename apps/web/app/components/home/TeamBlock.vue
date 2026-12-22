@@ -5,7 +5,7 @@ import { LifeBuoy, MapPin, Smartphone } from '@lucide/vue';
 /** « L'équipe » : photo et engagements. Titre et texte modifiables dans le back office. */
 const props = defineProps<{ image: Media | null }>();
 const { t } = useI18n();
-const photo = computed(() => homePhoto('team', props.image, t('home.photos.team')));
+const photo = computed(() => sitePhoto('team', props.image, t('home.photos.team')));
 const POINTS = [
   { key: 'local', icon: MapPin },
   { key: 'mobile', icon: Smartphone },

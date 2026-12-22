@@ -4,7 +4,7 @@ import type { Media } from '#shared/types/site';
 /** « Comment nous travaillons » : les quatre étapes d'un projet, dans l'ordre. */
 const props = defineProps<{ image: Media | null }>();
 const { t } = useI18n();
-const photo = computed(() => homePhoto('process', props.image, t('home.photos.process')));
+const photo = computed(() => sitePhoto('process', props.image, t('home.photos.process')));
 const STEPS = ['listen', 'design', 'build', 'launch'] as const;
 </script>
 
