@@ -72,3 +72,15 @@ jobs:
         run: npm run typecheck -w web
       - name: Build
         run: npm run build -w web
+      - name: Navigateur des tests
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: Tests du site (navigateur)
+        run: npm run test:e2e -w web
+      - name: Rapport des tests du site
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+          retention-days: 7

@@ -7,8 +7,9 @@
     "dev": "nuxt dev --dotenv ../../.env --port 3000",
     "generate": "nuxt generate",
     "preview": "nuxt preview --dotenv ../../.env",
-    "typecheck": "nuxt typecheck",
-    "postinstall": "nuxt prepare || node -e \"console.warn('nuxt prepare a échoué : voir README (Windows)')\""
+    "typecheck": "nuxt typecheck && tsc -p e2e",
+    "postinstall": "nuxt prepare || node -e \"console.warn('nuxt prepare a échoué : voir README (Windows)')\"",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@lucide/vue": "^1.94.0",
@@ -22,6 +23,7 @@
     "vue-router": "^5.5.3"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@vite-pwa/nuxt": "^2.0.5",
     "tailwindcss": "^4.3.5",
