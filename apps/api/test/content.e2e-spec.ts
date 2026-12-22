@@ -14,7 +14,9 @@ const HOME_KEYS = [
   'key_figures',
   'products',
   'services',
+  'process',
   'projects',
+  'team',
   'testimonials',
   'reviews',
   'partners',
@@ -307,6 +309,13 @@ describe('Contenus et médias (e2e)', () => {
     expect(page.body.screenshots).toHaveLength(1);
     expect(page.body.screenshots[0].srcset).toContain('480w');
 
+    // Sur l'accueil, la carte montre la première capture en aperçu.
+    const home = await visitor.get('/api/public/home').expect(200);
+    const card = home.body.products.find(
+      (p: { slug: string }) => p.slug === 'afrika-school',
+    );
+    expect(card.preview.srcset).toContain('480w');
+
     await api
       .patch(`/api/admin/products/${created.body.id}`)
       .send({ isVisible: false })
@@ -445,6 +454,54 @@ describe('Contenus et médias (e2e)', () => {
       'https://linkedin.com/company/pariso',
     );
     expect(site.body).not.toHaveProperty('hero');
+  });
+
+  it("photos de l'accueil : choisies dans la médiathèque, jamais un fichier privé", async () => {
+    const photo = await api
+      .post('/api/admin/media')
+      .attach('file', await png(1200, 800), 'equipe.png')
+      .expect(201);
+    const prive = await prisma.media.create({
+      data: {
+        fileName: `cv-${photo.body.id}.pdf`,
+        originalName: 'cv.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 10,
+        isPrivate: true,
+      },
+    });
+
+    await api
+      .put('/api/admin/settings/home_images')
+      .send({ hero: 'pas-un-identifiant' })
+      .expect(400);
+    await api
+      .put('/api/admin/settings/home_images')
+      .send({ team: prive.id })
+      .expect(400);
+    await api
+      .put('/api/admin/settings/home_images')
+      .send({ hero: '0190a0b0-0000-7000-8000-000000000000' })
+      .expect(400);
+    await api
+      .put('/api/admin/settings/home_images')
+      .send({ hero: photo.body.id, process: null })
+      .expect(200);
+
+    const chosen = await api.get('/api/admin/home-images').expect(200);
+    expect(chosen.body.hero.id).toBe(photo.body.id);
+    expect(chosen.body.process).toBeNull();
+    expect(chosen.body.team).toBeNull();
+
+    let home = await visitor.get('/api/public/home').expect(200);
+    expect(home.body.settings.images.hero.src).toContain('/uploads/');
+    expect(home.body.settings.images.team).toBeNull();
+
+    // Photo supprimée de la médiathèque : le site revient à sa photo par défaut.
+    await api.delete(`/api/admin/media/${photo.body.id}`).expect(204);
+    home = await visitor.get('/api/public/home').expect(200);
+    expect(home.body.settings.images.hero).toBeNull();
+    await prisma.media.delete({ where: { id: prive.id } });
   });
 
   it("blocs de l'accueil : masquer un bloc retire ses données, l'ordre est respecté", async () => {

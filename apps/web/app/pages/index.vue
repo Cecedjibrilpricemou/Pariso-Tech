@@ -23,11 +23,6 @@ const ANCHORS: Partial<Record<HomeSectionKey, string>> = {
   projects: 'projets',
   posts: 'actualites',
 };
-const TONES: Partial<Record<HomeSectionKey, 'brume'>> = {
-  services: 'brume',
-  reviews: 'brume',
-  posts: 'brume',
-};
 
 /** Blocs visibles, dans l'ordre du back office ; un bloc vide n'est pas affiché. */
 const sections = computed(() => {
@@ -37,7 +32,9 @@ const sections = computed(() => {
     key_figures: !!home.keyFigures?.length,
     products: !!home.products?.length,
     services: !!home.services?.length,
+    process: true, // textes fixes du site
     projects: !!home.projects?.length,
+    team: true, // photo et engagements, titre modifiable
     testimonials: !!home.testimonials?.length,
     reviews: home.reviews !== null, // toujours utile : on peut y laisser un avis
     partners: !!home.partners?.length,
@@ -48,11 +45,12 @@ const sections = computed(() => {
   return home.sections
     .filter((s): s is typeof s & { key: Exclude<HomeSectionKey, 'hero'> } => s.key !== 'hero')
     .filter((s) => filled[s.key])
-    .map((s) => ({
+    .map((s, index) => ({
       ...s,
       title: s.title || t(`sections.${s.key}`),
       id: ANCHORS[s.key],
-      tone: (TONES[s.key] ?? 'clair') as 'clair' | 'brume',
+      // Fonds alternés, quel que soit l'ordre ou les blocs masqués.
+      tone: (index % 2 ? 'brume' : 'clair') as 'clair' | 'brume',
     }));
 });
 
@@ -82,7 +80,7 @@ useHead(() => ({
 
 <template>
   <div>
-    <HomeHero :headline="headline" :subheadline="subheadline" />
+    <HomeHero :headline="headline" :subheadline="subheadline" :image="data?.settings.images?.hero ?? null" />
 
     <template v-if="data">
       <HomeSection
@@ -103,6 +101,8 @@ useHead(() => ({
         <HomeKeyFigures v-if="section.key === 'key_figures'" :items="data.keyFigures!" />
         <HomeProductList v-else-if="section.key === 'products'" :items="data.products!" />
         <HomeServiceList v-else-if="section.key === 'services'" :items="data.services!" />
+        <HomeProcessSteps v-else-if="section.key === 'process'" :image="data.settings.images?.process ?? null" />
+        <HomeTeamBlock v-else-if="section.key === 'team'" :image="data.settings.images?.team ?? null" />
         <HomeProjectGrid v-else-if="section.key === 'projects'" :items="data.projects!" />
         <HomeTestimonialList v-else-if="section.key === 'testimonials'" :items="data.testimonials!" />
         <HomeReviewsBlock v-else-if="section.key === 'reviews'" :summary="data.reviews!" />

@@ -4,11 +4,19 @@ import type { ReviewsSummary } from '#shared/types/site';
 defineProps<{ summary: ReviewsSummary }>();
 const { t, n } = useI18n();
 const formatDate = useFormatDate();
+
+// Le formulaire s'ouvre à la demande : la section reste légère sans avis.
+const writing = ref(false);
+async function openForm() {
+  writing.value = true;
+  await nextTick();
+  document.getElementById('avis-nom')?.focus();
+}
 </script>
 
 <template>
   <div class="grid gap-12 lg:grid-cols-12">
-    <div class="lg:col-span-5">
+    <div :class="summary.items.length ? 'lg:col-span-5' : 'lg:col-span-6'">
       <div v-if="summary.count && summary.average !== null" class="mb-10">
         <p class="font-display text-6xl font-bold tracking-tight">
           {{ n(summary.average, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }}<span
@@ -20,8 +28,9 @@ const formatDate = useFormatDate();
           <span class="text-ardoise">{{ t('reviews.count', { count: summary.count }, summary.count) }}</span>
         </div>
       </div>
-      <p v-else class="mb-10 text-lg text-ardoise">{{ t('reviews.empty') }}</p>
-      <HomeReviewForm />
+      <p v-else class="mb-8 max-w-md text-lg text-ardoise">{{ t('reviews.empty') }}</p>
+      <AppButton v-if="!writing" variant="contour" @click="openForm">{{ t('reviews.form.title') }}</AppButton>
+      <HomeReviewForm v-else />
     </div>
 
     <ul v-if="summary.items.length" class="lg:col-span-7">

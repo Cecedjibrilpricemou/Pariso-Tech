@@ -1,6 +1,6 @@
 /** Réponses de l'API du back office (/api/admin/…). */
 
-import type { HomeSectionKey } from './site';
+import type { HomeImageSlot, HomeSectionKey } from './site';
 
 export interface Page<T> {
   items: T[];
@@ -136,3 +136,6 @@ export interface AdminSettings {
   whatsapp?: { number?: string };
   socials?: Partial<Record<'facebook' | 'linkedin' | 'instagram' | 'x' | 'youtube' | 'tiktok', string>>;
 }
+
+/** Photos de l'accueil choisies dans la médiathèque (null : photo par défaut). */
+export type AdminHomeImages = Record<HomeImageSlot, AdminMedia | null>;
