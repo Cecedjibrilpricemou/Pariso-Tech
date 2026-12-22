@@ -5,6 +5,7 @@ import {
 } from '../common/collection/media-include.js';
 import { type Locale, localize } from '../common/i18n/localize.js';
 import { PostStatus, ReviewStatus } from '../generated/prisma/enums.js';
+import { HOME_IMAGE_SLOTS } from '../content/dto/settings.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { publicGallery, publicMedia } from './site.mappers.js';
 
@@ -72,7 +73,11 @@ export class SiteService {
       when('products', () =>
         this.prisma.product.findMany({
           ...VISIBLE,
-          include: { logo: MEDIA_SELECT },
+          include: {
+            logo: MEDIA_SELECT,
+            // Première capture : aperçu de la plateforme sur sa carte.
+            screenshots: { ...GALLERY_INCLUDE, take: 1 },
+          },
         }),
       ),
       when('services', () => this.prisma.service.findMany(VISIBLE)),
@@ -111,6 +116,7 @@ export class SiteService {
       settings.find((s) => s.key === key)?.value as
         Record<string, any> | undefined;
     const hero = setting('hero');
+    const images = await this.homeImages(setting('home_images'), locale);
 
     return {
       locale,
@@ -119,6 +125,7 @@ export class SiteService {
           headline: t(hero?.headline),
           subheadline: t(hero?.subheadline),
         },
+        images,
         ...contactSettings(settings),
       },
       sections: sections.map((s) => ({
@@ -139,6 +146,7 @@ export class SiteService {
           name: p.name,
           tagline: t(p.tagline),
           logo: publicMedia(p.logo, locale),
+          preview: publicMedia(p.screenshots[0]?.media ?? null, locale),
         })) ?? null,
       services:
         services?.map((s) => ({
@@ -260,6 +268,31 @@ export class SiteService {
       posts,
       jobs,
     };
+  }
+
+  /**
+   * Photos de l'accueil choisies dans le back office. Une photo absente
+   * (jamais choisie, supprimée ou privée) vaut null : le site garde la sienne.
+   */
+  private async homeImages(
+    value: Record<string, unknown> | undefined,
+    locale: Locale,
+  ) {
+    const ids = HOME_IMAGE_SLOTS.map((slot) => value?.[slot]).filter(
+      (id): id is string => typeof id === 'string',
+    );
+    const found = ids.length
+      ? await this.prisma.media.findMany({
+          where: { id: { in: ids }, isPrivate: false },
+          select: MEDIA_SELECT.select,
+        })
+      : [];
+    return Object.fromEntries(
+      HOME_IMAGE_SLOTS.map((slot) => [
+        slot,
+        publicMedia(found.find((m) => m.id === value?.[slot]) ?? null, locale),
+      ]),
+    );
   }
 
   /** Note moyenne, nombre d'avis publiés et les 6 plus récents. */

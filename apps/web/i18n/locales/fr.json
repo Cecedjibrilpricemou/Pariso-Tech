@@ -40,13 +40,56 @@
     "title": "Solutions numériques en Guinée",
     "heroHeadline": "Des solutions numériques qui font grandir votre activité",
     "heroSubheadline": "Plateformes, applications et services sur mesure, conçus en Guinée.",
-    "discover": "Découvrir nos plateformes"
+    "discover": "Découvrir nos plateformes",
+    "heroCard": {
+      "title": "Une réponse par WhatsApp ou par e-mail",
+      "text": "Décrivez votre besoin : notre équipe vous recontacte par le canal de votre choix."
+    },
+    "photos": {
+      "hero": "Une équipe en réunion autour d'une table de travail",
+      "process": "Un atelier de travail devant un tableau blanc",
+      "team": "Une équipe réunie autour d'un ordinateur portable"
+    },
+    "process": {
+      "listen": {
+        "title": "Écoute",
+        "text": "Vous nous présentez votre activité et votre besoin. Nous posons les bonnes questions avant de proposer quoi que ce soit."
+      },
+      "design": {
+        "title": "Maquette et devis",
+        "text": "Nous vous montrons à quoi ressemblera l'outil et ce qu'il coûtera, avant d'écrire la première ligne de code."
+      },
+      "build": {
+        "title": "Développement",
+        "text": "Nous avançons par étapes courtes et vous montrons régulièrement l'avancement."
+      },
+      "launch": {
+        "title": "Mise en ligne et suivi",
+        "text": "Nous formons vos équipes, mettons l'outil en ligne et restons disponibles pour le support."
+      }
+    },
+    "team": {
+      "local": {
+        "title": "Une équipe à Conakry",
+        "text": "Des interlocuteurs joignables, dans votre fuseau horaire et dans votre langue."
+      },
+      "mobile": {
+        "title": "Pensé pour le terrain",
+        "text": "Des outils simples, rapides sur téléphone, qui tiennent compte des connexions variables."
+      },
+      "support": {
+        "title": "Présents après la mise en ligne",
+        "text": "Un souci ? Faites une demande de support : nous vous répondons par WhatsApp ou par e-mail."
+      }
+    }
   },
   "sections": {
     "key_figures": "Pariso Tech en chiffres",
     "products": "Nos plateformes et applications",
     "services": "Nos services",
+    "process": "Comment nous travaillons",
     "projects": "Nos réalisations",
+    "team": "Conçu en Guinée, pensé pour l'Afrique",
     "testimonials": "Ils nous font confiance",
     "reviews": "Avis des internautes",
     "partners": "Nos partenaires",

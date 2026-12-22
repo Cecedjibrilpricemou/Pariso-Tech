@@ -19,7 +19,13 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: databaseUrl }),
 });
 
-const HOME_SECTIONS = [
+type SeedSection = {
+  key: string;
+  title: { fr: string; en: string } | null;
+  subtitle?: { fr: string; en: string };
+};
+
+const HOME_SECTIONS: readonly SeedSection[] = [
   { key: 'hero', title: null },
   {
     key: 'key_figures',
@@ -33,7 +39,22 @@ const HOME_SECTIONS = [
     },
   },
   { key: 'services', title: { fr: 'Nos services', en: 'Our services' } },
+  {
+    key: 'process',
+    title: { fr: 'Comment nous travaillons', en: 'How we work' },
+  },
   { key: 'projects', title: { fr: 'Nos réalisations', en: 'Our work' } },
+  {
+    key: 'team',
+    title: {
+      fr: "Conçu en Guinée, pensé pour l'Afrique",
+      en: 'Built in Guinea, designed for Africa',
+    },
+    subtitle: {
+      fr: 'Nous concevons et développons vos outils depuis Conakry, et nous restons à vos côtés après la mise en ligne.',
+      en: 'We design and build your tools from Conakry, and we stay by your side after launch.',
+    },
+  },
   {
     key: 'testimonials',
     title: { fr: 'Ils nous font confiance', en: 'They trust us' },
@@ -43,7 +64,7 @@ const HOME_SECTIONS = [
   { key: 'values', title: { fr: 'Nos valeurs', en: 'Our values' } },
   { key: 'posts', title: { fr: 'Actualités', en: 'News' } },
   { key: 'faq', title: { fr: 'Questions fréquentes', en: 'FAQ' } },
-] as const;
+];
 
 const SETTINGS: Record<string, unknown> = {
   hero: {
@@ -100,7 +121,12 @@ async function seedHomeSections() {
     await prisma.homeSection.upsert({
       where: { key: section.key },
       update: {},
-      create: { key: section.key, position, title: section.title ?? undefined },
+      create: {
+        key: section.key,
+        position,
+        title: section.title ?? undefined,
+        subtitle: section.subtitle,
+      },
     });
   }
   console.log(`${HOME_SECTIONS.length} blocs de l'accueil prêts.`);

@@ -10,7 +10,12 @@ import type { AdminContext } from '../common/collection/admin-context.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { UpdateHomeSectionDto } from './dto/home-section.dto.js';
-import { SETTINGS_DTOS, type SettingKey } from './dto/settings.dto.js';
+import {
+  HOME_IMAGE_SLOTS,
+  type HomeImageSlot,
+  SETTINGS_DTOS,
+  type SettingKey,
+} from './dto/settings.dto.js';
 
 const toJson = (value: object) =>
   JSON.parse(JSON.stringify(value)) as Prisma.InputJsonObject;
@@ -85,6 +90,7 @@ export class HomeSettingsService {
         errors.flatMap((e) => flattenErrors(e.property, e)).filter(Boolean),
       );
     }
+    if (key === 'home_images') await this.checkHomeImages(dto);
     const value = toJson(dto);
     const setting = await this.prisma.setting.upsert({
       where: { key },
@@ -93,6 +99,46 @@ export class HomeSettingsService {
     });
     await this.log('setting.update', key, ctx);
     return setting.value;
+  }
+
+  /** Photos de l'accueil choisies, avec leurs fichiers (pour le back office). */
+  async homeImages() {
+    const ids = await this.homeImageIds();
+    const found = await this.prisma.media.findMany({
+      where: { id: { in: Object.values(ids) }, isPrivate: false },
+    });
+    return Object.fromEntries(
+      HOME_IMAGE_SLOTS.map((slot) => [
+        slot,
+        found.find((m) => m.id === ids[slot]) ?? null,
+      ]),
+    ) as Record<HomeImageSlot, (typeof found)[number] | null>;
+  }
+
+  private async homeImageIds() {
+    const row = await this.prisma.setting.findUnique({
+      where: { key: 'home_images' },
+    });
+    const value = (row?.value ?? {}) as Partial<Record<HomeImageSlot, string>>;
+    return Object.fromEntries(
+      HOME_IMAGE_SLOTS.flatMap((slot) =>
+        typeof value[slot] === 'string' ? [[slot, value[slot]]] : [],
+      ),
+    ) as Partial<Record<HomeImageSlot, string>>;
+  }
+
+  /** Une photo de l'accueil doit exister et être publique (jamais un CV). */
+  private async checkHomeImages(dto: object) {
+    const ids = Object.values(dto).filter(
+      (v): v is string => typeof v === 'string',
+    );
+    if (ids.length === 0) return;
+    const count = await this.prisma.media.count({
+      where: { id: { in: ids }, isPrivate: false },
+    });
+    if (count !== new Set(ids).size) {
+      throw new BadRequestException('Image introuvable dans la médiathèque.');
+    }
   }
 
   private log(

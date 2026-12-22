@@ -28,6 +28,8 @@ export interface ProductSummary {
   name: string;
   tagline: string | null;
   logo: Media | null;
+  /** Première capture, sur la carte de l'accueil. */
+  preview?: Media | null;
 }
 
 export interface ProductDetail extends ProductSummary {
@@ -146,13 +148,17 @@ export type HomeSectionKey =
   | 'key_figures'
   | 'products'
   | 'services'
+  | 'process'
   | 'projects'
+  | 'team'
   | 'testimonials'
   | 'reviews'
   | 'partners'
   | 'values'
   | 'posts'
   | 'faq';
+
+export type HomeImageSlot = 'hero' | 'process' | 'team';
 
 export interface HomeSection {
   key: HomeSectionKey;
@@ -165,6 +171,8 @@ export interface HomeResponse {
   locale: Locale;
   settings: SiteSettings & {
     hero: { headline: string | null; subheadline: string | null };
+    /** Photos choisies dans le back office ; null : photo par défaut du site. */
+    images: Record<HomeImageSlot, Media | null>;
   };
   sections: HomeSection[];
   keyFigures: KeyFigure[] | null;

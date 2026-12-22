@@ -1,6 +1,7 @@
 import {
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   MaxLength,
   ValidateIf,
@@ -24,6 +25,30 @@ export class HeroSettingsDto {
   @OptionalLocalizedField()
   subheadline?: LocalizedTextDto;
 }
+
+/**
+ * Photos de l'accueil, choisies dans la médiathèque. Sans photo choisie,
+ * le site affiche sa photo par défaut.
+ */
+export class HomeImagesSettingsDto {
+  /** Photo du bandeau d'accueil. */
+  @IsOptional()
+  @IsUUID()
+  hero?: string | null;
+
+  /** Photo du bloc « Comment nous travaillons ». */
+  @IsOptional()
+  @IsUUID()
+  process?: string | null;
+
+  /** Photo du bloc « L'équipe ». */
+  @IsOptional()
+  @IsUUID()
+  team?: string | null;
+}
+
+export const HOME_IMAGE_SLOTS = ['hero', 'process', 'team'] as const;
+export type HomeImageSlot = (typeof HOME_IMAGE_SLOTS)[number];
 
 export class ContactSettingsDto {
   @ValidateIf((o: ContactSettingsDto) => emptyOr(o.email))
@@ -82,6 +107,7 @@ export const SETTINGS_DTOS = {
   contact: ContactSettingsDto,
   whatsapp: WhatsappSettingsDto,
   socials: SocialsSettingsDto,
+  home_images: HomeImagesSettingsDto,
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS_DTOS;

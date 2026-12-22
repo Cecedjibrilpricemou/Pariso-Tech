@@ -69,7 +69,7 @@ Le back office est dans le même site, à une adresse secrète choisie dans
   démos), demandes (recherche par nom ou référence, statut, notes internes,
   réponse WhatsApp ou e-mail préremplie), créneaux de démo, avis à valider,
   mon compte (mot de passe, appareils connectés).
-- Site : page d'accueil (bandeau, ordre, affichage et titres des blocs),
+- Site : page d'accueil (bandeau, photos, ordre, affichage et titres des blocs),
   contenus (plateformes, services, réalisations, témoignages, partenaires,
   chiffres clés, valeurs, questions fréquentes), actualités (Markdown avec
   aperçu, brouillon ou publié), offres d'emploi, images (envoi, description,
@@ -94,7 +94,23 @@ Le back office est dans le même site, à une adresse secrète choisie dans
 | Faire une demande | `/demande` | `/en/request` |
 
 - Un bloc de l'accueil masqué ou vide n'est pas affiché ; le bloc « Avis »
-  reste visible même sans avis, pour permettre d'en laisser un.
+  reste visible même sans avis, pour permettre d'en laisser un (le formulaire
+  s'ouvre avec le bouton « Donner votre avis »).
+- Les blocs « Comment nous travaillons » (quatre étapes, textes du site) et
+  « L'équipe » (photo et trois engagements) s'affichent toujours, sauf s'ils
+  sont masqués. Les fonds blanc et gris alternent d'un bloc à l'autre.
+- Les cartes des plateformes montrent leur première capture d'écran.
+
+### Photos de l'accueil
+
+- Bandeau, « Comment nous travaillons » et « L'équipe » : photo choisie dans
+  le back office (Page d'accueil, « Photos de l'accueil »), sinon photo par
+  défaut rangée dans `apps/web/public/images/accueil/` (WebP, trois largeurs).
+- Photos par défaut : [Pexels](https://www.pexels.com/license/), licence
+  libre, usage commercial permis, sans attribution obligatoire.
+  - `bandeau` : https://www.pexels.com/photo/30677714/
+  - `methode` : https://www.pexels.com/photo/9301248/
+  - `equipe` : https://www.pexels.com/photo/30689114/
 - Les avis déposés sur le site attendent la validation du back office.
 - Les articles s'écrivent en Markdown (le HTML brut est ignoré). Les autres
   textes longs sont du texte simple : une ligne vide crée un paragraphe.
@@ -211,7 +227,7 @@ Tout ce que montre l'accueil se gère depuis le back office, sans code.
 | Contenu | Administration | Site public |
 | --- | --- | --- |
 | Blocs de l'accueil (ordre, affichage, titres) | `/api/admin/home-sections` | `GET /api/public/home` |
-| Réglages : bandeau, contact, WhatsApp, réseaux | `/api/admin/settings/:clé` | inclus dans l'accueil |
+| Réglages : bandeau, contact, WhatsApp, réseaux, photos de l'accueil (`home_images`) | `/api/admin/settings/:clé`, `GET /api/admin/home-images` | inclus dans l'accueil |
 | Chiffres clés, services, valeurs, FAQ | `/api/admin/key-figures`, `services`, `values`, `faqs` | accueil, `/api/public/faqs` |
 | Plateformes et applications | `/api/admin/products` | `/api/public/products/:slug` |
 | Réalisations | `/api/admin/projects` | `/api/public/projects/:slug` |

@@ -121,8 +121,8 @@ model Media {
 
 /// Blocs de l'accueil : ordre, affichage et titre de chaque bloc.
 model HomeSection {
-  /// hero, key_figures, products, services, projects, testimonials,
-  /// reviews, partners, values, posts, faq.
+  /// hero, key_figures, products, services, process, projects, team,
+  /// testimonials, reviews, partners, values, posts, faq.
   key       String   @id
   position  Int
   isVisible Boolean  @default(true)

@@ -40,13 +40,56 @@
     "title": "Digital solutions in Guinea",
     "heroHeadline": "Digital solutions that grow your business",
     "heroSubheadline": "Platforms, apps and tailored services, built in Guinea.",
-    "discover": "Explore our platforms"
+    "discover": "Explore our platforms",
+    "heroCard": {
+      "title": "An answer on WhatsApp or by email",
+      "text": "Tell us what you need: our team gets back to you on the channel you choose."
+    },
+    "photos": {
+      "hero": "A team meeting around a work table",
+      "process": "A workshop in front of a whiteboard",
+      "team": "A team gathered around a laptop"
+    },
+    "process": {
+      "listen": {
+        "title": "Listening",
+        "text": "You tell us about your business and your needs. We ask the right questions before proposing anything."
+      },
+      "design": {
+        "title": "Mock-up and quote",
+        "text": "We show you what the tool will look like and what it will cost, before writing the first line of code."
+      },
+      "build": {
+        "title": "Development",
+        "text": "We work in short steps and show you our progress regularly."
+      },
+      "launch": {
+        "title": "Launch and follow-up",
+        "text": "We train your teams, put the tool online and stay available for support."
+      }
+    },
+    "team": {
+      "local": {
+        "title": "A team in Conakry",
+        "text": "People you can reach, in your time zone and in your language."
+      },
+      "mobile": {
+        "title": "Built for real-world use",
+        "text": "Simple tools, fast on phones, designed for unreliable connections."
+      },
+      "support": {
+        "title": "Still here after launch",
+        "text": "A problem? Send a support request: we answer on WhatsApp or by email."
+      }
+    }
   },
   "sections": {
     "key_figures": "Pariso Tech in numbers",
     "products": "Our platforms and apps",
     "services": "Our services",
+    "process": "How we work",
     "projects": "Our work",
+    "team": "Built in Guinea, designed for Africa",
     "testimonials": "They trust us",
     "reviews": "Reviews",
     "partners": "Our partners",
