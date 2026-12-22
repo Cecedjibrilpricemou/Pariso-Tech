@@ -179,9 +179,45 @@ const subject = computed(() => {
         </template>
       </AdminPageHeader>
 
-      <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <!--
+        Sur téléphone et tablette, le suivi (statut, boutons pour répondre)
+        vient en premier ; sur grand écran, il est en haut de la colonne de droite.
+      -->
+      <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+        <section class="rounded-2xl bg-white p-6 xl:col-start-2 xl:row-start-1" aria-labelledby="titre-suivi">
+          <h2 id="titre-suivi" class="text-xl">Suivi</h2>
+          <label for="statut" class="mt-4 block font-medium">Statut</label>
+          <select
+            id="statut"
+            class="champ mt-2"
+            :value="request.status"
+            @change="changeStatus(($event.target as HTMLSelectElement).value as RequestStatus)"
+          >
+            <option v-for="s in REQUEST_STATUSES" :key="s" :value="s">{{ STATUS_LABELS[s] }}</option>
+          </select>
+          <p class="mt-2 min-h-6 text-sm text-ardoise" role="status">{{ statusMessage }}</p>
+
+          <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+            <AppButton
+              v-for="(reply, i) in replies"
+              :key="reply.channel"
+              :href="reply.href"
+              :variant="i === 0 ? 'action' : 'contour'"
+              class="w-full gap-2"
+              target="_blank"
+              rel="noopener"
+            >
+              <component :is="reply.icon" class="size-5" aria-hidden="true" />
+              {{ reply.label }}
+            </AppButton>
+          </div>
+          <p class="mt-3 text-sm text-ardoise">
+            Le visiteur a demandé une réponse {{ CHANNEL_PHRASES[request.channel] }}<template v-if="request.locale === 'en'">, en anglais</template>.
+          </p>
+        </section>
+
         <!-- Colonne principale -->
-        <div class="space-y-6">
+        <div class="space-y-6 xl:col-start-1 xl:row-span-2 xl:row-start-1">
           <section class="rounded-2xl bg-white p-6" aria-labelledby="titre-besoin">
             <h2 id="titre-besoin" class="text-xl">Besoin</h2>
             <dl class="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
@@ -256,39 +292,8 @@ const subject = computed(() => {
           </section>
         </div>
 
-        <!-- Colonne de droite -->
-        <div class="space-y-6">
-          <section class="rounded-2xl bg-white p-6" aria-labelledby="titre-suivi">
-            <h2 id="titre-suivi" class="text-xl">Suivi</h2>
-            <label for="statut" class="mt-4 block font-medium">Statut</label>
-            <select
-              id="statut"
-              class="champ mt-2"
-              :value="request.status"
-              @change="changeStatus(($event.target as HTMLSelectElement).value as RequestStatus)"
-            >
-              <option v-for="s in REQUEST_STATUSES" :key="s" :value="s">{{ STATUS_LABELS[s] }}</option>
-            </select>
-            <p class="mt-2 min-h-6 text-sm text-ardoise" role="status">{{ statusMessage }}</p>
-
-            <div class="mt-4 space-y-3">
-              <AppButton
-                v-for="(reply, i) in replies"
-                :key="reply.channel"
-                :href="reply.href"
-                :variant="i === 0 ? 'action' : 'contour'"
-                class="w-full gap-2"
-                target="_blank"
-                rel="noopener"
-              >
-                <component :is="reply.icon" class="size-5" aria-hidden="true" />
-                {{ reply.label }}
-              </AppButton>
-            </div>
-            <p class="mt-3 text-sm text-ardoise">
-              Le visiteur a demandé une réponse {{ CHANNEL_PHRASES[request.channel] }}<template v-if="request.locale === 'en'">, en anglais</template>.
-            </p>
-          </section>
+        <!-- Colonne de droite, sous le suivi -->
+        <div class="space-y-6 xl:col-start-2 xl:row-start-2">
 
           <section v-if="request.appointment" class="rounded-2xl bg-white p-6" aria-labelledby="titre-demo">
             <h2 id="titre-demo" class="text-xl">Démo réservée</h2>

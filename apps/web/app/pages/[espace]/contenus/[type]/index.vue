@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ContentItem } from '#shared/types/admin';
-import { ArrowDown, ArrowUp, ExternalLink, ImageIcon } from '@lucide/vue';
+import { ArrowDown, ArrowUp, BriefcaseBusiness, ExternalLink, ImageIcon, LayoutGrid, Newspaper } from '@lucide/vue';
 
 definePageMeta({ layout: 'admin' });
 
@@ -9,6 +9,10 @@ const api = useAdminApi();
 const base = useAdminBase();
 
 const collection = computed(() => collectionFor(route.params.type));
+/** Icône de la rubrique vide, comme dans le menu. */
+const emptyIcon = computed(() =>
+  collection.value?.segment === 'actualites' ? Newspaper : collection.value?.segment === 'offres' ? BriefcaseBusiness : LayoutGrid,
+);
 useHead({ title: () => collection.value?.title ?? 'Rubrique introuvable' });
 
 const items = ref<ContentItem[]>([]);
@@ -216,11 +220,15 @@ const summary = computed(() => {
       </ul>
     </div>
 
-    <div v-else-if="loaded && !error" class="rounded-2xl bg-white px-5 py-12 text-center">
-      <p class="font-medium">Rien pour le moment.</p>
-      <p class="mt-1 text-ardoise">Ce qui sera ajouté ici apparaîtra sur le site : {{ collection.where.toLowerCase() }}</p>
-      <AppButton class="mt-6" :to="editPath('nouveau')">Ajouter {{ collection.one }}</AppButton>
-    </div>
+    <AdminEmptyState
+      v-else-if="loaded && !error"
+      :icon="emptyIcon"
+      title="Rien pour le moment."
+      :text="`Ce qui sera ajouté ici apparaîtra sur le site : ${collection.where.toLowerCase()}`"
+      class="rounded-2xl bg-white"
+    >
+      <AppButton :to="editPath('nouveau')">Ajouter {{ collection.one }}</AppButton>
+    </AdminEmptyState>
     <p v-else-if="!loaded" class="text-ardoise" role="status">Chargement…</p>
   </div>
 </template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AdminMedia } from '#shared/types/admin';
-import { Upload } from '@lucide/vue';
+import { Images, Upload } from '@lucide/vue';
 
 definePageMeta({ layout: 'admin' });
 useHead({ title: 'Images' });
@@ -202,9 +202,13 @@ const sizeLabel = (bytes?: number) =>
         </div>
       </li>
     </ul>
-    <div v-else-if="loaded && !error" class="rounded-2xl bg-white px-5 py-12 text-center text-ardoise">
-      Aucune image pour le moment.
-    </div>
+    <AdminEmptyState
+      v-else-if="loaded && !error"
+      :icon="Images"
+      title="Aucune image pour le moment."
+      text="Envoyez vos images avec le bouton ci-dessus : elles pourront ensuite servir sur toutes les pages du site."
+      class="rounded-2xl bg-white"
+    />
     <p v-else-if="!loaded" class="text-ardoise" role="status">Chargement…</p>
 
     <div v-if="hasMore" class="mt-6 text-center">
