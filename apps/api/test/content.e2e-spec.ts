@@ -456,6 +456,37 @@ describe('Contenus et médias (e2e)', () => {
     expect(site.body).not.toHaveProperty('hero');
   });
 
+  it('mentions légales et confidentialité : texte par défaut, puis texte du back office', async () => {
+    let legal = await visitor.get('/api/public/legal').expect(200);
+    expect(legal.body).toEqual({
+      notice: null,
+      privacy: null,
+      updatedAt: null,
+    });
+
+    await api
+      .put('/api/admin/settings/legal')
+      .send({ privacy: { en: 'Sans français' } })
+      .expect(400);
+    await api
+      .put('/api/admin/settings/legal')
+      .send({ notice: 'texte simple' })
+      .expect(400);
+    await api
+      .put('/api/admin/settings/legal')
+      .send({ privacy: { fr: '## Vos données\n\nTexte.', en: '## Your data' } })
+      .expect(200);
+
+    legal = await visitor.get('/api/public/legal?locale=en').expect(200);
+    expect(legal.body.privacy).toBe('## Your data');
+    expect(legal.body.notice).toBeNull();
+    expect(legal.body.updatedAt).toEqual(expect.any(String));
+    legal = await visitor.get('/api/public/legal').expect(200);
+    expect(legal.body.privacy).toBe('## Vos données\n\nTexte.');
+
+    await prisma.setting.delete({ where: { key: 'legal' } });
+  });
+
   it("photos de l'accueil : choisies dans la médiathèque, jamais un fichier privé", async () => {
     const photo = await api
       .post('/api/admin/media')

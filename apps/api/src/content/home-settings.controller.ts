@@ -65,7 +65,7 @@ export class HomeSettingsController {
     return this.service.chosenImages('page_images');
   }
 
-  /** Réglages : hero, contact, whatsapp, socials, home_images, page_images. */
+  /** Réglages : hero, contact, whatsapp, socials, home_images, page_images, legal. */
   @Get('settings')
   getSettings() {
     return this.service.getSettings();
@@ -74,7 +74,7 @@ export class HomeSettingsController {
   @Put('settings/:key')
   @ApiBody({
     description:
-      'Format selon la clé : hero, contact, whatsapp, socials, home_images ou page_images.',
+      'Format selon la clé : hero, contact, whatsapp, socials, home_images, page_images ou legal.',
     schema: { type: 'object' },
   })
   updateSetting(

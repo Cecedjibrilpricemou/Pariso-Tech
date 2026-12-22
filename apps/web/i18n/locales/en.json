@@ -12,6 +12,16 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
   },
+  "legal": {
+    "title": "Legal notice and privacy",
+    "lead": "Who publishes this site, what we do with your information and how to exercise your rights.",
+    "onThisPage": "On this page",
+    "notice": "Legal notice",
+    "privacy": "Privacy",
+    "updated": "Last updated: {date}",
+    "link": "Legal notice and privacy",
+    "more": "Learn more"
+  },
   "breadcrumb": {
     "label": "Breadcrumb",
     "home": "Home"

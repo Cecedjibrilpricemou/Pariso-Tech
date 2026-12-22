@@ -12,6 +12,16 @@
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu"
   },
+  "legal": {
+    "title": "Mentions légales et confidentialité",
+    "lead": "Qui édite ce site, ce que nous faisons de vos informations et comment exercer vos droits.",
+    "onThisPage": "Sur cette page",
+    "notice": "Mentions légales",
+    "privacy": "Confidentialité",
+    "updated": "Dernière mise à jour : {date}",
+    "link": "Mentions légales et confidentialité",
+    "more": "En savoir plus"
+  },
   "breadcrumb": {
     "label": "Fil d'Ariane",
     "home": "Accueil"

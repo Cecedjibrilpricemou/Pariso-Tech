@@ -196,6 +196,13 @@ export interface HomeResponse {
   faqs: Faq[] | null;
 }
 
+/** Mentions légales et confidentialité (null : texte par défaut du site). */
+export interface LegalContent {
+  notice: string | null;
+  privacy: string | null;
+  updatedAt: string | null;
+}
+
 export interface SitemapResponse {
   homeUpdatedAt: string | null;
   products: { slug: string; updatedAt: string }[];

@@ -19,7 +19,39 @@ const form = reactive({
   contact: { email: '', phone: '', address: '' },
   whatsapp: { number: '' },
   socials: Object.fromEntries(SOCIALS.map((s) => [s.key, ''])) as Record<(typeof SOCIALS)[number]['key'], string>,
+  legal: { notice: { fr: '', en: '' }, privacy: { fr: '', en: '' } },
 });
+
+/** Textes affichés par le site tant que les champs sont vides. */
+const antiBot = Boolean(useRuntimeConfig().public.turnstileSiteKey);
+const legalDefaults = computed(() => {
+  const context = { ...form.contact, requestPath: '/demande', antiBot };
+  return {
+    notice: { fr: defaultNotice('fr', context), en: defaultNotice('en', { ...context, requestPath: '/en/request' }) },
+    privacy: { fr: defaultPrivacy('fr', context), en: defaultPrivacy('en', { ...context, requestPath: '/en/request' }) },
+  };
+});
+const LEGAL_PARTS = [
+  { key: 'notice', label: 'Mentions légales' },
+  { key: 'privacy', label: 'Confidentialité' },
+] as const;
+
+/** Copie le texte par défaut dans le champ, pour le compléter. */
+function startFromDefault(key: 'notice' | 'privacy') {
+  form.legal[key] = { ...legalDefaults.value[key] };
+}
+
+/** Texte vide : retiré, le site affiche son texte par défaut. */
+function legalBody() {
+  const body: Record<string, { fr: string; en?: string }> = {};
+  for (const { key, label } of LEGAL_PARTS) {
+    const fr = form.legal[key].fr.trim();
+    const en = form.legal[key].en.trim();
+    if (!fr && en) throw new Error(`${label} : le texte en français est obligatoire.`);
+    if (fr) body[key] = en ? { fr, en } : { fr };
+  }
+  return body;
+}
 const loaded = ref(false);
 const saving = ref(false);
 const message = ref('');
@@ -31,6 +63,9 @@ onMounted(async () => {
     Object.assign(form.contact, settings.contact ?? {});
     Object.assign(form.whatsapp, settings.whatsapp ?? {});
     Object.assign(form.socials, settings.socials ?? {});
+    for (const { key } of LEGAL_PARTS) {
+      form.legal[key] = { fr: settings.legal?.[key]?.fr ?? '', en: settings.legal?.[key]?.en ?? '' };
+    }
   } catch (e) {
     errors.value = [apiErrorMessage(e, 'Les coordonnées n’ont pas pu être chargées.')];
   } finally {
@@ -48,15 +83,23 @@ async function save() {
   message.value = '';
   errors.value = [];
   saving.value = true;
+  let legal: ReturnType<typeof legalBody> | null = null;
+  try {
+    legal = legalBody();
+  } catch (e) {
+    errors.value.push((e as Error).message);
+  }
   const keys = Object.keys(PARTS) as (keyof typeof PARTS)[];
-  const results = await Promise.allSettled(
-    keys.map((key) => api(`/admin/settings/${key}`, { method: 'PUT', body: filled(form[key]) })),
-  );
+  const results = await Promise.allSettled([
+    ...keys.map((key) => api(`/admin/settings/${key}`, { method: 'PUT', body: filled(form[key]) })),
+    legal ? api('/admin/settings/legal', { method: 'PUT', body: legal }) : Promise.resolve(),
+  ]);
   saving.value = false;
   results.forEach((result, i) => {
-    if (result.status === 'rejected') errors.value.push(`${PARTS[keys[i]!]} : ${apiErrorMessage(result.reason)}`);
+    const part = keys[i] ? PARTS[keys[i]] : 'Mentions légales et confidentialité';
+    if (result.status === 'rejected') errors.value.push(`${part} : ${apiErrorMessage(result.reason)}`);
   });
-  if (!errors.value.length) message.value = 'Enregistré. Le pied de page du site est à jour d’ici une minute.';
+  if (!errors.value.length) message.value = 'Enregistré. Le site est à jour d’ici une minute.';
 }
 </script>
 
@@ -65,7 +108,11 @@ async function save() {
     <AdminPageHeader
       title="Coordonnées"
       description="Affichées dans le pied de page de chaque page du site. Un champ vide n’est pas affiché."
-    />
+    >
+      <template #actions>
+        <AppButton to="/confidentialite" target="_blank" variant="contour">Voir la page légale</AppButton>
+      </template>
+    </AdminPageHeader>
 
     <p v-if="!loaded" class="text-ardoise" role="status">Chargement…</p>
 
@@ -130,6 +177,36 @@ async function save() {
               :placeholder="social.example"
               class="champ mt-2"
             />
+          </div>
+        </div>
+      </section>
+
+      <section class="rounded-2xl bg-white p-6 sm:p-8" aria-labelledby="titre-legal">
+        <h2 id="titre-legal" class="text-xl">Mentions légales et confidentialité</h2>
+        <p class="mt-1 max-w-3xl text-[0.9375rem] text-ardoise">
+          Affichées sur la page « Mentions légales et confidentialité », liée depuis le pied de page et les formulaires.
+          Tant qu’un champ est vide, le site affiche le texte grisé, rédigé à partir de ce que le site fait vraiment.
+          Complétez-le avec les informations de votre entreprise (raison sociale, numéro d’immatriculation, hébergeur).
+        </p>
+        <div class="mt-6 space-y-10">
+          <div v-for="part in LEGAL_PARTS" :key="part.key">
+            <AdminLocalizedInput
+              :id="`legal-${part.key}`"
+              v-model="form.legal[part.key]"
+              :label="part.label"
+              long
+              markdown
+              :max="100000"
+              :placeholders="legalDefaults[part.key]"
+            />
+            <button
+              v-if="!form.legal[part.key].fr.trim()"
+              type="button"
+              class="mt-3 text-[0.9375rem] font-medium underline underline-offset-4"
+              @click="startFromDefault(part.key)"
+            >
+              Partir du texte par défaut pour le compléter
+            </button>
           </div>
         </div>
       </section>

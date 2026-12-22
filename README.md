@@ -47,6 +47,10 @@ npm run dev:web        # Site sur http://localhost:3000
   d'action, avec un texte bleu nuit pour rester lisible.
 - Coordonnées et réseaux sociaux du pied de page : `GET /api/public/settings`,
   modifiables dans le back office. Un champ vide n'est pas affiché.
+- Mentions légales et confidentialité : page `/confidentialite` (`/en/privacy`),
+  textes du back office (`GET /api/public/legal`), sinon textes par défaut de
+  `apps/web/app/utils/legal-defaults.ts`. Ces textes décrivent ce que le site
+  collecte : à mettre à jour si un formulaire ou un service extérieur change.
 - Il n'y a aucun lien de connexion sur le site.
 - Vérification : `npm run typecheck -w web`, puis `npm run build -w web`.
 
@@ -74,7 +78,7 @@ Le back office est dans le même site, à une adresse secrète choisie dans
   chiffres clés, valeurs, questions fréquentes), actualités (Markdown avec
   aperçu, brouillon ou publié), offres d'emploi, images (envoi, description,
   suppression, photos des pages) et coordonnées (contact, WhatsApp, réseaux
-  sociaux).
+  sociaux, mentions légales et confidentialité).
 - Chaque contenu a un texte français obligatoire et un anglais facultatif :
   sans traduction, le site anglais affiche le français. Le site public est à
   jour d'ici une minute (cache de l'API).

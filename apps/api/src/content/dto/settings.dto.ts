@@ -7,10 +7,14 @@ import {
   ValidateIf,
   IsEmail,
 } from 'class-validator';
-import { LocalizedTextDto } from '../../common/dto/localized-text.dto.js';
+import {
+  LocalizedLongTextDto,
+  LocalizedTextDto,
+} from '../../common/dto/localized-text.dto.js';
 import {
   HttpsUrlField,
   LocalizedField,
+  LocalizedLongField,
   OptionalLocalizedField,
 } from '../../common/dto/fields.js';
 
@@ -125,6 +129,20 @@ export class SocialsSettingsDto {
   tiktok?: string;
 }
 
+/**
+ * Mentions légales et politique de confidentialité, en Markdown.
+ * Un texte absent : le site affiche son texte par défaut.
+ */
+export class LegalSettingsDto {
+  @IsOptional()
+  @LocalizedLongField()
+  notice?: LocalizedLongTextDto;
+
+  @IsOptional()
+  @LocalizedLongField()
+  privacy?: LocalizedLongTextDto;
+}
+
 /** Réglages modifiables et leur format. */
 export const SETTINGS_DTOS = {
   hero: HeroSettingsDto,
@@ -133,6 +151,7 @@ export const SETTINGS_DTOS = {
   socials: SocialsSettingsDto,
   home_images: HomeImagesSettingsDto,
   page_images: PageImagesSettingsDto,
+  legal: LegalSettingsDto,
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS_DTOS;

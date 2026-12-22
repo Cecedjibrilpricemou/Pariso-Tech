@@ -4,6 +4,7 @@ import {
   MEDIA_SELECT,
 } from '../common/collection/media-include.js';
 import { type Locale, localize } from '../common/i18n/localize.js';
+import type { Prisma } from '../generated/prisma/client.js';
 import { PostStatus, ReviewStatus } from '../generated/prisma/enums.js';
 import {
   IMAGE_SETTINGS,
@@ -54,6 +55,22 @@ export class SiteService {
     return {
       ...contactSettings(rows),
       images: await this.images('page_images', pageImages, locale),
+    };
+  }
+
+  /**
+   * Mentions légales et confidentialité dans la langue demandée.
+   * null : le site affiche son texte par défaut.
+   */
+  async legal(locale: Locale) {
+    const row = await this.prisma.setting.findUnique({
+      where: { key: 'legal' },
+    });
+    const value = (row?.value ?? {}) as Record<string, Prisma.JsonValue>;
+    return {
+      notice: localize(value.notice, locale),
+      privacy: localize(value.privacy, locale),
+      updatedAt: row?.updatedAt ?? null,
     };
   }
 
