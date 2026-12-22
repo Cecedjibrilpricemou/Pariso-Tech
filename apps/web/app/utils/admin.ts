@@ -92,11 +92,41 @@ export function formatAgo(value: string | Date, now = Date.now()) {
   return formatDateTime(value, { timeStyle: undefined });
 }
 
-/** Message d'erreur de l'API (déjà en français), sinon un message général. */
+/** Messages selon le code de réponse, quand l'API n'en donne pas en français. */
+const STATUS_MESSAGES: Record<number, string> = {
+  401: 'Votre session a expiré. Reconnectez-vous.',
+  403: 'Cette action n’est pas autorisée.',
+  404: 'Élément introuvable : il a peut-être été supprimé entre-temps.',
+  413: 'Le fichier est trop lourd.',
+  429: 'Trop d’actions en peu de temps. Patientez une minute, puis réessayez.',
+};
+const SERVER_ERROR = 'Le serveur a rencontré une erreur. Réessayez dans un instant.';
+const NETWORK_ERROR = 'Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.';
+
+/**
+ * Messages techniques en anglais renvoyés par le framework de l'API
+ * (« Too Many Requests », « Cannot GET /… », « Forbidden resource »…) :
+ * jamais montrés tels quels.
+ */
+const TECHNICAL_MESSAGE =
+  /^(ThrottlerException|Cannot [A-Z]+ |Unauthorized$|Forbidden|Not Found$|Bad Request$|Payload Too Large$|request entity too large$|Internal server error$|Too Many Requests$|File too large$|Unexpected field$)/i;
+
+/**
+ * Message d'erreur à afficher : celui de l'API quand il est en français,
+ * sinon un message selon le code de réponse, sinon le message général.
+ */
 export function apiErrorMessage(error: unknown, fallback = 'L’opération n’a pas abouti. Réessayez.') {
-  const data = (error as { data?: { message?: unknown } }).data;
-  const message = data?.message;
-  if (typeof message === 'string') return message;
-  if (Array.isArray(message) && typeof message[0] === 'string') return message.join(' ');
-  return fallback;
+  const { data, statusCode, status } = (error ?? {}) as {
+    data?: { message?: unknown };
+    statusCode?: number;
+    status?: number;
+  };
+  const code = statusCode ?? status;
+  if (!code) return error instanceof Error && error.name === 'FetchError' ? NETWORK_ERROR : fallback;
+  if (code >= 500) return SERVER_ERROR;
+
+  const raw = data?.message;
+  const message = typeof raw === 'string' ? raw : Array.isArray(raw) ? raw.filter((m) => typeof m === 'string').join(' ') : '';
+  if (message && !TECHNICAL_MESSAGE.test(message)) return message;
+  return STATUS_MESSAGES[code] ?? fallback;
 }

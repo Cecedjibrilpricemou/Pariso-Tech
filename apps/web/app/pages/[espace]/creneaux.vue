@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AdminSlot } from '#shared/types/admin';
-import { Trash2 } from '@lucide/vue';
+import { CalendarClock, Trash2 } from '@lucide/vue';
 
 definePageMeta({ layout: 'admin' });
 useHead({ title: 'Créneaux de démo' });
@@ -178,9 +178,12 @@ const isPast = (slot: AdminSlot) => new Date(slot.endsAt).getTime() < Date.now()
         </ul>
       </section>
     </div>
-    <div v-else-if="loaded" class="rounded-2xl bg-white px-5 py-12 text-center">
-      <p class="font-medium">Aucun créneau sur cette période.</p>
-      <p class="mt-1 text-ardoise">Sans créneau, le formulaire propose au visiteur d’être recontacté pour fixer une date.</p>
-    </div>
+    <AdminEmptyState
+      v-else-if="loaded"
+      :icon="CalendarClock"
+      title="Aucun créneau sur cette période."
+      text="Ajoutez des créneaux ci-dessus. Sans créneau, le formulaire propose au visiteur d’être recontacté pour fixer une date."
+      class="rounded-2xl bg-white"
+    />
   </div>
 </template>

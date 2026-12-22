@@ -51,7 +51,9 @@ function countLabel(segment: string) {
         >
           <span class="font-display text-lg font-semibold">{{ c.title }}</span>
           <span class="mt-1 flex-1 text-[0.9375rem] text-ardoise">{{ c.where }}</span>
-          <span class="mt-4 text-[0.9375rem] font-medium" :class="counts[c.segment]?.total === 0 ? 'text-ardoise' : ''">
+          <span class="mt-4 flex items-center gap-2 text-[0.9375rem] font-medium">
+            <!-- Rubrique vide : repérée d'un coup d'œil, le bloc manque sur le site. -->
+            <span v-if="counts[c.segment]?.total === 0" class="size-2.5 shrink-0 rounded-full bg-action" aria-hidden="true" />
             {{ countLabel(c.segment) }}
           </span>
         </NuxtLink>

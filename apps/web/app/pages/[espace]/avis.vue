@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AdminReview, Page, ReviewStatus } from '#shared/types/admin';
+import { Star } from '@lucide/vue';
 
 definePageMeta({ layout: 'admin' });
 useHead({ title: 'Avis' });
@@ -7,9 +8,14 @@ useHead({ title: 'Avis' });
 const api = useAdminApi();
 const admin = useAdminStore();
 
-const TABS: { status: ReviewStatus; label: string; empty: string }[] = [
-  { status: 'PENDING', label: 'À valider', empty: 'Aucun avis en attente. Les nouveaux avis du site arriveront ici.' },
-  { status: 'PUBLISHED', label: 'Publiés', empty: 'Aucun avis publié pour le moment.' },
+const TABS: { status: ReviewStatus; label: string; empty: string; emptyText?: string }[] = [
+  { status: 'PENDING', label: 'À valider', empty: 'Aucun avis en attente.', emptyText: 'Les nouveaux avis laissés sur le site arriveront ici.' },
+  {
+    status: 'PUBLISHED',
+    label: 'Publiés',
+    empty: 'Aucun avis publié pour le moment.',
+    emptyText: 'Un avis publié s’affiche sur l’accueil, dans le bloc « Avis ».',
+  },
   { status: 'REJECTED', label: 'Refusés', empty: 'Aucun avis refusé.' },
 ];
 const LIMIT = 30;
@@ -151,9 +157,13 @@ async function remove(review: AdminReview) {
           </div>
         </li>
       </ul>
-      <div v-else-if="loaded" class="rounded-2xl bg-white px-5 py-12 text-center text-ardoise">
-        {{ TABS.find((t) => t.status === tab)!.empty }}
-      </div>
+      <AdminEmptyState
+        v-else-if="loaded"
+        :icon="Star"
+        :title="TABS.find((t) => t.status === tab)!.empty"
+        :text="TABS.find((t) => t.status === tab)!.emptyText"
+        class="rounded-2xl bg-white"
+      />
       <p v-else class="text-ardoise" role="status">Chargement…</p>
 
       <div v-if="reviews.length < total" class="mt-5 text-center">

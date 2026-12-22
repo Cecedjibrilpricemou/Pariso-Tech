@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AdminRequestSummary, Page } from '#shared/types/admin';
-import { CalendarCheck, MessageSquareText, Search } from '@lucide/vue';
+import { CalendarCheck, Inbox, MessageSquareText, Search, SearchX } from '@lucide/vue';
 
 definePageMeta({ layout: 'admin' });
 useHead({ title: 'Demandes' });
@@ -155,12 +155,12 @@ const filtered = computed(() => Boolean(route.query.q || status.value || type.va
           </NuxtLink>
         </li>
       </ul>
-      <div v-else-if="result" class="px-5 py-12 text-center">
-        <p class="font-medium">{{ filtered ? 'Aucune demande ne correspond.' : 'Aucune demande pour le moment.' }}</p>
-        <p class="mt-1 text-ardoise">
-          {{ filtered ? 'Modifiez la recherche ou les filtres.' : 'Les demandes envoyées depuis le site apparaîtront ici.' }}
-        </p>
-      </div>
+      <AdminEmptyState
+        v-else-if="result"
+        :icon="filtered ? SearchX : Inbox"
+        :title="filtered ? 'Aucune demande ne correspond.' : 'Aucune demande pour le moment.'"
+        :text="filtered ? 'Modifiez la recherche ou les filtres.' : 'Les demandes envoyées depuis le site apparaîtront ici.'"
+      />
     </div>
 
     <nav v-if="pages > 1" class="mt-5 flex items-center justify-between gap-4" aria-label="Pages">
