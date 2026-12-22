@@ -8,6 +8,14 @@ useHead({ title: 'Images' });
 const api = useAdminApi();
 const { pending, errors: uploadErrors, upload } = useMediaUpload();
 const LIMIT = 48;
+const base = useAdminBase();
+
+/** Photos d'en-tête des pages intérieures. */
+const PAGE_PHOTOS = [
+  { slot: 'request', label: 'Page « Faire une demande »', help: 'À côté du formulaire. Format paysage conseillé.' },
+  { slot: 'news', label: 'Page « Actualités »', help: 'À droite du titre. Format paysage conseillé.' },
+  { slot: 'careers', label: 'Page « Carrières »', help: 'À droite du titre. Format paysage conseillé.' },
+] as const;
 
 const items = ref<AdminMedia[]>([]);
 const page = ref(1);
@@ -96,6 +104,19 @@ const sizeLabel = (bytes?: number) =>
       title="Images"
       description="Toutes les images du site. Chaque image est convertie pour le web en trois tailles ; décrivez-la pour les lecteurs d’écran et Google."
     />
+
+    <AdminPhotoSlots
+      id="titre-photos-pages"
+      class="mb-8"
+      title="Photos des pages"
+      setting="page_images"
+      source="/admin/page-images"
+      :slots="PAGE_PHOTOS"
+    />
+    <p class="-mt-4 mb-8 text-[0.9375rem] text-ardoise">
+      Les photos de l’accueil se changent dans
+      <NuxtLink :to="`${base}/accueil#titre-photos`" class="font-medium text-nuit underline underline-offset-4">Page d’accueil</NuxtLink>.
+    </p>
 
     <div
       class="mb-6 rounded-2xl border-2 border-dashed bg-white px-6 py-8 text-center transition-colors duration-150"

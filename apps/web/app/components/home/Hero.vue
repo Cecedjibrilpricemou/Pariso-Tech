@@ -5,7 +5,7 @@ import { Mail, MessageCircle } from '@lucide/vue';
 const props = defineProps<{ headline: string; subheadline: string; image: Media | null }>();
 const { t } = useI18n();
 const localePath = useLocalePath();
-const photo = computed(() => homePhoto('hero', props.image, t('home.photos.hero')));
+const photo = computed(() => sitePhoto('hero', props.image, t('home.photos.hero')));
 </script>
 
 <template>

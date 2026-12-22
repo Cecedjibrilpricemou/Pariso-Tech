@@ -32,8 +32,8 @@ export class SiteController {
 
   @Get('settings')
   @Header('Cache-Control', 'public, max-age=60')
-  settings() {
-    return this.site.settings();
+  settings(@Query() query: LocaleQueryDto) {
+    return this.site.settings(resolveLocale(query.locale));
   }
 
   @Get('request-options')

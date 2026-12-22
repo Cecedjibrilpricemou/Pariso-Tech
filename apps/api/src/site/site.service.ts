@@ -5,7 +5,10 @@ import {
 } from '../common/collection/media-include.js';
 import { type Locale, localize } from '../common/i18n/localize.js';
 import { PostStatus, ReviewStatus } from '../generated/prisma/enums.js';
-import { HOME_IMAGE_SLOTS } from '../content/dto/settings.dto.js';
+import {
+  IMAGE_SETTINGS,
+  type ImageSettingKey,
+} from '../content/dto/settings.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { publicGallery, publicMedia } from './site.mappers.js';
 
@@ -38,12 +41,20 @@ function contactSettings(rows: SettingRow[]) {
 export class SiteService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Coordonnées et réseaux, affichés sur toutes les pages du site. */
-  async settings() {
+  /**
+   * Coordonnées et réseaux, affichés sur toutes les pages du site, et
+   * photos d'en-tête des pages intérieures.
+   */
+  async settings(locale: Locale) {
     const rows = await this.prisma.setting.findMany({
-      where: { key: { in: ['contact', 'whatsapp', 'socials'] } },
+      where: { key: { in: ['contact', 'whatsapp', 'socials', 'page_images'] } },
     });
-    return contactSettings(rows);
+    const pageImages = rows.find((r) => r.key === 'page_images')?.value as
+      Record<string, unknown> | undefined;
+    return {
+      ...contactSettings(rows),
+      images: await this.images('page_images', pageImages, locale),
+    };
   }
 
   /** Tout l'accueil en une requête, dans l'ordre des blocs visibles. */
@@ -116,7 +127,11 @@ export class SiteService {
       settings.find((s) => s.key === key)?.value as
         Record<string, any> | undefined;
     const hero = setting('hero');
-    const images = await this.homeImages(setting('home_images'), locale);
+    const images = await this.images(
+      'home_images',
+      setting('home_images'),
+      locale,
+    );
 
     return {
       locale,
@@ -271,16 +286,18 @@ export class SiteService {
   }
 
   /**
-   * Photos de l'accueil choisies dans le back office. Une photo absente
-   * (jamais choisie, supprimée ou privée) vaut null : le site garde la sienne.
+   * Photos choisies dans le back office. Une photo absente (jamais choisie,
+   * supprimée ou privée) vaut null : le site garde la sienne.
    */
-  private async homeImages(
+  private async images(
+    key: ImageSettingKey,
     value: Record<string, unknown> | undefined,
     locale: Locale,
   ) {
-    const ids = HOME_IMAGE_SLOTS.map((slot) => value?.[slot]).filter(
-      (id): id is string => typeof id === 'string',
-    );
+    const slots: readonly string[] = IMAGE_SETTINGS[key];
+    const ids = slots
+      .map((slot) => value?.[slot])
+      .filter((id): id is string => typeof id === 'string');
     const found = ids.length
       ? await this.prisma.media.findMany({
           where: { id: { in: ids }, isPrivate: false },
@@ -288,7 +305,7 @@ export class SiteService {
         })
       : [];
     return Object.fromEntries(
-      HOME_IMAGE_SLOTS.map((slot) => [
+      slots.map((slot) => [
         slot,
         publicMedia(found.find((m) => m.id === value?.[slot]) ?? null, locale),
       ]),

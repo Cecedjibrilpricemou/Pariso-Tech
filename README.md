@@ -73,7 +73,8 @@ Le back office est dans le même site, à une adresse secrète choisie dans
   contenus (plateformes, services, réalisations, témoignages, partenaires,
   chiffres clés, valeurs, questions fréquentes), actualités (Markdown avec
   aperçu, brouillon ou publié), offres d'emploi, images (envoi, description,
-  suppression) et coordonnées (contact, WhatsApp, réseaux sociaux).
+  suppression, photos des pages) et coordonnées (contact, WhatsApp, réseaux
+  sociaux).
 - Chaque contenu a un texte français obligatoire et un anglais facultatif :
   sans traduction, le site anglais affiche le français. Le site public est à
   jour d'ici une minute (cache de l'API).
@@ -101,16 +102,23 @@ Le back office est dans le même site, à une adresse secrète choisie dans
   sont masqués. Les fonds blanc et gris alternent d'un bloc à l'autre.
 - Les cartes des plateformes montrent leur première capture d'écran.
 
-### Photos de l'accueil
+### Photos
 
-- Bandeau, « Comment nous travaillons » et « L'équipe » : photo choisie dans
-  le back office (Page d'accueil, « Photos de l'accueil »), sinon photo par
-  défaut rangée dans `apps/web/public/images/accueil/` (WebP, trois largeurs).
+- Accueil (bandeau, « Comment nous travaillons », « L'équipe ») : photo
+  choisie dans le back office (Page d'accueil, « Photos de l'accueil »).
+- Pages Faire une demande, Actualités et Carrières : photo choisie dans le
+  back office (Images, « Photos des pages »).
+- Sans photo choisie, le site affiche sa photo par défaut, rangée dans
+  `apps/web/public/images/` (WebP, trois largeurs ; liste dans
+  `apps/web/app/utils/site-photos.ts`).
 - Photos par défaut : [Pexels](https://www.pexels.com/license/), licence
   libre, usage commercial permis, sans attribution obligatoire.
-  - `bandeau` : https://www.pexels.com/photo/30677714/
-  - `methode` : https://www.pexels.com/photo/9301248/
-  - `equipe` : https://www.pexels.com/photo/30689114/
+  - `accueil/bandeau` : https://www.pexels.com/photo/30677714/
+  - `accueil/methode` : https://www.pexels.com/photo/9301248/
+  - `accueil/equipe` : https://www.pexels.com/photo/30689114/
+  - `pages/demande` : https://www.pexels.com/photo/30690402/
+  - `pages/actualites` : https://www.pexels.com/photo/30677598/
+  - `pages/carrieres` : https://www.pexels.com/photo/30688588/
 - Les avis déposés sur le site attendent la validation du back office.
 - Les articles s'écrivent en Markdown (le HTML brut est ignoré). Les autres
   textes longs sont du texte simple : une ligne vide crée un paragraphe.
@@ -227,7 +235,7 @@ Tout ce que montre l'accueil se gère depuis le back office, sans code.
 | Contenu | Administration | Site public |
 | --- | --- | --- |
 | Blocs de l'accueil (ordre, affichage, titres) | `/api/admin/home-sections` | `GET /api/public/home` |
-| Réglages : bandeau, contact, WhatsApp, réseaux, photos de l'accueil (`home_images`) | `/api/admin/settings/:clé`, `GET /api/admin/home-images` | inclus dans l'accueil |
+| Réglages : bandeau, contact, WhatsApp, réseaux, photos de l'accueil (`home_images`) et des pages (`page_images`) | `/api/admin/settings/:clé`, `GET /api/admin/home-images`, `GET /api/admin/page-images` | accueil, `GET /api/public/settings` |
 | Chiffres clés, services, valeurs, FAQ | `/api/admin/key-figures`, `services`, `values`, `faqs` | accueil, `/api/public/faqs` |
 | Plateformes et applications | `/api/admin/products` | `/api/public/products/:slug` |
 | Réalisations | `/api/admin/projects` | `/api/public/projects/:slug` |

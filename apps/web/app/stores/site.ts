@@ -1,4 +1,4 @@
-import type { SiteSettings, SocialNetwork } from '#shared/types/site';
+import type { PageImageSlot, PublicSettings, SocialNetwork } from '#shared/types/site';
 
 const SOCIAL_LABELS: Record<SocialNetwork, string> = {
   facebook: 'Facebook',
@@ -9,17 +9,21 @@ const SOCIAL_LABELS: Record<SocialNetwork, string> = {
   tiktok: 'TikTok',
 };
 
-/** Coordonnées et réseaux sociaux, chargés une fois pour tout le site. */
+/** Coordonnées, réseaux sociaux et photos des pages, chargés une fois pour tout le site. */
 export const useSiteStore = defineStore('site', () => {
-  const settings = ref<SiteSettings | null>(null);
+  const settings = ref<PublicSettings | null>(null);
 
   async function load() {
-    const { $api } = useNuxtApp();
-    // Le site reste affichable si l'API ne répond pas : pied de page réduit.
-    settings.value = await $api<SiteSettings>('/public/settings').catch(
-      () => null,
-    );
+    const { $api, $i18n } = useNuxtApp();
+    // Le site reste affichable si l'API ne répond pas : pied de page réduit,
+    // photos par défaut.
+    settings.value = await $api<PublicSettings>('/public/settings', {
+      query: { locale: $i18n.locale.value },
+    }).catch(() => null);
   }
+
+  /** Photo d'en-tête d'une page : choisie dans le back office, sinon null. */
+  const pageImage = (slot: PageImageSlot) => settings.value?.images?.[slot] ?? null;
 
   const contact = computed(() => settings.value?.contact ?? {});
 
@@ -44,5 +48,5 @@ export const useSiteStore = defineStore('site', () => {
     return Boolean(email || phone || address || whatsappUrl.value);
   });
 
-  return { settings, load, contact, whatsappUrl, socials, hasContact };
+  return { settings, load, contact, whatsappUrl, socials, hasContact, pageImage };
 });

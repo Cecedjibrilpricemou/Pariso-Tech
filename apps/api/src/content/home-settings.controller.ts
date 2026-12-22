@@ -56,10 +56,16 @@ export class HomeSettingsController {
   /** Photos de l'accueil choisies dans la médiathèque. */
   @Get('home-images')
   homeImages() {
-    return this.service.homeImages();
+    return this.service.chosenImages('home_images');
   }
 
-  /** Réglages : hero, contact, whatsapp, socials, home_images. */
+  /** Photos d'en-tête des pages intérieures choisies dans la médiathèque. */
+  @Get('page-images')
+  pageImages() {
+    return this.service.chosenImages('page_images');
+  }
+
+  /** Réglages : hero, contact, whatsapp, socials, home_images, page_images. */
   @Get('settings')
   getSettings() {
     return this.service.getSettings();
@@ -68,7 +74,7 @@ export class HomeSettingsController {
   @Put('settings/:key')
   @ApiBody({
     description:
-      'Format selon la clé : hero, contact, whatsapp, socials ou home_images.',
+      'Format selon la clé : hero, contact, whatsapp, socials, home_images ou page_images.',
     schema: { type: 'object' },
   })
   updateSetting(

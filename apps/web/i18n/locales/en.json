@@ -27,7 +27,7 @@
   "footer": {
     "tagline": "Digital platforms, apps and services, built in Guinea.",
     "contact": "Contact",
-    "company": "Company",
+    "company": "Site map",
     "socials": "Social media",
     "careers": "Careers",
     "news": "News",
@@ -151,7 +151,9 @@
     "pagination": "News pages",
     "previous": "Newer articles",
     "next": "Older articles",
-    "pageOf": "Page {page} of {pages}"
+    "pageOf": "Page {page} of {pages}",
+    "emptyText": "Our launches and news will be published here. In the meantime, explore our platforms.",
+    "photo": "A team shaking hands in a bright workspace"
   },
   "request": {
     "title": "Make a request",
@@ -299,7 +301,8 @@
       "label": "How it works",
       "title": "How it works",
       "directTitle": "Prefer to write directly?",
-      "directText": "Our team also reads WhatsApp and email."
+      "directText": "Our team also reads WhatsApp and email.",
+      "photo": "Two smiling colleagues holding laptops"
     },
     "steps": {
       "send": "You describe what you need.",
@@ -318,7 +321,9 @@
     "contract": "Contract",
     "location": "Location",
     "published": "Posted",
-    "apply": "Apply"
+    "apply": "Apply",
+    "emptyText": "Positions are posted here as soon as they open. You can also write to us right now.",
+    "photo": "Colleagues giving each other a high five around a laptop"
   },
   "error": {
     "notFoundTitle": "Page not found",

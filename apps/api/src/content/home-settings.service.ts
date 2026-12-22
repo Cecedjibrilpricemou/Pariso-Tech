@@ -11,8 +11,9 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { UpdateHomeSectionDto } from './dto/home-section.dto.js';
 import {
-  HOME_IMAGE_SLOTS,
-  type HomeImageSlot,
+  IMAGE_SETTINGS,
+  type ImageSettingKey,
+  isImageSetting,
   SETTINGS_DTOS,
   type SettingKey,
 } from './dto/settings.dto.js';
@@ -90,7 +91,7 @@ export class HomeSettingsService {
         errors.flatMap((e) => flattenErrors(e.property, e)).filter(Boolean),
       );
     }
-    if (key === 'home_images') await this.checkHomeImages(dto);
+    if (isImageSetting(key)) await this.checkImages(dto);
     const value = toJson(dto);
     const setting = await this.prisma.setting.upsert({
       where: { key },
@@ -101,34 +102,31 @@ export class HomeSettingsService {
     return setting.value;
   }
 
-  /** Photos de l'accueil choisies, avec leurs fichiers (pour le back office). */
-  async homeImages() {
-    const ids = await this.homeImageIds();
-    const found = await this.prisma.media.findMany({
-      where: { id: { in: Object.values(ids) }, isPrivate: false },
-    });
+  /**
+   * Photos choisies pour un réglage (accueil ou pages), avec leurs fichiers,
+   * pour le back office. null : photo par défaut du site.
+   */
+  async chosenImages(key: ImageSettingKey) {
+    const row = await this.prisma.setting.findUnique({ where: { key } });
+    const value = (row?.value ?? {}) as Record<string, unknown>;
+    const ids = IMAGE_SETTINGS[key]
+      .map((slot) => value[slot])
+      .filter((id): id is string => typeof id === 'string');
+    const found = ids.length
+      ? await this.prisma.media.findMany({
+          where: { id: { in: ids }, isPrivate: false },
+        })
+      : [];
     return Object.fromEntries(
-      HOME_IMAGE_SLOTS.map((slot) => [
+      IMAGE_SETTINGS[key].map((slot) => [
         slot,
-        found.find((m) => m.id === ids[slot]) ?? null,
+        found.find((m) => m.id === value[slot]) ?? null,
       ]),
-    ) as Record<HomeImageSlot, (typeof found)[number] | null>;
+    );
   }
 
-  private async homeImageIds() {
-    const row = await this.prisma.setting.findUnique({
-      where: { key: 'home_images' },
-    });
-    const value = (row?.value ?? {}) as Partial<Record<HomeImageSlot, string>>;
-    return Object.fromEntries(
-      HOME_IMAGE_SLOTS.flatMap((slot) =>
-        typeof value[slot] === 'string' ? [[slot, value[slot]]] : [],
-      ),
-    ) as Partial<Record<HomeImageSlot, string>>;
-  }
-
-  /** Une photo de l'accueil doit exister et être publique (jamais un CV). */
-  private async checkHomeImages(dto: object) {
+  /** Une photo choisie doit exister et être publique (jamais un CV). */
+  private async checkImages(dto: object) {
     const ids = Object.values(dto).filter(
       (v): v is string => typeof v === 'string',
     );
