@@ -65,8 +65,10 @@ Le back office est dans le même site, à une adresse secrète choisie dans
 - Première connexion : e-mail et mot de passe, puis scanner le QR code
   affiché avec Google Authenticator (ou équivalent) et saisir le premier code.
   Ensuite, chaque connexion demande le code à 6 chiffres.
-- Suivi : tableau de bord (visites, demandes, taux de demandes, prochaines
-  démos), demandes (recherche par nom ou référence, statut, notes internes,
+- Suivi : tableau de bord (raccourcis « à faire », visites et demandes avec
+  leur évolution par rapport à la période précédente, taux de demandes,
+  prochaines démos ; graphique lisible au survol ou aux flèches du clavier),
+  demandes (recherche par nom ou référence, statut, notes internes,
   réponse WhatsApp ou e-mail préremplie), créneaux de démo, avis à valider,
   mon compte (mot de passe, appareils connectés).
 - Site : page d'accueil (bandeau, photos, ordre, affichage et titres des blocs),
@@ -75,6 +77,8 @@ Le back office est dans le même site, à une adresse secrète choisie dans
   aperçu, brouillon ou publié), offres d'emploi, images (envoi, description,
   suppression, photos des pages) et coordonnées (contact, WhatsApp, réseaux
   sociaux).
+- Menu : réductible en icônes (choix gardé sur l'appareil), recherche rapide
+  d'une demande (touche « / »).
 - Chaque contenu a un texte français obligatoire et un anglais facultatif :
   sans traduction, le site anglais affiche le français. Le site public est à
   jour d'ici une minute (cache de l'API).
@@ -119,6 +123,8 @@ Le back office est dans le même site, à une adresse secrète choisie dans
   - `pages/demande` : https://www.pexels.com/photo/30690402/
   - `pages/actualites` : https://www.pexels.com/photo/30677598/
   - `pages/carrieres` : https://www.pexels.com/photo/30688588/
+  - `back-office/connexion` (écran de connexion, fixe) :
+    https://www.pexels.com/photo/1181336/
 - Les avis déposés sur le site attendent la validation du back office.
 - Les articles s'écrivent en Markdown (le HTML brut est ignoré). Les autres
   textes longs sont du texte simple : une ligne vide crée un paragraphe.

@@ -84,38 +84,54 @@ export class AnalyticsService {
   async summary(days: number) {
     const today = new Date(`${utcDay(new Date())}T00:00:00Z`);
     const from = new Date(today.getTime() - (days - 1) * DAY);
+    // Période précédente, de même durée, juste avant : pour l'évolution.
+    const previousFrom = new Date(from.getTime() - days * DAY);
     const requestsWhere = { createdAt: { gte: from } };
 
-    const [viewsByDay, topPages, byType, byStatus, byService] =
-      await Promise.all([
-        this.prisma.pageView.groupBy({
-          by: ['day'],
-          where: { day: { gte: from } },
-          _sum: { views: true },
-        }),
-        this.prisma.pageView.groupBy({
-          by: ['path'],
-          where: { day: { gte: from } },
-          _sum: { views: true },
-          orderBy: { _sum: { views: 'desc' } },
-          take: 10,
-        }),
-        this.prisma.request.groupBy({
-          by: ['type'],
-          where: requestsWhere,
-          _count: true,
-        }),
-        this.prisma.request.groupBy({
-          by: ['status'],
-          where: requestsWhere,
-          _count: true,
-        }),
-        this.prisma.request.groupBy({
-          by: ['serviceId'],
-          where: requestsWhere,
-          _count: true,
-        }),
-      ]);
+    const [
+      viewsByDay,
+      topPages,
+      byType,
+      byStatus,
+      byService,
+      previousViews,
+      previousRequests,
+    ] = await Promise.all([
+      this.prisma.pageView.groupBy({
+        by: ['day'],
+        where: { day: { gte: from } },
+        _sum: { views: true },
+      }),
+      this.prisma.pageView.groupBy({
+        by: ['path'],
+        where: { day: { gte: from } },
+        _sum: { views: true },
+        orderBy: { _sum: { views: 'desc' } },
+        take: 10,
+      }),
+      this.prisma.request.groupBy({
+        by: ['type'],
+        where: requestsWhere,
+        _count: true,
+      }),
+      this.prisma.request.groupBy({
+        by: ['status'],
+        where: requestsWhere,
+        _count: true,
+      }),
+      this.prisma.request.groupBy({
+        by: ['serviceId'],
+        where: requestsWhere,
+        _count: true,
+      }),
+      this.prisma.pageView.aggregate({
+        where: { day: { gte: previousFrom, lt: from } },
+        _sum: { views: true },
+      }),
+      this.prisma.request.count({
+        where: { createdAt: { gte: previousFrom, lt: from } },
+      }),
+    ]);
 
     const services = await this.prisma.service.findMany({
       where: {
@@ -148,6 +164,12 @@ export class AnalyticsService {
 
     return {
       period: { from: utcDay(from), to: utcDay(today), days },
+      /** Mêmes compteurs sur la période précédente, de même durée. */
+      previous: {
+        from: utcDay(previousFrom),
+        visits: previousViews._sum.views ?? 0,
+        requests: previousRequests,
+      },
       visits: {
         total: totalVisits,
         byDay: visitsByDay,

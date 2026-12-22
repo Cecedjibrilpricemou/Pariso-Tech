@@ -456,11 +456,21 @@ describe('Demandes, créneaux et statistiques (e2e)', () => {
         .send({ path: 'javascript:alert(1)', locale: 'fr' })
         .expect(400);
 
+      // Visites de la période précédente (7 jours avant les 7 derniers jours).
+      const tenDaysAgo = new Date(
+        `${new Date(Date.now() - 10 * 86_400_000).toISOString().slice(0, 10)}T00:00:00Z`,
+      );
+      await prisma.pageView.create({
+        data: { day: tenDaysAgo, path: '/', locale: 'fr', views: 5 },
+      });
+
       await visitor.get('/api/admin/analytics/summary').expect(401);
       const summary = await api
         .get('/api/admin/analytics/summary?days=7')
         .expect(200);
       expect(summary.body.visits.total).toBe(4);
+      expect(summary.body.previous.visits).toBe(5);
+      expect(summary.body.previous.requests).toBe(0);
       expect(summary.body.visits.byDay).toHaveLength(7);
       expect(summary.body.visits.topPages[0]).toEqual({ path: '/', views: 3 });
       expect(summary.body.visits.topPages[1].path).toBe('/applications/keneya');
