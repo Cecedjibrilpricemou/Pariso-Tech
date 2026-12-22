@@ -183,6 +183,7 @@ export default defineNuxtConfig({
     // À garder en phase avec server/routes/sitemap.xml.ts.
     pages: {
       demande: { en: '/request' },
+      confidentialite: { en: '/privacy' },
       carrieres: { en: '/careers' },
       'carrieres-slug': { en: '/careers/[slug]' },
       actualites: { en: '/news' },

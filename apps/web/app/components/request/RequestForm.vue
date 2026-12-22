@@ -842,7 +842,12 @@ const messageOptional = computed(
       >
         {{ state === 'sending' ? t('request.sending') : t('request.submit') }}
       </AppButton>
-      <p class="text-sm text-ardoise">{{ t('request.privacy') }}</p>
+      <p class="text-sm text-ardoise">
+        {{ t('request.privacy') }}
+        <NuxtLink :to="localePath('confidentialite')" class="font-medium text-nuit underline underline-offset-4">
+          {{ t('legal.more') }}
+        </NuxtLink>
+      </p>
     </div>
   </form>
 </template>

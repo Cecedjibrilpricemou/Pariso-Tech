@@ -86,9 +86,12 @@ const links = computed(() => [
     </div>
 
     <div class="mx-auto max-w-7xl px-5 sm:px-8">
-      <p class="border-t border-white/10 py-6 text-sm">
-        © {{ year }} Pariso Tech. {{ t('footer.rights') }}
-      </p>
+      <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-white/10 py-6 text-sm">
+        <p>© {{ year }} Pariso Tech. {{ t('footer.rights') }}</p>
+        <NuxtLink :to="localePath('confidentialite')" class="underline-offset-4 hover:text-white hover:underline">
+          {{ t('legal.link') }}
+        </NuxtLink>
+      </div>
     </div>
   </footer>
 </template>

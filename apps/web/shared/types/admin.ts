@@ -137,4 +137,5 @@ export interface AdminSettings {
   contact?: { email?: string; phone?: string; address?: string };
   whatsapp?: { number?: string };
   socials?: Partial<Record<'facebook' | 'linkedin' | 'instagram' | 'x' | 'youtube' | 'tiktok', string>>;
+  legal?: { notice?: Localized; privacy?: Localized };
 }

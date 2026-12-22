@@ -5,6 +5,7 @@ const PATHS = {
   home: { fr: '/', en: '/en' },
   posts: { fr: '/actualites', en: '/en/news' },
   careers: { fr: '/carrieres', en: '/en/careers' },
+  legal: { fr: '/confidentialite', en: '/en/privacy' },
   product: { fr: '/plateformes/', en: '/en/platforms/' },
   project: { fr: '/realisations/', en: '/en/projects/' },
   post: { fr: '/actualites/', en: '/en/news/' },
@@ -27,6 +28,7 @@ export default defineEventHandler(async (event) => {
     { paths: PATHS.home, updatedAt: data.homeUpdatedAt },
     { paths: PATHS.posts, updatedAt: data.posts[0]?.updatedAt },
     { paths: PATHS.careers, updatedAt: data.jobs[0]?.updatedAt },
+    { paths: PATHS.legal },
   ];
   const add = (prefix: { fr: string; en: string }, items: { slug: string; updatedAt: string }[]) => {
     for (const item of items) {

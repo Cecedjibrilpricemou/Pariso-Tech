@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** Dépôt d'un avis : publié seulement après validation dans le back office. */
 const { t, locale } = useI18n();
+const localePath = useLocalePath();
 const { $api } = useNuxtApp();
 
 const form = reactive({ authorName: '', rating: 0, comment: '', website: '' });
@@ -109,7 +110,12 @@ async function submit() {
         {{ error }}
       </p>
 
-      <p class="text-sm text-ardoise">{{ t('reviews.form.moderation') }}</p>
+      <p class="text-sm text-ardoise">
+        {{ t('reviews.form.moderation') }}
+        <NuxtLink :to="localePath('confidentialite')" class="font-medium text-nuit underline underline-offset-4">
+          {{ t('legal.more') }}
+        </NuxtLink>
+      </p>
 
       <AppButton
         type="submit"
