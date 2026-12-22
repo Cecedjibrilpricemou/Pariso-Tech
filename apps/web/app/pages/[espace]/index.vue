@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AdminRequestSummary, AdminSlot, AnalyticsSummary, Page } from '#shared/types/admin';
+import { ArrowDownRight, ArrowUpRight, CalendarClock, Inbox, Minus, Star } from '@lucide/vue';
 
 definePageMeta({ layout: 'admin' });
 useHead({ title: 'Tableau de bord' });
@@ -41,13 +42,69 @@ onMounted(async () => {
 });
 watch(days, loadSummary);
 
+/** Raccourcis « À faire » : ce qui attend une action, en un coup d'œil. */
+const todo = computed(() => {
+  const next = demos.value[0];
+  return [
+    {
+      key: 'requests',
+      icon: Inbox,
+      count: admin.counts.newRequests,
+      label: admin.counts.newRequests > 1 ? 'nouvelles demandes' : 'nouvelle demande',
+      empty: 'Aucune nouvelle demande',
+      action: 'Répondre',
+      to: { path: `${base.value}/demandes`, query: { statut: 'NEW' } },
+    },
+    {
+      key: 'reviews',
+      icon: Star,
+      count: admin.counts.pendingReviews,
+      label: 'avis à valider',
+      empty: 'Aucun avis à valider',
+      action: 'Valider',
+      to: `${base.value}/avis`,
+    },
+    {
+      key: 'demo',
+      icon: CalendarClock,
+      count: demos.value.length,
+      label: demos.value.length > 1 ? 'démos réservées' : 'démo réservée',
+      empty: 'Aucune démo réservée',
+      detail: next ? `Prochaine : ${formatDay(next.startsAt)}, ${formatTime(next.startsAt)}` : 'Dans les 14 prochains jours',
+      action: 'Voir les créneaux',
+      to: `${base.value}/creneaux`,
+    },
+  ];
+});
+
+/** Évolution par rapport à la période précédente, de même durée. */
+function trend(current: number, previous: number) {
+  const days = summary.value?.period.days ?? 0;
+  const versus = `par rapport aux ${days} jours précédents`;
+  if (previous === 0) {
+    return current === 0
+      ? { icon: Minus, text: `Stable ${versus}` }
+      : { icon: ArrowUpRight, text: `Aucune sur les ${days} jours précédents` };
+  }
+  const change = Math.round(((current - previous) / previous) * 100);
+  if (change === 0) return { icon: Minus, text: `Stable ${versus}` };
+  return {
+    icon: change > 0 ? ArrowUpRight : ArrowDownRight,
+    text: `${change > 0 ? '+' : '−'}${Math.abs(change).toLocaleString('fr-FR')} % ${versus}`,
+  };
+}
+
 const figures = computed(() => {
   const s = summary.value;
   if (!s) return [];
   const percent = (v: number | null) => (v === null ? '–' : `${v.toLocaleString('fr-FR')} %`);
   return [
-    { label: 'Visites', value: s.visits.total.toLocaleString('fr-FR') },
-    { label: 'Demandes reçues', value: s.requests.total.toLocaleString('fr-FR') },
+    { label: 'Visites', value: s.visits.total.toLocaleString('fr-FR'), trend: trend(s.visits.total, s.previous.visits) },
+    {
+      label: 'Demandes reçues',
+      value: s.requests.total.toLocaleString('fr-FR'),
+      trend: trend(s.requests.total, s.previous.requests),
+    },
     { label: 'Demandes pour 100 visites', value: percent(s.requests.conversionRate) },
     {
       label: 'Demandes gagnées',
@@ -84,21 +141,46 @@ const byService = computed(() => {
 
     <p v-if="error" role="alert" class="mb-6 rounded-md bg-white px-4 py-3 font-medium text-erreur">{{ error }}</p>
 
-    <NuxtLink
-      v-if="admin.counts.pendingReviews"
-      :to="`${base}/avis`"
-      class="mb-6 flex items-center justify-between gap-4 rounded-xl bg-white px-5 py-4 font-medium hover:bg-white/70"
-    >
-      <span>
-        {{ admin.counts.pendingReviews }} avis
-        {{ admin.counts.pendingReviews > 1 ? 'attendent' : 'attend' }} votre validation
-      </span>
-      <span class="underline underline-offset-4">Voir les avis</span>
-    </NuxtLink>
+    <!-- À faire -->
+    <section aria-labelledby="titre-a-faire" class="mb-6">
+      <h2 id="titre-a-faire" class="sr-only">À faire</h2>
+      <ul class="grid gap-4 md:grid-cols-3">
+        <li v-for="item in todo" :key="item.key">
+          <NuxtLink
+            :to="item.to"
+            class="group flex h-full items-start gap-4 rounded-2xl bg-white p-5 transition-colors duration-150 hover:bg-white/70"
+          >
+            <span
+              class="grid size-11 shrink-0 place-items-center rounded-xl"
+              :class="item.count ? 'bg-action text-nuit' : 'bg-brume text-ardoise'"
+              aria-hidden="true"
+            >
+              <component :is="item.icon" class="size-5" :stroke-width="1.75" />
+            </span>
+            <span class="min-w-0">
+              <span v-if="item.count" class="block">
+                <span class="font-display text-3xl font-bold tabular-nums">{{ item.count }}</span>
+                <span class="ml-1.5 font-medium">{{ item.label }}</span>
+              </span>
+              <span v-else class="block pt-2 font-medium text-ardoise">{{ item.empty }}</span>
+              <span v-if="item.detail && item.count" class="mt-0.5 block text-sm text-ardoise first-letter:uppercase">
+                {{ item.detail }}
+              </span>
+              <span
+                v-if="item.count"
+                class="mt-2 inline-block text-[0.9375rem] font-semibold underline underline-offset-4"
+              >
+                {{ item.action }}
+              </span>
+            </span>
+          </NuxtLink>
+        </li>
+      </ul>
+    </section>
 
     <!-- À traiter -->
     <div class="grid gap-6 xl:grid-cols-2">
-      <section class="rounded-2xl bg-white p-6" aria-labelledby="titre-nouvelles">
+      <section class="min-w-0 rounded-2xl bg-white p-6" aria-labelledby="titre-nouvelles">
         <div class="flex items-baseline justify-between gap-4">
           <h2 id="titre-nouvelles" class="text-xl">Nouvelles demandes</h2>
           <NuxtLink :to="`${base}/demandes`" class="text-[0.9375rem] font-medium underline underline-offset-4">
@@ -121,7 +203,7 @@ const byService = computed(() => {
         <p v-else class="mt-4 text-ardoise">Aucune nouvelle demande. Tout est à jour.</p>
       </section>
 
-      <section class="rounded-2xl bg-white p-6" aria-labelledby="titre-demos">
+      <section class="min-w-0 rounded-2xl bg-white p-6" aria-labelledby="titre-demos">
         <div class="flex items-baseline justify-between gap-4">
           <h2 id="titre-demos" class="text-xl">Prochaines démos</h2>
           <NuxtLink :to="`${base}/creneaux`" class="text-[0.9375rem] font-medium underline underline-offset-4">
@@ -159,6 +241,10 @@ const byService = computed(() => {
           <dt class="text-[0.9375rem] text-ardoise">{{ f.label }}</dt>
           <dd class="mt-2 font-display text-4xl font-bold tracking-tight">{{ f.value }}</dd>
           <dd v-if="f.hint" class="mt-1 text-sm text-ardoise">{{ f.hint }}</dd>
+          <dd v-if="f.trend" class="mt-2 flex items-start gap-1.5 text-sm text-ardoise">
+            <component :is="f.trend.icon" class="mt-px size-4 shrink-0 text-nuit" aria-hidden="true" />
+            {{ f.trend.text }}
+          </dd>
         </div>
       </dl>
 

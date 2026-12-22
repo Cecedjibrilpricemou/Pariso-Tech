@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * Visites par jour : une seule série, une barre par jour.
- * Survol : date et nombre exact. Lecteurs d'écran : tableau équivalent.
+ * Survol ou flèches du clavier : date et nombre exact.
+ * Lecteurs d'écran : tableau équivalent.
  */
 const props = defineProps<{ days: { day: string; views: number }[] }>();
 
@@ -19,6 +20,17 @@ const label = (day: string) => dayFormat.format(new Date(`${day}T00:00:00Z`));
 const short = (day: string) => shortFormat.format(new Date(`${day}T00:00:00Z`));
 
 const hovered = ref<number | null>(null);
+
+/** Clavier : le graphique reçoit le focus, les flèches passent d'un jour à l'autre. */
+function onKeydown(event: KeyboardEvent) {
+  const last = props.days.length - 1;
+  if (last < 0) return;
+  const moves: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, Home: -last, End: last };
+  const step = moves[event.key];
+  if (step === undefined) return;
+  event.preventDefault();
+  hovered.value = Math.min(last, Math.max(0, (hovered.value ?? last) + step));
+}
 const ticks = computed(() => {
   const n = props.days.length;
   if (n === 0) return [];
@@ -28,7 +40,15 @@ const ticks = computed(() => {
 
 <template>
   <figure>
-    <div class="relative" @mouseleave="hovered = null">
+    <div
+      class="relative rounded-md focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-nuit"
+      tabindex="0"
+      aria-label="Visites par jour. Flèches gauche et droite pour lire chaque jour."
+      @mouseleave="hovered = null"
+      @focus="hovered = days.length ? days.length - 1 : null"
+      @blur="hovered = null"
+      @keydown="onKeydown"
+    >
       <!-- Graduations (discrètes) -->
       <div class="pointer-events-none absolute inset-x-0 top-0 h-44" aria-hidden="true">
         <div class="absolute inset-x-0 top-0 border-t border-dashed border-trait" />
@@ -51,7 +71,8 @@ const ticks = computed(() => {
           />
           <div
             v-if="hovered === i"
-            class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 rounded-md bg-nuit px-2.5 py-1.5 text-sm whitespace-nowrap text-white shadow-lg"
+            class="pointer-events-none absolute bottom-full z-10 mb-2 rounded-md bg-nuit px-2.5 py-1.5 text-sm whitespace-nowrap text-white shadow-lg"
+            :class="i < 3 ? 'left-0' : i > days.length - 4 ? 'right-0' : 'left-1/2 -translate-x-1/2'"
           >
             <span class="first-letter:uppercase">{{ label(d.day) }}</span> :
             <strong class="font-semibold">{{ d.views }}</strong> visite{{ d.views > 1 ? 's' : '' }}
@@ -72,17 +93,20 @@ const ticks = computed(() => {
       </div>
     </div>
 
-    <table class="sr-only">
-      <caption>Visites par jour</caption>
-      <thead>
-        <tr><th scope="col">Jour</th><th scope="col">Visites</th></tr>
-      </thead>
-      <tbody>
-        <tr v-for="d in days" :key="d.day">
-          <td>{{ label(d.day) }}</td>
-          <td>{{ d.views }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <!-- Conteneur masqué : une table seule ignore la hauteur de 1 px et allongerait la page. -->
+    <div class="sr-only">
+      <table>
+        <caption>Visites par jour</caption>
+        <thead>
+          <tr><th scope="col">Jour</th><th scope="col">Visites</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="d in days" :key="d.day">
+            <td>{{ label(d.day) }}</td>
+            <td>{{ d.views }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </figure>
 </template>

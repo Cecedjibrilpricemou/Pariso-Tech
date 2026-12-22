@@ -26,6 +26,14 @@ function setQuery(patch: Record<string, string | undefined>) {
   router.replace({ query });
 }
 
+// Recherche lancée depuis le menu (adresse ?q=…) alors que la page est ouverte.
+watch(
+  () => route.query.q,
+  (value) => {
+    if (one(value) !== q.value.trim()) q.value = one(value);
+  },
+);
+
 let timer: ReturnType<typeof setTimeout> | undefined;
 watch(q, (value) => {
   clearTimeout(timer);
