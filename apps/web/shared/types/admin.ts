@@ -73,6 +73,8 @@ export interface AdminReview {
 
 export interface AnalyticsSummary {
   period: { from: string; to: string; days: number };
+  /** Mêmes compteurs sur la période précédente, de même durée. */
+  previous: { from: string; visits: number; requests: number };
   visits: {
     total: number;
     byDay: { day: string; views: number }[];
