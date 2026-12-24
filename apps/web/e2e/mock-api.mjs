@@ -11,6 +11,8 @@ import { createServer } from 'node:http';
 const PORT = Number(process.env.MOCK_API_PORT ?? 3101);
 /** Seul code accepté par la vérification en deux étapes. */
 const CODE = '123456';
+/** Code de secours accepté par la fausse API. */
+const RECOVERY_CODE = 'ABCDE-FGHJK';
 
 const fresh = () => ({
   loggedIn: false,
@@ -24,6 +26,7 @@ const fresh = () => ({
     totpEnabled: true,
     lastLoginAt: null,
     passwordChangedAt: '2026-12-01T10:00:00.000Z',
+    recoveryCodesLeft: 3,
   },
   /** Propriétaire par défaut ; les tests passent en membre par /__test/member. */
   role: 'OWNER',
@@ -55,8 +58,8 @@ const EMPTY_PAGE = { items: [], total: 0, page: 1, limit: 20 };
 const localize = (value, locale) => (value ? value[locale] || value.fr : null);
 /** Ce que /auth/me renvoie : la personne connectée. */
 const identity = () => {
-  const { id, email, name, avatarUrl } = state.profile;
-  return { id, email, name, avatarUrl, role: state.role, permissions: state.permissions };
+  const { id, email, name, avatarUrl, recoveryCodesLeft } = state.profile;
+  return { id, email, name, avatarUrl, role: state.role, permissions: state.permissions, recoveryCodesLeft };
 };
 
 function route(method, path, query, body) {
@@ -67,6 +70,7 @@ function route(method, path, query, body) {
   if (key === 'POST /__test/reset') return [200, (state = fresh(), {})];
   if (key === 'GET /__test/state') return [200, state];
   if (key === 'POST /__test/login') return [200, (state.loggedIn = true, {})];
+  if (key === 'POST /__test/no-codes') return [200, (state.profile.recoveryCodesLeft = 0, {})];
   if (key === 'POST /__test/member') return [200, (Object.assign(state, { role: 'MEMBER', permissions: body?.permissions ?? [] }), {})];
 
   // Site public
@@ -134,6 +138,18 @@ function route(method, path, query, body) {
     if (body?.code !== CODE) return [401, { statusCode: 401, message: 'Code incorrect ou expiré.' }];
     state.loggedIn = true;
     return [200, identity()];
+  }
+  if (key === 'POST /api/auth/totp/recovery') {
+    if (String(body?.code).toUpperCase().replace(/[\s-]/g, '') !== RECOVERY_CODE.replace('-', ''))
+      return [401, { statusCode: 401, message: 'Code incorrect ou déjà utilisé.' }];
+    state.loggedIn = true;
+    state.profile.recoveryCodesLeft = Math.max(0, state.profile.recoveryCodesLeft - 1);
+    return [200, identity()];
+  }
+  if (key === 'POST /api/admin/recovery-codes') {
+    if (body?.code !== CODE) return [401, { statusCode: 401, message: 'Code incorrect ou déjà utilisé.' }];
+    state.profile.recoveryCodesLeft = 10;
+    return [200, { codes: Array.from({ length: 10 }, (_, i) => `TEST${i}-CODE${i}`) }];
   }
   if (key === 'POST /api/auth/logout') return [204, (state.loggedIn = false, null)];
   // Invitation : seul le jeton « bon-jeton » est valable.

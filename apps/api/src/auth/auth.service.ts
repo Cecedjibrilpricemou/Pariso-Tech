@@ -3,6 +3,7 @@ import {
   HttpException,
   HttpStatus,
   Injectable,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -10,12 +11,15 @@ import argon2 from 'argon2';
 import { AuditService } from '../audit/audit.service.js';
 import type { Admin } from '../generated/prisma/client.js';
 import { UPLOADS_URL_PREFIX } from '../media/media.constants.js';
+import { MailerService } from '../notifications/mailer.service.js';
+import { escapeHtml, layout } from '../notifications/templates.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
   LOCK_DURATION_MS,
   MAX_FAILED_LOGINS,
   MFA_CHALLENGE_TTL_MS,
 } from './auth.constants.js';
+import { hashRecoveryCode } from './recovery-codes.js';
 import { SessionsService } from './sessions.service.js';
 import { TotpService } from './totp.service.js';
 
@@ -53,7 +57,10 @@ export class AuthService {
     private readonly totp: TotpService,
     private readonly sessions: SessionsService,
     private readonly audit: AuditService,
+    private readonly mailer: MailerService,
   ) {}
+
+  private readonly logger = new Logger(AuthService.name);
 
   /** Étape 1 : vérifie le mot de passe et renvoie l'étape suivante. */
   async checkPassword(email: string, password: string, meta: RequestMeta) {
@@ -182,6 +189,65 @@ export class AuthService {
   }
 
   /**
+   * Étape 2 sans le téléphone : un code de secours remplace le code à
+   * 6 chiffres. Il est retiré de la liste dès qu'il sert.
+   */
+  async verifyRecoveryAndLogin(
+    adminId: string,
+    code: string,
+    meta: RequestMeta,
+  ) {
+    const admin = await this.prisma.admin.findUniqueOrThrow({
+      where: { id: adminId },
+    });
+    this.assertNotLocked(admin);
+    const hash = hashRecoveryCode(code);
+    // Retrait atomique : deux connexions simultanées avec le même code
+    // ne peuvent pas réussir toutes les deux.
+    const rows = await this.prisma.$queryRaw<{ left: number }[]>`
+      UPDATE "admins"
+      SET "totpRecoveryCodes" = array_remove("totpRecoveryCodes", ${hash})
+      WHERE "id" = ${admin.id}::uuid AND ${hash} = ANY("totpRecoveryCodes")
+      RETURNING cardinality("totpRecoveryCodes") AS "left"`;
+    if (rows.length === 0) {
+      await this.recordFailure(admin, meta, 'wrong_recovery_code');
+      throw new UnauthorizedException(INVALID_CODE);
+    }
+    const left = Number(rows[0].left);
+    await this.audit.log({
+      action: 'auth.recovery_code.used',
+      adminId: admin.id,
+      details: { left },
+      ...ip(meta),
+    });
+    this.alertRecoveryCodeUsed(admin.email, left, meta);
+    return this.openSession(admin, meta);
+  }
+
+  /** Prévient par e-mail ; un échec d'envoi ne bloque pas la connexion. */
+  private alertRecoveryCodeUsed(to: string, left: number, meta: RequestMeta) {
+    const rest =
+      left === 0
+        ? 'Il ne vous reste aucun code : créez-en de nouveaux depuis votre profil.'
+        : `Il vous reste ${left} code${left > 1 ? 's' : ''}.`;
+    const where = meta.ipAddress ? ` (adresse IP ${meta.ipAddress})` : '';
+    void this.mailer
+      .send({
+        to,
+        subject: 'Pariso Tech : code de secours utilisé',
+        html: layout(
+          'Code de secours utilisé',
+          `<p style="margin:0 0 12px">Un code de secours vient de servir à vous connecter au back office${escapeHtml(where)}. ${escapeHtml(rest)}</p>` +
+            `<p style="margin:0">Si ce n’est pas vous, changez tout de suite votre mot de passe et créez de nouveaux codes depuis votre profil.</p>`,
+        ),
+        text: `Un code de secours vient de servir à vous connecter au back office${where}. ${rest}\n\nSi ce n’est pas vous, changez tout de suite votre mot de passe et créez de nouveaux codes depuis votre profil.`,
+      })
+      .catch((e: Error) =>
+        this.logger.error(`Alerte code de secours non envoyée : ${e.message}`),
+      );
+  }
+
+  /**
    * Vérifie un code pour une action sensible (changement de mot de passe…).
    * Un code accepté ne peut plus resservir.
    */
@@ -196,6 +262,7 @@ export class AuthService {
         avatarFile: true,
         role: true,
         permissions: true,
+        totpRecoveryCodes: true,
       },
     });
     return {
@@ -204,6 +271,7 @@ export class AuthService {
       name: admin.name,
       role: admin.role,
       permissions: admin.permissions,
+      recoveryCodesLeft: admin.totpRecoveryCodes.length,
       avatarUrl: admin.avatarFile
         ? `${UPLOADS_URL_PREFIX}/${admin.avatarFile}`
         : null,

@@ -56,6 +56,8 @@ model Admin {
   totpEnabled       Boolean   @default(false)
   /// Dernier pas de temps TOTP accepté : un code ne sert qu'une fois.
   totpLastUsedStep  Int?
+  /// Codes de secours restants (empreintes SHA-256), à usage unique.
+  totpRecoveryCodes String[]  @default([])
   /// Échecs de connexion consécutifs, remis à zéro après une réussite.
   failedLoginCount  Int       @default(0)
   /// Compte bloqué jusqu'à cette date après trop d'échecs.

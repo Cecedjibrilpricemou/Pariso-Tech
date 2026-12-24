@@ -6,6 +6,8 @@ export interface AdminUser {
   avatarUrl: string | null;
   role: 'OWNER' | 'MEMBER';
   permissions: string[];
+  /** Codes de secours restants (connexion sans téléphone). */
+  recoveryCodesLeft?: number;
 }
 
 export const useAdminStore = defineStore('admin', () => {

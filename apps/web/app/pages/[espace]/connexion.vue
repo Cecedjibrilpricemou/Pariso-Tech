@@ -13,12 +13,13 @@ const route = useRoute();
 const base = useAdminBase();
 const admin = useAdminStore();
 
-type Step = 'password' | 'totp' | 'totp_setup';
+type Step = 'password' | 'totp' | 'totp_setup' | 'recovery';
 const step = ref<Step>('password');
 const email = ref('');
 const password = ref('');
 const showPassword = ref(false);
 const code = ref('');
+const recoveryCode = ref('');
 const setup = ref<{ qrCode: string; secret: string } | null>(null);
 const error = ref('');
 const pending = ref(false);
@@ -41,6 +42,7 @@ onMounted(async () => {
 async function goTo(next: Step) {
   step.value = next;
   code.value = '';
+  recoveryCode.value = '';
   if (next === 'totp_setup') {
     setup.value = await $fetch<{ qrCode: string; secret: string }>('/api/auth/totp/setup');
   }
@@ -80,6 +82,25 @@ async function submitCode() {
   });
   // Code refusé : on vide les cases pour une nouvelle saisie.
   if (error.value) codeInput.value?.clear();
+}
+
+/** Téléphone indisponible : un code de secours remplace le code à 6 chiffres. */
+const recoveryReady = computed(() => recoveryCode.value.replace(/[\s-]/g, '').length === 10);
+
+async function submitRecovery() {
+  if (pending.value || !recoveryReady.value) return;
+  await run(async () => {
+    admin.me = await $fetch<AdminUser>('/api/auth/totp/recovery', {
+      method: 'POST',
+      body: { code: recoveryCode.value.trim() },
+    });
+    await navigateTo(destination.value, { replace: true });
+  });
+}
+
+function useRecovery(on: boolean) {
+  error.value = '';
+  goTo(on ? 'recovery' : 'totp');
 }
 
 function restart() {
@@ -195,6 +216,40 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
             </AppButton>
           </form>
 
+          <!-- Étape 2 sans téléphone : code de secours -->
+          <form v-else-if="step === 'recovery'" class="space-y-5" @submit.prevent="submitRecovery">
+            <div>
+              <h1 ref="heading" tabindex="-1" class="text-2xl outline-none">{{ tr('Code de secours') }}</h1>
+              <p class="mt-2 text-ardoise">
+                {{ tr('Saisissez un des codes de secours que vous avez gardés. Chaque code ne sert qu’une fois.') }}
+              </p>
+            </div>
+            <div>
+              <label for="admin-recovery" class="block font-medium">{{ tr('Code de secours') }}</label>
+              <input
+                id="admin-recovery"
+                v-model="recoveryCode"
+                type="text"
+                autocomplete="one-time-code"
+                autocapitalize="characters"
+                spellcheck="false"
+                required
+                maxlength="20"
+                placeholder="XXXXX-XXXXX"
+                class="champ mt-2 font-mono tracking-wider uppercase"
+                :aria-invalid="!!error"
+                @input="error = ''"
+              />
+            </div>
+            <p v-if="error" role="alert" class="font-medium text-erreur">{{ error }}</p>
+            <AppButton type="submit" class="w-full" :disabled="pending || !recoveryReady">
+              {{ pending ? tr('Vérification…') : tr('Se connecter') }}
+            </AppButton>
+            <button type="button" class="w-full text-center text-[0.9375rem] font-medium underline underline-offset-4" @click="useRecovery(false)">
+              {{ tr('Utiliser le code de l’application') }}
+            </button>
+          </form>
+
           <!-- Étape 2 : code -->
           <form v-else class="space-y-5" @submit.prevent="submitCode">
             <h1 ref="heading" tabindex="-1" class="text-2xl outline-none">
@@ -229,6 +284,14 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
             <AppButton type="submit" class="w-full" :disabled="pending || code.length !== 6">
               {{ pending ? tr('Vérification…') : tr('Se connecter') }}
             </AppButton>
+            <button
+              v-if="step === 'totp'"
+              type="button"
+              class="w-full text-center text-[0.9375rem] font-medium underline underline-offset-4"
+              @click="useRecovery(true)"
+            >
+              {{ tr('Téléphone indisponible ? Utiliser un code de secours') }}
+            </button>
             <button type="button" class="w-full text-center text-[0.9375rem] font-medium underline underline-offset-4" @click="restart">
               {{ tr('Recommencer avec le mot de passe') }}
             </button>

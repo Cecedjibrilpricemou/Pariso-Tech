@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   NotFoundException,
@@ -33,6 +34,7 @@ import { escapeHtml } from '../notifications/templates.js';
 import { AdminService } from './admin.service.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { ChangeEmailDto, UpdateProfileDto } from './dto/profile.dto.js';
+import { GenerateRecoveryCodesDto } from './dto/recovery-codes.dto.js';
 
 /** Photo de profil : 5 Mo au plus. */
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
@@ -105,6 +107,19 @@ export class AdminController {
     @Req() req: Request,
   ) {
     await this.admins.changePassword(admin, dto, requestMeta(req));
+  }
+
+  /** Codes de secours : 10 nouveaux codes, affichés une seule fois. */
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('recovery-codes')
+  @Header('Cache-Control', 'no-store')
+  @HttpCode(HttpStatus.OK)
+  generateRecoveryCodes(
+    @CurrentAdmin() admin: AuthenticatedAdmin,
+    @Body() dto: GenerateRecoveryCodesDto,
+    @Req() req: Request,
+  ) {
+    return this.admins.generateRecoveryCodes(admin, dto, requestMeta(req));
   }
 
   /** Appareils connectés. */

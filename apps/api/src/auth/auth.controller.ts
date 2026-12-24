@@ -29,6 +29,7 @@ import { MFA_COOKIE } from './auth.constants.js';
 import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { TotpCodeDto } from './dto/totp-code.dto.js';
+import { RecoveryCodeDto } from './dto/recovery-code.dto.js';
 import { SessionsService } from './sessions.service.js';
 
 /** 5 essais par minute et par IP sur les étapes de connexion. */
@@ -89,6 +90,30 @@ export class AuthController {
   ) {
     const adminId = await this.auth.readChallenge(challengeOf(req), 'totp');
     const { token, session, admin } = await this.auth.verifyTotpAndLogin(
+      adminId,
+      dto.code,
+      requestMeta(req),
+    );
+    this.cookies.clearChallenge(res);
+    this.cookies.setSession(res, token, session.absoluteExpiresAt);
+    return this.auth.identity(admin.id);
+  }
+
+  /** Étape 2 sans le téléphone : un code de secours. Ouvre la session. */
+  @Public()
+  @Throttle(STRICT)
+  @Post('totp/recovery')
+  @HttpCode(HttpStatus.OK)
+  @ApiUnauthorizedResponse({
+    description: 'Code de secours incorrect ou déjà utilisé.',
+  })
+  async verifyRecovery(
+    @Body() dto: RecoveryCodeDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const adminId = await this.auth.readChallenge(challengeOf(req), 'totp');
+    const { token, session, admin } = await this.auth.verifyRecoveryAndLogin(
       adminId,
       dto.code,
       requestMeta(req),
