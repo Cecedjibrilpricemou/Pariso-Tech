@@ -29,7 +29,7 @@ usePageSeo({
     <div class="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
       <HomePostList v-if="data?.items.length" :items="data.items" heading-level="h2" />
       <div v-else class="flex max-w-3xl flex-col gap-6 rounded-bloc bg-brume p-8 sm:flex-row sm:p-10">
-        <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-white text-nuit" aria-hidden="true">
+        <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-surface text-nuit" aria-hidden="true">
           <Newspaper class="size-7" :stroke-width="1.75" />
         </span>
         <div>

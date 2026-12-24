@@ -30,7 +30,7 @@ function onBackdrop(event: MouseEvent) {
 <template>
   <dialog
     ref="dialog"
-    class="confirmation m-auto w-[calc(100%-2.5rem)] max-w-md rounded-2xl bg-white p-0 text-nuit shadow-[0_24px_60px_-20px_rgb(6_17_31/0.5)] backdrop:bg-nuit-profond/60 backdrop:backdrop-blur-[2px]"
+    class="confirmation m-auto w-[calc(100%-2.5rem)] max-w-md rounded-2xl bg-surface p-0 text-nuit shadow-[0_24px_60px_-20px_rgb(6_17_31/0.5)] backdrop:bg-encre-profond/60 backdrop:backdrop-blur-[2px]"
     aria-labelledby="confirmation-titre"
     :aria-describedby="pending?.message ? 'confirmation-texte' : undefined"
     @cancel.prevent="answer(false)"
@@ -52,8 +52,8 @@ function onBackdrop(event: MouseEvent) {
         <button
           ref="confirmButton"
           type="button"
-          class="inline-flex h-11 items-center justify-center rounded-md px-5 text-[0.9375rem] font-semibold whitespace-nowrap text-white transition-colors duration-150"
-          :class="pending.danger ? 'bg-erreur hover:bg-[#912018]' : 'bg-nuit hover:bg-nuit-profond'"
+          class="inline-flex h-11 items-center justify-center rounded-md px-5 text-[0.9375rem] font-semibold whitespace-nowrap text-inverse transition-colors duration-150"
+          :class="pending.danger ? 'bg-erreur hover:opacity-90' : 'bg-nuit hover:bg-nuit-profond'"
           @click="answer(true)"
         >
           {{ pending.confirmLabel ?? 'Confirmer' }}

@@ -148,7 +148,7 @@ async function save() {
       </template>
     </AdminPageHeader>
 
-    <div role="tablist" aria-label="Rubriques des paramètres" class="mb-6 flex gap-1 overflow-x-auto rounded-2xl bg-white p-1.5">
+    <div role="tablist" aria-label="Rubriques des paramètres" class="mb-6 flex gap-1 overflow-x-auto rounded-2xl bg-surface p-1.5">
       <button
         v-for="(t, i) in TABS"
         :id="`onglet-${t.key}`"
@@ -160,7 +160,7 @@ async function save() {
         :aria-controls="`panneau-${t.key}`"
         :tabindex="tab === t.key ? 0 : -1"
         class="shrink-0 rounded-xl px-4 py-2.5 font-medium whitespace-nowrap transition-colors"
-        :class="tab === t.key ? 'bg-nuit text-white' : 'text-ardoise hover:bg-brume hover:text-nuit'"
+        :class="tab === t.key ? 'bg-nuit text-inverse' : 'text-ardoise hover:bg-brume hover:text-nuit'"
         @click="tab = t.key"
         @keydown="onTabKey($event, i)"
       >
@@ -172,7 +172,7 @@ async function save() {
 
     <form v-else class="space-y-6" @submit.prevent="save">
       <div v-if="tab === 'coordonnees'" id="panneau-coordonnees" role="tabpanel" aria-labelledby="onglet-coordonnees" class="space-y-6">
-        <section class="rounded-2xl bg-white p-6 sm:p-8" aria-labelledby="titre-contact">
+        <section class="rounded-2xl bg-surface p-6 sm:p-8" aria-labelledby="titre-contact">
           <h2 id="titre-contact" class="text-xl">Contact</h2>
           <div class="mt-5 grid max-w-3xl gap-5 sm:grid-cols-2">
             <div>
@@ -198,7 +198,7 @@ async function save() {
           </div>
         </section>
 
-        <section class="rounded-2xl bg-white p-6 sm:p-8" aria-labelledby="titre-whatsapp">
+        <section class="rounded-2xl bg-surface p-6 sm:p-8" aria-labelledby="titre-whatsapp">
           <h2 id="titre-whatsapp" class="text-xl">WhatsApp</h2>
           <div class="mt-5 max-w-sm">
             <label for="whatsapp-numero" class="block font-medium">Numéro</label>
@@ -220,7 +220,7 @@ async function save() {
 
       </div>
       <div v-if="tab === 'reseaux'" id="panneau-reseaux" role="tabpanel" aria-labelledby="onglet-reseaux" class="space-y-6">
-        <section class="rounded-2xl bg-white p-6 sm:p-8" aria-labelledby="titre-reseaux">
+        <section class="rounded-2xl bg-surface p-6 sm:p-8" aria-labelledby="titre-reseaux">
           <h2 id="titre-reseaux" class="text-xl">Réseaux sociaux</h2>
           <p class="mt-1 text-[0.9375rem] text-ardoise">L’adresse complète de chaque page, en https.</p>
           <div class="mt-5 grid max-w-3xl gap-5 sm:grid-cols-2">
@@ -240,7 +240,7 @@ async function save() {
 
       </div>
       <div v-if="tab === 'legal'" id="panneau-legal" role="tabpanel" aria-labelledby="onglet-legal" class="space-y-6">
-        <section class="rounded-2xl bg-white p-6 sm:p-8" aria-labelledby="titre-legal">
+        <section class="rounded-2xl bg-surface p-6 sm:p-8" aria-labelledby="titre-legal">
           <h2 id="titre-legal" class="text-xl">Mentions légales et confidentialité</h2>
           <p class="mt-1 max-w-3xl text-[0.9375rem] text-ardoise">
             Affichées sur la page « Mentions légales et confidentialité », liée depuis le pied de page et les formulaires.
@@ -272,7 +272,7 @@ async function save() {
 
       </div>
       <div v-if="tab === 'notifications'" id="panneau-notifications" role="tabpanel" aria-labelledby="onglet-notifications" class="space-y-6">
-        <section class="rounded-2xl bg-white p-6 sm:p-8" aria-labelledby="titre-notifications">
+        <section class="rounded-2xl bg-surface p-6 sm:p-8" aria-labelledby="titre-notifications">
           <h2 id="titre-notifications" class="text-xl">E-mails envoyés par le site</h2>
           <p class="mt-1 max-w-3xl text-[0.9375rem] text-ardoise">
             Ces adresses ne sont jamais affichées sur le site.

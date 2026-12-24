@@ -8,7 +8,7 @@ const localePath = useLocalePath();
 <template>
   <section class="mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:pb-28">
     <div
-      class="sur-fond-sombre flex flex-col gap-8 rounded-bloc bg-nuit p-8 text-white sm:p-12 lg:flex-row lg:items-end lg:justify-between lg:p-14"
+      class="sur-fond-sombre flex flex-col gap-8 rounded-bloc bg-encre p-8 text-white sm:p-12 lg:flex-row lg:items-end lg:justify-between lg:p-14"
     >
       <div class="max-w-2xl">
         <h2 class="text-3xl sm:text-4xl">{{ props.title ?? t('cta.title') }}</h2>

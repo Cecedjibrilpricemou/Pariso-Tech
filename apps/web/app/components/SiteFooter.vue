@@ -18,7 +18,7 @@ const links = computed(() => [
 </script>
 
 <template>
-  <footer class="sur-fond-sombre bg-nuit-profond text-ardoise-clair">
+  <footer class="sur-fond-sombre bg-encre-profond text-ardoise-clair">
     <div
       class="mx-auto grid max-w-7xl gap-12 px-5 pt-16 pb-10 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]"
     >

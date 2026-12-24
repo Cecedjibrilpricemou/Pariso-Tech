@@ -73,7 +73,7 @@ onBeforeUnmount(() => timers.forEach((t) => clearTimeout(t.handle)));
           v-for="toast in zone.list"
           :key="toast.id"
           :data-toast="toast.kind"
-          class="toast pointer-events-auto relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-xl bg-nuit py-3.5 pr-3 pl-4 text-white shadow-[0_18px_40px_-16px_rgb(6_17_31/0.55)]"
+          class="toast pointer-events-auto relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-xl bg-encre py-3.5 pr-3 pl-4 text-white shadow-[0_18px_40px_-16px_rgb(6_17_31/0.55)]"
           @mouseenter="pause(toast)"
           @mouseleave="resume(toast)"
           @focusin="pause(toast)"

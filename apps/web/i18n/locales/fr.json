@@ -31,6 +31,10 @@
     "title": "Un projet, une démo, une question ?",
     "text": "Dites-nous ce dont vous avez besoin : nous vous répondons par WhatsApp ou par e-mail."
   },
+  "theme": {
+    "toDark": "Passer en mode sombre",
+    "toLight": "Passer en mode clair"
+  },
   "lang": {
     "label": "Langue"
   },

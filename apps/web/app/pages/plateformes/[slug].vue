@@ -24,7 +24,7 @@ usePageSeo({
     >
       <template #before-title>
         <div class="mt-10 flex items-center gap-5">
-          <span class="block size-20 overflow-hidden rounded-2xl bg-nuit">
+          <span class="block size-20 overflow-hidden rounded-2xl bg-encre">
             <AppImage v-if="product.logo" :media="product.logo" sizes="80px" eager class="size-full object-cover" />
             <span v-else class="flex size-full items-center justify-center font-display text-3xl font-bold text-white" aria-hidden="true">
               {{ product.name.charAt(0) }}

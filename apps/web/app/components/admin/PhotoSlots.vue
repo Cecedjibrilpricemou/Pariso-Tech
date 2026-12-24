@@ -49,7 +49,7 @@ async function save() {
 </script>
 
 <template>
-  <section class="rounded-2xl bg-white p-6 sm:p-8" :aria-labelledby="id">
+  <section class="rounded-2xl bg-surface p-6 sm:p-8" :aria-labelledby="id">
     <h2 :id="id" class="scroll-mt-24 text-xl">{{ title }}</h2>
     <p class="mt-1 text-[0.9375rem] text-ardoise">
       Choisies dans les Images. Sans photo choisie, le site affiche sa photo par défaut.

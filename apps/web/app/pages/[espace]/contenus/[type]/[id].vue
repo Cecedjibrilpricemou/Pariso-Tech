@@ -139,12 +139,12 @@ const set = (key: string) => (value: unknown) => {
 </script>
 
 <template>
-  <div v-if="!collection" class="rounded-2xl bg-white px-5 py-12 text-center">
+  <div v-if="!collection" class="rounded-2xl bg-surface px-5 py-12 text-center">
     <h1 class="text-2xl">Rubrique introuvable</h1>
     <AppButton class="mt-6" variant="contour" :to="`${base}/contenus`">Voir les contenus</AppButton>
   </div>
 
-  <div v-else-if="status === 'missing'" class="rounded-2xl bg-white px-5 py-12 text-center">
+  <div v-else-if="status === 'missing'" class="rounded-2xl bg-surface px-5 py-12 text-center">
     <h1 class="text-2xl">Élément introuvable</h1>
     <p class="mt-2 text-ardoise">Il a peut-être été supprimé.</p>
     <AppButton class="mt-6" variant="contour" :to="listPath">Retour à la liste</AppButton>
@@ -172,7 +172,7 @@ const set = (key: string) => (value: unknown) => {
 
     <section
       v-if="isNew && added.length"
-      class="mb-6 rounded-2xl border border-trait bg-white p-5 sm:p-6"
+      class="mb-6 rounded-2xl border border-trait bg-surface p-5 sm:p-6"
       aria-labelledby="titre-ajoutes"
     >
       <div class="flex flex-wrap items-baseline justify-between gap-3">
@@ -194,7 +194,7 @@ const set = (key: string) => (value: unknown) => {
     <p v-if="status === 'loading'" class="text-ardoise" role="status">Chargement…</p>
 
     <form v-else ref="formEl" :key="formKey" class="space-y-6" @submit.prevent="save">
-      <div class="space-y-8 rounded-2xl bg-white p-6 sm:p-8">
+      <div class="space-y-8 rounded-2xl bg-surface p-6 sm:p-8">
         <template v-for="field in collection.fields" :key="field.key">
           <AdminLocalizedInput
             v-if="field.type === 'localized'"

@@ -52,9 +52,9 @@ const ticks = computed(() => {
       <!-- Graduations (discrètes) -->
       <div class="pointer-events-none absolute inset-x-0 top-0 h-44" aria-hidden="true">
         <div class="absolute inset-x-0 top-0 border-t border-dashed border-trait" />
-        <span class="absolute -top-2.5 right-0 bg-white pl-1 text-xs text-ardoise">{{ top }}</span>
+        <span class="absolute -top-2.5 right-0 bg-surface pl-1 text-xs text-ardoise">{{ top }}</span>
         <div class="absolute inset-x-0 top-1/2 border-t border-dashed border-trait" />
-        <span class="absolute top-1/2 right-0 -translate-y-1/2 bg-white pl-1 text-xs text-ardoise">{{ top / 2 }}</span>
+        <span class="absolute top-1/2 right-0 -translate-y-1/2 bg-surface pl-1 text-xs text-ardoise">{{ top / 2 }}</span>
       </div>
 
       <div class="relative flex h-44 items-end gap-[2px] border-b border-ardoise-clair pr-8" aria-hidden="true">
@@ -71,7 +71,7 @@ const ticks = computed(() => {
           />
           <div
             v-if="hovered === i"
-            class="pointer-events-none absolute bottom-full z-10 mb-2 rounded-md bg-nuit px-2.5 py-1.5 text-sm whitespace-nowrap text-white shadow-lg"
+            class="pointer-events-none absolute bottom-full z-10 mb-2 rounded-md bg-nuit px-2.5 py-1.5 text-sm whitespace-nowrap text-inverse shadow-lg"
             :class="i < 3 ? 'left-0' : i > days.length - 4 ? 'right-0' : 'left-1/2 -translate-x-1/2'"
           >
             <span class="first-letter:uppercase">{{ label(d.day) }}</span> :

@@ -34,8 +34,8 @@ const ICONS = {
         class="group relative flex cursor-pointer gap-4 rounded-xl border p-4 transition-colors duration-150 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-nuit"
         :class="
           model === type
-            ? 'border-nuit bg-nuit text-white'
-            : 'border-trait bg-white hover:border-nuit'
+            ? 'border-nuit bg-nuit text-inverse'
+            : 'border-trait bg-surface hover:border-nuit'
         "
       >
         <input
@@ -47,7 +47,7 @@ const ICONS = {
         />
         <span
           class="grid size-11 shrink-0 place-items-center rounded-lg"
-          :class="model === type ? 'bg-action text-nuit' : 'bg-brume text-nuit'"
+          :class="model === type ? 'bg-action text-encre' : 'bg-brume text-nuit'"
         >
           <component
             :is="ICONS[type]"

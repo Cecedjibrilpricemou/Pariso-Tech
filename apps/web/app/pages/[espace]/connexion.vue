@@ -95,7 +95,7 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
 <template>
   <div class="grid min-h-dvh lg:h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:overflow-hidden">
     <!-- Panneau d'accueil (ordinateur) : tient toujours dans la hauteur de l'écran -->
-    <div class="sur-fond-sombre hidden min-h-0 flex-col gap-8 bg-nuit p-8 text-white lg:flex xl:p-12">
+    <div class="sur-fond-sombre hidden min-h-0 flex-col gap-8 bg-encre p-8 text-white lg:flex xl:p-12">
       <div class="flex items-center gap-3">
         <AppLogo tone="light" :with-name="false" />
         <span class="leading-tight">
@@ -138,7 +138,7 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
           </span>
         </div>
 
-        <div class="rounded-2xl border border-trait bg-white p-7 shadow-[0_12px_32px_-12px_rgb(10_26_51/0.18)] sm:p-9">
+        <div class="rounded-2xl border border-trait bg-surface p-7 shadow-[0_12px_32px_-12px_rgb(10_26_51/0.18)] sm:p-9">
           <p v-if="notice && step === 'password'" class="mb-6 rounded-md bg-brume px-4 py-3 text-[0.9375rem]" role="status">
             {{ notice }}
           </p>

@@ -95,7 +95,7 @@ const isPast = (slot: AdminSlot) => new Date(slot.endsAt).getTime() < Date.now()
       description="Les créneaux libres sont proposés sur le site, de 2 heures à 60 jours à l’avance. Heures de Conakry (GMT)."
     />
 
-    <section class="mb-8 rounded-2xl bg-white p-6" aria-labelledby="titre-ajout">
+    <section class="mb-8 rounded-2xl bg-surface p-6" aria-labelledby="titre-ajout">
       <h2 id="titre-ajout" class="text-xl">Ajouter des créneaux</h2>
       <p class="mt-1 text-[0.9375rem] text-ardoise">La plage horaire est découpée en créneaux de la durée choisie.</p>
       <form class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:items-end" @submit.prevent="add">
@@ -135,7 +135,7 @@ const isPast = (slot: AdminSlot) => new Date(slot.endsAt).getTime() < Date.now()
     </div>
 
     <div v-if="days.length" class="space-y-4">
-      <section v-for="day in days" :key="day.key" class="rounded-2xl bg-white p-5" :aria-labelledby="`jour-${day.key}`">
+      <section v-for="day in days" :key="day.key" class="rounded-2xl bg-surface p-5" :aria-labelledby="`jour-${day.key}`">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <h3 :id="`jour-${day.key}`" class="text-lg first-letter:uppercase">{{ day.label }}</h3>
           <p class="text-sm text-ardoise">
@@ -147,7 +147,7 @@ const isPast = (slot: AdminSlot) => new Date(slot.endsAt).getTime() < Date.now()
             v-for="slot in day.slots"
             :key="slot.id"
             class="flex min-h-14 items-center justify-between gap-3 rounded-lg border px-4 py-2"
-            :class="slot.appointment ? 'border-nuit bg-nuit text-white' : 'border-trait'"
+            :class="slot.appointment ? 'border-nuit bg-nuit text-inverse' : 'border-trait'"
           >
             <span class="min-w-0">
               <span class="block font-medium tabular-nums">{{ formatTime(slot.startsAt) }} à {{ formatTime(slot.endsAt) }}</span>
@@ -178,7 +178,7 @@ const isPast = (slot: AdminSlot) => new Date(slot.endsAt).getTime() < Date.now()
       :icon="CalendarClock"
       title="Aucun créneau sur cette période."
       text="Ajoutez des créneaux ci-dessus. Sans créneau, le formulaire propose au visiteur d’être recontacté pour fixer une date."
-      class="rounded-2xl bg-white"
+      class="rounded-2xl bg-surface"
     />
   </div>
 </template>

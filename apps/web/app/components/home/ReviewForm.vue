@@ -45,7 +45,7 @@ async function submit() {
 </script>
 
 <template>
-  <div class="rounded-2xl bg-white p-6 sm:p-8">
+  <div class="rounded-2xl bg-surface p-6 sm:p-8">
     <h3 class="text-xl">{{ t('reviews.form.title') }}</h3>
 
     <p v-if="state === 'sent'" ref="confirmation" role="status" tabindex="-1" class="mt-4 text-ardoise outline-none">

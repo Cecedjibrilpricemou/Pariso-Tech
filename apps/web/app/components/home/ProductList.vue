@@ -38,9 +38,9 @@ function domain(product: ProductSummary) {
       <!-- Aperçu dans une fenêtre de navigateur -->
       <NuxtLink :to="pagePath(product)" class="block rounded-2xl" tabindex="-1" aria-hidden="true">
         <div
-          class="overflow-hidden rounded-2xl bg-nuit shadow-[0_30px_60px_-30px_rgb(10_26_51/0.55)] ring-1 ring-nuit/10 transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+          class="overflow-hidden rounded-2xl bg-encre shadow-[0_30px_60px_-30px_rgb(10_26_51/0.55)] ring-1 ring-nuit/10 transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
         >
-          <div class="flex h-9 items-center gap-3 border-b border-white/10 bg-nuit-profond px-4">
+          <div class="flex h-9 items-center gap-3 border-b border-white/10 bg-encre-profond px-4">
             <span class="flex gap-1.5">
               <span class="size-2.5 rounded-full bg-white/25" />
               <span class="size-2.5 rounded-full bg-white/25" />
@@ -106,7 +106,7 @@ function domain(product: ProductSummary) {
 <style scoped>
 /* Sans capture : fine trame de points, plus claire au centre, derrière le logo. */
 .apercu-vide {
-  background-color: var(--color-nuit);
+  background-color: var(--color-encre);
   background-image:
     radial-gradient(circle at 50% 45%, rgb(255 255 255 / 0.09), transparent 60%),
     radial-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1px);

@@ -115,9 +115,9 @@ const filtered = computed(() => Boolean(route.query.q || status.value || type.va
       </div>
     </div>
 
-    <p v-if="error" role="alert" class="mb-4 rounded-md bg-white px-4 py-3 font-medium text-erreur">{{ error }}</p>
+    <p v-if="error" role="alert" class="mb-4 rounded-md bg-surface px-4 py-3 font-medium text-erreur">{{ error }}</p>
 
-    <div class="overflow-hidden rounded-2xl bg-white" :aria-busy="pending">
+    <div class="overflow-hidden rounded-2xl bg-surface" :aria-busy="pending">
       <p class="border-b border-trait px-5 py-3 text-[0.9375rem] text-ardoise" role="status">
         <template v-if="result">
           {{ result.total }} demande{{ result.total > 1 ? 's' : '' }}{{ filtered ? ' trouvée' + (result.total > 1 ? 's' : '') : '' }}

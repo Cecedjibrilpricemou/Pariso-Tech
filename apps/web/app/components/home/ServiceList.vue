@@ -11,7 +11,7 @@ const localePath = useLocalePath();
     <li v-for="service in items" :key="service.slug">
       <span
         v-if="iconFor(service.icon)"
-        class="mb-5 flex size-12 items-center justify-center rounded-xl bg-white text-nuit"
+        class="mb-5 flex size-12 items-center justify-center rounded-xl bg-surface text-nuit"
       >
         <AppIcon :name="service.icon" class="size-6" />
       </span>

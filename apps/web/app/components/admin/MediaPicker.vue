@@ -83,7 +83,7 @@ const confirmLabel = computed(() => {
 <template>
   <dialog
     ref="dialog"
-    class="m-auto max-h-[min(90dvh,52rem)] w-[min(64rem,calc(100vw-2rem))] rounded-2xl bg-white p-0 text-nuit backdrop:bg-nuit/60"
+    class="m-auto max-h-[min(90dvh,52rem)] w-[min(64rem,calc(100vw-2rem))] rounded-2xl bg-surface p-0 text-nuit backdrop:bg-encre/60"
     aria-labelledby="titre-mediatheque"
     @close="open = false"
   >
@@ -131,7 +131,7 @@ const confirmLabel = computed(() => {
               <img :src="mediaUrl(media) ?? ''" :alt="altOf(media)" class="size-full object-contain" loading="lazy" />
               <span
                 v-if="isSelected(media)"
-                class="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-nuit text-white"
+                class="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-encre text-white"
                 aria-hidden="true"
               >
                 <Check class="size-4" />

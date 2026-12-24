@@ -22,12 +22,12 @@ withDefaults(
         width="64"
         height="64"
         rx="14"
-        :fill="tone === 'light' ? '#ffffff' : '#0A1A33'"
+        :fill="tone === 'light' ? '#ffffff' : 'var(--color-nuit)'"
       />
       <path
         d="M23 50V17.5h10.5a9.5 9.5 0 0 1 0 19H23"
         fill="none"
-        :stroke="tone === 'light' ? '#0A1A33' : '#ffffff'"
+        :stroke="tone === 'light' ? '#0A1A33' : 'var(--color-inverse)'"
         stroke-width="7"
         stroke-linejoin="round"
       />

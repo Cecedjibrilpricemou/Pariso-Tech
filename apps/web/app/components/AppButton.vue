@@ -23,7 +23,7 @@ const classes = computed(() => [
   'transition-colors duration-150',
   props.size === 'lg' ? 'h-13 px-7 text-base' : 'h-11 px-5 text-[0.9375rem]',
   {
-    action: 'bg-action text-nuit hover:bg-action-vif',
+    action: 'bg-action text-encre hover:bg-action-vif',
     contour: 'border-2 border-nuit text-nuit hover:bg-brume',
     'contour-clair': 'border-2 border-white/60 text-white hover:border-white',
   }[props.variant],

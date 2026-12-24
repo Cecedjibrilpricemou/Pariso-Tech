@@ -354,7 +354,7 @@ const messageOptional = computed(
     ref="confirmation"
     tabindex="-1"
     aria-labelledby="titre-envoyee"
-    class="scroll-mt-28 rounded-bloc bg-nuit p-7 text-white outline-none sur-fond-sombre sm:p-10"
+    class="scroll-mt-28 rounded-bloc bg-encre p-7 text-white outline-none sur-fond-sombre sm:p-10"
   >
     <h2 id="titre-envoyee" class="text-3xl sm:text-4xl">
       {{ t('request.sent.title') }}
@@ -584,8 +584,8 @@ const messageOptional = computed(
               class="relative flex h-12 cursor-pointer items-center justify-center rounded-md border px-3 font-medium transition-colors duration-150 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-nuit"
               :class="
                 form.answers.urgency === v
-                  ? 'border-nuit bg-nuit text-white'
-                  : 'border-trait bg-white hover:border-nuit'
+                  ? 'border-nuit bg-nuit text-inverse'
+                  : 'border-trait bg-surface hover:border-nuit'
               "
             >
               <input
@@ -636,7 +636,7 @@ const messageOptional = computed(
             v-bind="field"
             type="file"
             accept="application/pdf,.pdf"
-            class="block w-full rounded-md text-[0.9375rem] text-ardoise file:mr-4 file:h-11 file:cursor-pointer file:rounded-md file:border-2 file:border-nuit file:bg-white file:px-5 file:font-semibold file:text-nuit hover:file:bg-brume"
+            class="block w-full rounded-md text-[0.9375rem] text-ardoise file:mr-4 file:h-11 file:cursor-pointer file:rounded-md file:border-2 file:border-nuit file:bg-surface file:px-5 file:font-semibold file:text-nuit hover:file:bg-brume"
             @change="onCvChange"
           />
           <p

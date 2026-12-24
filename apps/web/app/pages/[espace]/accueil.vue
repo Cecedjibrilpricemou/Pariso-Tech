@@ -185,7 +185,7 @@ function cancelTitles(section: AdminHomeSection) {
     <p v-if="!loaded" class="text-ardoise" role="status">Chargement…</p>
 
     <template v-else>
-      <section class="mb-10 rounded-2xl bg-white p-6 sm:p-8" aria-labelledby="titre-bandeau">
+      <section class="mb-10 rounded-2xl bg-surface p-6 sm:p-8" aria-labelledby="titre-bandeau">
         <h2 id="titre-bandeau" class="text-xl">Bandeau</h2>
         <p class="mt-1 text-[0.9375rem] text-ardoise">Le grand titre en haut de l’accueil, et la phrase dessous.</p>
         <form class="mt-6 space-y-6" @submit.prevent="saveHero">
@@ -212,7 +212,7 @@ function cancelTitles(section: AdminHomeSection) {
         <h2 id="titre-blocs" class="text-2xl">Blocs, dans l’ordre de la page</h2>
         <p class="mt-1 text-[0.9375rem] text-ardoise">Un bloc affiché mais vide n’apparaît pas sur le site.</p>
 
-        <ol class="mt-3 divide-y divide-trait rounded-2xl bg-white">
+        <ol class="mt-3 divide-y divide-trait rounded-2xl bg-surface">
           <li v-for="(section, index) in blocks" :key="section.key" class="px-5 py-4">
             <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
               <span class="grid size-8 shrink-0 place-items-center rounded-full bg-brume text-sm font-semibold tabular-nums">

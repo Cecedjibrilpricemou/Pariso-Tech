@@ -151,6 +151,14 @@ export default defineNuxtConfig({
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: 'theme-color', content: '#0A1A33' },
       ],
+      // Mode sombre posé avant l'affichage (choix gardé, sinon réglage du système).
+      script: [
+        {
+          innerHTML:
+            "(function(){try{var s=localStorage.getItem('pariso-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark')}catch(e){}})()",
+          tagPosition: 'head',
+        },
+      ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },

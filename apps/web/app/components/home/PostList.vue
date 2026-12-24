@@ -13,7 +13,7 @@ const formatDate = useFormatDate();
         :to="localePath({ name: 'actualites-slug', params: { slug: post.slug } })"
         class="group block"
       >
-        <div v-if="post.cover" class="mb-5 aspect-[16/10] overflow-hidden rounded-2xl bg-white">
+        <div v-if="post.cover" class="mb-5 aspect-[16/10] overflow-hidden rounded-2xl bg-surface">
           <AppImage
             :media="post.cover"
             sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"

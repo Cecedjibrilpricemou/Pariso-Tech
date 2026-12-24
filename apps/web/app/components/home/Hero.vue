@@ -12,7 +12,7 @@ const photo = computed(() => sitePhoto('hero', props.image, t('home.photos.hero'
   <section class="mx-auto max-w-7xl px-5 pt-6 pb-12 sm:px-8 lg:pt-10 lg:pb-16">
     <div class="grid gap-4 lg:grid-cols-12 lg:gap-5">
       <div
-        class="sur-fond-sombre flex flex-col justify-between gap-12 rounded-bloc bg-nuit p-8 text-white sm:p-12 lg:col-span-7 lg:min-h-[36rem] lg:p-14"
+        class="sur-fond-sombre flex flex-col justify-between gap-12 rounded-bloc bg-encre p-8 text-white sm:p-12 lg:col-span-7 lg:min-h-[36rem] lg:p-14"
       >
         <h1 class="max-w-[14ch] text-[2.5rem] sm:text-6xl lg:text-[3.6rem] xl:text-[4rem]">{{ headline }}</h1>
         <div>
@@ -36,13 +36,13 @@ const photo = computed(() => sitePhoto('hero', props.image, t('home.photos.hero'
           class="absolute inset-0 size-full object-cover"
         />
         <div
-          class="absolute right-4 bottom-4 left-4 hidden items-start gap-4 sm:flex rounded-2xl bg-white p-4 shadow-[0_12px_32px_-12px_rgb(10_26_51/0.35)] sm:right-auto sm:max-w-sm sm:p-5"
+          class="absolute right-4 bottom-4 left-4 hidden items-start gap-4 sm:flex rounded-2xl bg-surface p-4 shadow-[0_12px_32px_-12px_rgb(10_26_51/0.35)] sm:right-auto sm:max-w-sm sm:p-5"
         >
           <span class="flex shrink-0 -space-x-2" aria-hidden="true">
-            <span class="grid size-10 place-items-center rounded-full bg-action text-nuit ring-2 ring-white">
+            <span class="grid size-10 place-items-center rounded-full bg-action text-encre ring-2 ring-white">
               <MessageCircle class="size-5" :stroke-width="1.75" />
             </span>
-            <span class="grid size-10 place-items-center rounded-full bg-nuit text-white ring-2 ring-white">
+            <span class="grid size-10 place-items-center rounded-full bg-encre text-white ring-2 ring-white">
               <Mail class="size-5" :stroke-width="1.75" />
             </span>
           </span>

@@ -208,7 +208,7 @@ async function revokeOthers() {
     <AdminPageHeader title="Mon profil" description="Votre nom, votre photo et la sécurité de votre compte." />
 
     <!-- Carte d'identité -->
-    <section v-if="profile" class="mb-6 flex flex-wrap items-center gap-5 rounded-2xl bg-nuit p-6 text-white sm:p-8" aria-label="Compte connecté">
+    <section v-if="profile" class="mb-6 flex flex-wrap items-center gap-5 rounded-2xl bg-encre p-6 text-white sm:p-8" aria-label="Compte connecté">
       <AdminAvatar :name="profile.name" :email="profile.email" :src="profile.avatarUrl" :size="80" class="ring-4 ring-white/15" />
       <div class="min-w-0">
         <p class="truncate font-display text-2xl font-semibold">{{ profile.name || profile.email }}</p>
@@ -222,7 +222,7 @@ async function revokeOthers() {
     </section>
 
     <div class="grid gap-6 xl:grid-cols-2">
-      <section class="rounded-2xl bg-white p-6" aria-labelledby="titre-identite">
+      <section class="rounded-2xl bg-surface p-6" aria-labelledby="titre-identite">
         <h2 id="titre-identite" class="text-xl">Nom et photo</h2>
         <p class="mt-1 text-[0.9375rem] text-ardoise">Visibles seulement dans le back office.</p>
         <div class="mt-5 flex flex-wrap items-center gap-4">
@@ -245,7 +245,7 @@ async function revokeOthers() {
         </form>
       </section>
 
-      <section class="rounded-2xl bg-white p-6" aria-labelledby="titre-email">
+      <section class="rounded-2xl bg-surface p-6" aria-labelledby="titre-email">
         <h2 id="titre-email" class="text-xl">Adresse e-mail</h2>
         <p class="mt-1 text-[0.9375rem] text-ardoise">
           Elle sert à vous connecter. Un lien de confirmation part vers la nouvelle adresse, et l’ancienne est prévenue.
@@ -274,7 +274,7 @@ async function revokeOthers() {
         </form>
       </section>
 
-      <section class="rounded-2xl bg-white p-6" aria-labelledby="titre-mdp">
+      <section class="rounded-2xl bg-surface p-6" aria-labelledby="titre-mdp">
         <h2 id="titre-mdp" class="text-xl">Changer le mot de passe</h2>
         <p v-if="profile" class="mt-1 text-[0.9375rem] text-ardoise">
           Dernier changement le {{ formatDateTime(profile.passwordChangedAt, { timeStyle: undefined }) }}.
@@ -307,7 +307,7 @@ async function revokeOthers() {
         </form>
       </section>
 
-      <section class="rounded-2xl bg-white p-6" aria-labelledby="titre-appareils">
+      <section class="rounded-2xl bg-surface p-6" aria-labelledby="titre-appareils">
         <h2 id="titre-appareils" class="text-xl">Appareils connectés</h2>
         <p class="mt-1 text-[0.9375rem] text-ardoise">
           Une session se ferme après 8 heures sans activité, et au plus tard après 7 jours.
