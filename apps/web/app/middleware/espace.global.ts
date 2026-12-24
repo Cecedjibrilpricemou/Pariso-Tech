@@ -33,4 +33,12 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
   if (!admin.me) {
     return navigateTo({ path: `/${espace}/connexion`, query: to.fullPath === `/${espace}` ? {} : { retour: to.fullPath } });
   }
+
+  // Rubrique non cochée par le propriétaire : retour au tableau de bord.
+  const required = pagePermission(to.name, to.params);
+  const allowed = required === null || (required === 'owner' ? admin.isOwner : admin.can(required));
+  if (!allowed) {
+    useToast().error('Vous n’avez pas accès à cette rubrique. Demandez-le au propriétaire du back office.', 'Accès refusé');
+    return navigateTo(`/${espace}`);
+  }
 });

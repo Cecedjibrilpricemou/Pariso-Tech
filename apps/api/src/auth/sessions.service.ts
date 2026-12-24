@@ -39,7 +39,16 @@ export class SessionsService {
     const session = await this.prisma.session.findUnique({
       where: { tokenHash: hashToken(token) },
       include: {
-        admin: { select: { id: true, email: true, totpEnabled: true } },
+        admin: {
+          select: {
+            id: true,
+            email: true,
+            totpEnabled: true,
+            role: true,
+            permissions: true,
+            disabledAt: true,
+          },
+        },
       },
     });
     const now = new Date();
@@ -48,7 +57,8 @@ export class SessionsService {
       session.revokedAt ||
       session.expiresAt <= now ||
       session.absoluteExpiresAt <= now ||
-      !session.admin.totpEnabled
+      !session.admin.totpEnabled ||
+      session.admin.disabledAt
     ) {
       return null;
     }

@@ -9,6 +9,7 @@ import {
 } from '../common/collection/media-include.js';
 import { slugFrom } from '../common/collection/slugged.js';
 import { CreateProjectDto, UpdateProjectDto } from './project.dto.js';
+import { RequirePermission } from '../auth/permissions.js';
 
 /** Réalisations. */
 @Injectable()
@@ -42,6 +43,7 @@ export class ProjectsService extends CollectionService<
 }
 
 @ApiTags('Contenu : réalisations')
+@RequirePermission('content')
 @Controller('admin/projects')
 export class ProjectsController extends AdminCollectionController({
   create: CreateProjectDto,

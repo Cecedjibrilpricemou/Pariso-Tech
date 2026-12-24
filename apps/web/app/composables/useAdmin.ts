@@ -17,7 +17,7 @@ export function useAdminApi() {
     onResponseError({ request, response }) {
       if (response.status !== 401 || route.name === 'espace-connexion') return;
       // Mauvais mot de passe ou code lors d'un changement : pas une session expirée.
-      if (/\/admin\/(password|profile\/email)/.test(String(request))) return;
+      if (/\/admin\/(password|profile\/email|accounts)/.test(String(request))) return;
       nuxtApp.runWithContext(() => {
         useAdminStore().me = null;
         return navigateTo({ path: `${base.value}/connexion`, query: { retour: route.fullPath, expiree: '1' } });

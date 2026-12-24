@@ -9,6 +9,7 @@ import {
 } from '../common/collection/media-include.js';
 import { slugFrom } from '../common/collection/slugged.js';
 import { CreateProductDto, UpdateProductDto } from './product.dto.js';
+import { RequirePermission } from '../auth/permissions.js';
 
 /** Plateformes et applications, chacune avec sa fiche. */
 @Injectable()
@@ -46,6 +47,7 @@ export class ProductsService extends CollectionService<
 }
 
 @ApiTags('Contenu : plateformes et applications')
+@RequirePermission('content')
 @Controller('admin/products')
 export class ProductsController extends AdminCollectionController({
   create: CreateProductDto,

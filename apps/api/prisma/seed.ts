@@ -110,6 +110,8 @@ async function seedAdmin() {
   await prisma.admin.create({
     data: {
       email,
+      // Le compte de l'installation est le propriétaire du back office.
+      role: 'OWNER',
       passwordHash: await argon2.hash(password, { type: argon2.argon2id }),
     },
   });

@@ -4,11 +4,20 @@ export interface AdminUser {
   email: string;
   name: string | null;
   avatarUrl: string | null;
+  role: 'OWNER' | 'MEMBER';
+  permissions: string[];
 }
 
 export const useAdminStore = defineStore('admin', () => {
   const me = ref<AdminUser | null>(null);
   const counts = ref({ newRequests: 0, pendingReviews: 0 });
+
+  /** Le propriétaire a accès à tout, y compris la gestion des administrateurs. */
+  const isOwner = computed(() => me.value?.role === 'OWNER');
+  /** Vrai si la personne a au moins un des droits donnés. */
+  function can(...any: Permission[]) {
+    return isOwner.value || any.some((p) => me.value?.permissions.includes(p));
+  }
 
   /** La session est dans un cookie httpOnly : on demande à l'API qui est connecté. */
   async function fetchMe() {
@@ -21,12 +30,14 @@ export const useAdminStore = defineStore('admin', () => {
 
   /** Nombre de demandes nouvelles et d'avis à valider (pastilles du menu). */
   async function refreshCounts() {
+    const count = (path: string, status: string) =>
+      $fetch<{ total: number }>(path, { query: { status, limit: 1 } }).then((r) => r.total);
     try {
-      const [requests, reviews] = await Promise.all([
-        $fetch<{ total: number }>('/api/admin/requests', { query: { status: 'NEW', limit: 1 } }),
-        $fetch<{ total: number }>('/api/admin/reviews', { query: { status: 'PENDING', limit: 1 } }),
+      const [newRequests, pendingReviews] = await Promise.all([
+        can('requests') ? count('/api/admin/requests', 'NEW') : 0,
+        can('reviews') ? count('/api/admin/reviews', 'PENDING') : 0,
       ]);
-      counts.value = { newRequests: requests.total, pendingReviews: reviews.total };
+      counts.value = { newRequests, pendingReviews };
     } catch {
       // Les pastilles sont un confort : une erreur ne bloque rien.
     }
@@ -37,5 +48,5 @@ export const useAdminStore = defineStore('admin', () => {
     me.value = null;
   }
 
-  return { me, counts, fetchMe, refreshCounts, logout };
+  return { me, counts, isOwner, can, fetchMe, refreshCounts, logout };
 });

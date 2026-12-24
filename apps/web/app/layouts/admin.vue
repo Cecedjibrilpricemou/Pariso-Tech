@@ -11,9 +11,11 @@ import {
   LogOut,
   Menu,
   Newspaper,
+  ScrollText,
   Search,
   Settings,
   Star,
+  Users,
   X,
 } from '@lucide/vue';
 
@@ -41,40 +43,53 @@ interface NavLink {
   badge?: number;
   /** Sous-adresses qui ont leur propre entrée de menu. */
   except?: string[];
+  /** Droit demandé ; « owner » : propriétaire seul. Sans valeur : ouvert à tous. */
+  needs?: Permission | 'owner';
 }
 
 const groups = computed<{ label: string; links: NavLink[] }[]>(() => {
   const b = base.value;
-  return [
+  const all: { label: string; links: NavLink[] }[] = [
     {
       label: 'Suivi',
       links: [
         { to: b, label: 'Tableau de bord', icon: LayoutDashboard, exact: true },
-        { to: `${b}/demandes`, label: 'Demandes', icon: Inbox, badge: admin.counts.newRequests },
-        { to: `${b}/creneaux`, label: 'Créneaux de démo', icon: CalendarClock },
-        { to: `${b}/avis`, label: 'Avis', icon: Star, badge: admin.counts.pendingReviews },
+        { to: `${b}/demandes`, label: 'Demandes', icon: Inbox, badge: admin.counts.newRequests, needs: 'requests' },
+        { to: `${b}/creneaux`, label: 'Créneaux de démo', icon: CalendarClock, needs: 'slots' },
+        { to: `${b}/avis`, label: 'Avis', icon: Star, badge: admin.counts.pendingReviews, needs: 'reviews' },
       ],
     },
     {
       label: 'Site',
       links: [
-        { to: `${b}/accueil`, label: 'Page d’accueil', icon: Home },
+        { to: `${b}/accueil`, label: 'Page d’accueil', icon: Home, needs: 'home' },
         {
           to: `${b}/contenus`,
           label: 'Contenus',
           icon: LayoutGrid,
           except: [`${b}/contenus/actualites`, `${b}/contenus/offres`],
+          needs: 'content',
         },
-        { to: `${b}/contenus/actualites`, label: 'Actualités', icon: Newspaper },
-        { to: `${b}/contenus/offres`, label: 'Offres d’emploi', icon: BriefcaseBusiness },
-        { to: `${b}/images`, label: 'Images', icon: Images },
+        { to: `${b}/contenus/actualites`, label: 'Actualités', icon: Newspaper, needs: 'posts' },
+        { to: `${b}/contenus/offres`, label: 'Offres d’emploi', icon: BriefcaseBusiness, needs: 'jobs' },
+        { to: `${b}/images`, label: 'Images', icon: Images, needs: 'media' },
       ],
     },
     {
       label: 'Réglages',
-      links: [{ to: `${b}/parametres`, label: 'Paramètres', icon: Settings }],
+      links: [
+        { to: `${b}/parametres`, label: 'Paramètres', icon: Settings, needs: 'settings' },
+        { to: `${b}/administrateurs`, label: 'Administrateurs', icon: Users, needs: 'owner' },
+        { to: `${b}/journal`, label: 'Journal d’activité', icon: ScrollText, needs: 'owner' },
+      ],
     },
   ];
+  // Rubriques non cochées par le propriétaire : absentes du menu.
+  const allowed = (link: NavLink) =>
+    !link.needs || (link.needs === 'owner' ? admin.isOwner : admin.can(link.needs));
+  return all
+    .map((group) => ({ ...group, links: group.links.filter(allowed) }))
+    .filter((group) => group.links.length);
 });
 
 const within = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
@@ -95,6 +110,18 @@ watch(
   { immediate: true },
 );
 watch(() => admin.me, (me) => me && admin.refreshCounts());
+
+/** Écran bas : le menu défile jusqu'à la page ouverte (sinon elle peut être cachée en bas). */
+function revealActive() {
+  // Après l'affichage du menu (ClientOnly l'ajoute un peu après le montage).
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() =>
+      document.querySelector('#menu-admin nav [aria-current="page"]')?.scrollIntoView({ block: 'center' }),
+    ),
+  );
+}
+watch(() => [route.path, admin.me?.id], revealActive);
+onMounted(revealActive);
 
 // ── Menu réduit (ordinateur) : icônes seules, choix gardé sur cet appareil ──
 const MENU_KEY = 'bo-menu-reduit';
@@ -121,6 +148,7 @@ async function focusSearch() {
 }
 /** Raccourci « / » : place le curseur dans la recherche, hors d'un champ. */
 function onKeydown(event: KeyboardEvent) {
+  if (!admin.can('requests')) return;
   if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
   const target = event.target as HTMLElement | null;
   if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
@@ -215,8 +243,8 @@ onBeforeUnmount(() => document.removeEventListener('invalid', onInvalid, true));
             </span>
           </div>
 
-          <!-- Recherche rapide -->
-          <div class="px-3 pt-3 pb-1 lg:pt-1">
+          <!-- Recherche rapide (demandes) -->
+          <div v-if="admin.can('requests')" class="px-3 pt-3 pb-1 lg:pt-1">
             <button
               v-if="collapsed"
               type="button"
@@ -254,7 +282,11 @@ onBeforeUnmount(() => document.removeEventListener('invalid', onInvalid, true));
             </form>
           </div>
 
-          <nav aria-label="Back office" class="px-3 py-2 lg:flex-1 lg:overflow-y-auto">
+          <!-- Écran bas : la liste défile ; le fondu du bas montre qu'il y a la suite. -->
+          <nav
+            aria-label="Back office"
+            class="px-3 py-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pb-8 lg:[mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]"
+          >
             <div v-for="group in groups" :key="group.label" class="mb-3 last:mb-0">
               <p class="px-3 pb-1 text-sm text-ardoise-clair" :class="whenCollapsed('lg:hidden')" aria-hidden="true">
                 {{ group.label }}
@@ -295,8 +327,8 @@ onBeforeUnmount(() => document.removeEventListener('invalid', onInvalid, true));
           <!-- Bas du menu : réglages de la session -->
           <div class="shrink-0 space-y-0.5 border-t border-white/10 px-3 py-3">
             <ThemeToggle
-              class="h-11 w-full gap-3 rounded-md px-3 text-ardoise-clair hover:bg-white/10 hover:text-white [&>svg]:size-5"
-              :class="collapsed ? 'lg:justify-center lg:px-0 lg:[&>span]:sr-only' : ''"
+              class="h-11 w-full rounded-md px-3 text-ardoise-clair hover:bg-white/10 hover:text-white [&>svg]:size-5"
+              :class="collapsed ? 'lg:justify-center lg:px-0 lg:[&>[data-texte]]:sr-only lg:[&>svg]:hidden' : ''"
             />
             <button
               type="button"

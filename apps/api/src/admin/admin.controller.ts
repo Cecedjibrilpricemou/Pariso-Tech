@@ -21,6 +21,7 @@ import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { AuditService } from '../audit/audit.service.js';
+import { OwnerOnly } from '../auth/permissions.js';
 import { SessionsService } from '../auth/sessions.service.js';
 import {
   type AuthenticatedAdmin,
@@ -35,7 +36,7 @@ import { ChangeEmailDto, UpdateProfileDto } from './dto/profile.dto.js';
 
 /** Photo de profil : 5 Mo au plus. */
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
-import { PaginationQueryDto } from './dto/pagination-query.dto.js';
+import { AuditQueryDto } from './dto/accounts.dto.js';
 
 /** Votre compte : profil, mot de passe, appareils connectés, journal. */
 @ApiTags('Compte administrateur')
@@ -150,11 +151,14 @@ export class AdminController {
   }
 
   /** Journal des actions, du plus récent au plus ancien. */
+  /** Journal d'activité : réservé au propriétaire. */
+  @OwnerOnly()
   @Get('audit-logs')
-  auditLogs(@Query() query: PaginationQueryDto) {
+  auditLogs(@Query() query: AuditQueryDto) {
     return this.audit.list({
       take: query.limit,
       skip: (query.page - 1) * query.limit,
+      adminId: query.adminId,
     });
   }
 }

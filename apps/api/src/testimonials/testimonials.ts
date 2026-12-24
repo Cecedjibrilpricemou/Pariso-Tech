@@ -17,6 +17,7 @@ import {
   OptionalLocalizedField,
   VisibleField,
 } from '../common/dto/fields.js';
+import { RequirePermission } from '../auth/permissions.js';
 
 /** Vidéos acceptées : YouTube ou Vimeo (intégrées sans héberger de fichier lourd). */
 const VIDEO_URL =
@@ -75,6 +76,7 @@ export class TestimonialsService extends CollectionService<
 }
 
 @ApiTags('Contenu : témoignages')
+@RequirePermission('content')
 @Controller('admin/testimonials')
 export class TestimonialsController extends AdminCollectionController({
   create: CreateTestimonialDto,

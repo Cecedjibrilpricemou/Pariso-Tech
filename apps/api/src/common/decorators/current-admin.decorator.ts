@@ -6,6 +6,9 @@ export interface AuthenticatedAdmin {
   id: string;
   email: string;
   sessionId: string;
+  /** OWNER : tous les droits ; MEMBER : seulement ceux de `permissions`. */
+  role: 'OWNER' | 'MEMBER';
+  permissions: string[];
 }
 
 export type AdminRequest = Request & { admin?: AuthenticatedAdmin };

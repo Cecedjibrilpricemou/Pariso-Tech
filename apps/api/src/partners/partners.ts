@@ -9,6 +9,7 @@ import {
   MediaIdField,
   VisibleField,
 } from '../common/dto/fields.js';
+import { RequirePermission } from '../auth/permissions.js';
 
 export class CreatePartnerDto {
   @IsString()
@@ -41,6 +42,7 @@ export class PartnersService extends CollectionService<
 }
 
 @ApiTags('Contenu : partenaires')
+@RequirePermission('content')
 @Controller('admin/partners')
 export class PartnersController extends AdminCollectionController({
   create: CreatePartnerDto,

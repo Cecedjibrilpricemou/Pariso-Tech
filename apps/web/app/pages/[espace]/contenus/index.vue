@@ -6,6 +6,7 @@ useHead({ title: 'Contenus' });
 
 const api = useAdminApi();
 const base = useAdminBase();
+const admin = useAdminStore();
 
 const sections = PAGE_CONTENT_SEGMENTS.map((segment) => collectionFor(segment)!);
 const counts = ref<Record<string, { total: number; shown: number } | null>>({});
@@ -38,7 +39,7 @@ function countLabel(segment: string) {
       title="Contenus"
       description="Ce qui s’affiche sur l’accueil et les pages du site. L’ordre et l’affichage des blocs se règlent dans Page d’accueil."
     >
-      <template #actions>
+      <template v-if="admin.can('home')" #actions>
         <AppButton variant="contour" :to="`${base}/accueil`">Régler la page d’accueil</AppButton>
       </template>
     </AdminPageHeader>

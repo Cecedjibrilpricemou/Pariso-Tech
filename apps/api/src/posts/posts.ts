@@ -18,6 +18,7 @@ import {
   SlugField,
 } from '../common/dto/fields.js';
 import { PostStatus } from '../generated/prisma/enums.js';
+import { RequirePermission } from '../auth/permissions.js';
 
 export class CreatePostDto {
   /** Adresse de l'article : /actualites/<slug>. Générée depuis le titre si absente. */
@@ -91,6 +92,7 @@ export class PostsService extends CollectionService<
 }
 
 @ApiTags('Contenu : actualités')
+@RequirePermission('posts')
 @Controller('admin/posts')
 export class PostsController extends AdminCollectionController({
   create: CreatePostDto,

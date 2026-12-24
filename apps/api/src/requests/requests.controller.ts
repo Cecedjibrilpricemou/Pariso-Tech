@@ -42,6 +42,7 @@ import {
 } from './dto/admin-request.dto.js';
 import { SubmitRequestDto } from './dto/submit-request.dto.js';
 import { RequestsService } from './requests.service.js';
+import { RequirePermission } from '../auth/permissions.js';
 
 const validateSubmission = new ValidationPipe({
   whitelist: true,
@@ -97,6 +98,7 @@ function parsePayload(payload: string): unknown {
 }
 
 @ApiTags('Demandes (back office)')
+@RequirePermission('requests')
 @Controller('admin/requests')
 export class AdminRequestsController {
   constructor(private readonly requests: RequestsService) {}

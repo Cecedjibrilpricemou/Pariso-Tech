@@ -32,12 +32,18 @@ export class AuditService {
     }
   }
 
-  list(params: { take: number; skip: number }) {
-    return this.prisma.auditLog.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: params.take,
-      skip: params.skip,
-      include: { admin: { select: { email: true } } },
-    });
+  async list(params: { take: number; skip: number; adminId?: string }) {
+    const where = params.adminId ? { adminId: params.adminId } : {};
+    const [items, total] = await Promise.all([
+      this.prisma.auditLog.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        take: params.take,
+        skip: params.skip,
+        include: { admin: { select: { email: true, name: true } } },
+      }),
+      this.prisma.auditLog.count({ where }),
+    ]);
+    return { items, total };
   }
 }

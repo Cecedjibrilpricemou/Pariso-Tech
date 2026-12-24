@@ -33,7 +33,8 @@
   },
   "theme": {
     "toDark": "Passer en mode sombre",
-    "toLight": "Passer en mode clair"
+    "toLight": "Passer en mode clair",
+    "dark": "Mode sombre"
   },
   "lang": {
     "label": "Langue"

@@ -25,6 +25,24 @@ const fresh = () => ({
     lastLoginAt: null,
     passwordChangedAt: '2026-12-01T10:00:00.000Z',
   },
+  /** Propriétaire par défaut ; les tests passent en membre par /__test/member. */
+  role: 'OWNER',
+  permissions: [],
+  accounts: [
+    {
+      id: 'a2',
+      email: 'awa@exemple.test',
+      name: 'Awa Camara',
+      avatarUrl: null,
+      role: 'MEMBER',
+      permissions: ['requests', 'slots', 'reviews'],
+      status: 'ACTIVE',
+      totpEnabled: true,
+      lastLoginAt: '2026-12-20T09:00:00.000Z',
+      invitationExpires: null,
+      createdAt: '2026-12-10T09:00:00.000Z',
+    },
+  ],
   /** Corps reçus, par « MÉTHODE /chemin ». */
   received: {},
 });
@@ -38,7 +56,7 @@ const localize = (value, locale) => (value ? value[locale] || value.fr : null);
 /** Ce que /auth/me renvoie : la personne connectée. */
 const identity = () => {
   const { id, email, name, avatarUrl } = state.profile;
-  return { id, email, name, avatarUrl };
+  return { id, email, name, avatarUrl, role: state.role, permissions: state.permissions };
 };
 
 function route(method, path, query, body) {
@@ -49,6 +67,7 @@ function route(method, path, query, body) {
   if (key === 'POST /__test/reset') return [200, (state = fresh(), {})];
   if (key === 'GET /__test/state') return [200, state];
   if (key === 'POST /__test/login') return [200, (state.loggedIn = true, {})];
+  if (key === 'POST /__test/member') return [200, (Object.assign(state, { role: 'MEMBER', permissions: body?.permissions ?? [] }), {})];
 
   // Site public
   if (key === 'GET /api/public/settings')
@@ -117,9 +136,62 @@ function route(method, path, query, body) {
     return [200, identity()];
   }
   if (key === 'POST /api/auth/logout') return [204, (state.loggedIn = false, null)];
+  // Invitation : seul le jeton « bon-jeton » est valable.
+  if (key === 'GET /api/auth/invitation')
+    return query.get('token') === 'bon-jeton'
+      ? [200, { email: 'nouveau@exemple.test', name: 'Moussa' }]
+      : [404, { statusCode: 404, message: 'Ce lien d’invitation ne marche plus.' }];
+  if (key === 'POST /api/auth/invitation')
+    return body?.token === 'bon-jeton'
+      ? [200, { loginPath: '/espace-tests-e2e/connexion', email: 'nouveau@exemple.test' }]
+      : [400, { statusCode: 400, message: 'Ce lien d’invitation ne marche plus.' }];
 
   // Back office
   if (path.startsWith('/api/admin/') && !state.loggedIn) return [401, { message: 'Connectez-vous.' }];
+  // Comptes et journal : propriétaire seul (comme l'API).
+  if ((path.startsWith('/api/admin/accounts') || path === '/api/admin/audit-logs') && state.role !== 'OWNER')
+    return [403, { statusCode: 403, message: 'Vous n’avez pas accès à cette rubrique.' }];
+  if (key === 'GET /api/admin/accounts')
+    return [200, [{ ...identity(), status: 'ACTIVE', totpEnabled: true, lastLoginAt: null, invitationExpires: null, createdAt: '2026-12-01T09:00:00.000Z' }, ...state.accounts]];
+  if (key === 'POST /api/admin/accounts') {
+    if (body?.code !== CODE) return [401, { statusCode: 401, message: 'Code incorrect ou expiré.' }];
+    const account = {
+      id: `a${state.accounts.length + 2}`,
+      email: body.email,
+      name: body.name ?? null,
+      avatarUrl: null,
+      role: 'MEMBER',
+      permissions: body.permissions,
+      status: 'INVITED',
+      totpEnabled: false,
+      lastLoginAt: null,
+      invitationExpires: new Date(Date.now() + 48 * 3600_000).toISOString(),
+      createdAt: new Date().toISOString(),
+    };
+    state.accounts.push(account);
+    return [201, account];
+  }
+  const account = path.match(/^\/api\/admin\/accounts\/([a-z0-9]+)(?:\/([a-z]+))?$/);
+  if (account) {
+    const target = state.accounts.find((a) => a.id === account[1]);
+    if (!target) return [404, { statusCode: 404, message: 'Compte introuvable.' }];
+    if (method === 'PATCH' && account[2] === 'permissions') return [200, Object.assign(target, { permissions: body.permissions })];
+    if (method === 'POST' && account[2] === 'disable') return [201, Object.assign(target, { status: 'DISABLED' })];
+    if (method === 'POST' && account[2] === 'enable') return [201, Object.assign(target, { status: 'ACTIVE' })];
+    if (method === 'POST' && account[2] === 'invitation') return [201, target];
+    if (method === 'DELETE' && !account[2]) return [204, (state.accounts = state.accounts.filter((a) => a !== target), null)];
+  }
+  if (key === 'GET /api/admin/audit-logs')
+    return [
+      200,
+      {
+        items: [
+          { id: 'l1', action: 'service.create', entity: 'service', entityId: 'x', details: null, ipAddress: null, createdAt: new Date().toISOString(), admin: { email: 'awa@exemple.test', name: 'Awa Camara' } },
+          { id: 'l2', action: 'admin.account.invited', entity: 'admin', entityId: 'a2', details: { email: 'awa@exemple.test' }, ipAddress: null, createdAt: new Date().toISOString(), admin: { email: 'admin@exemple.test', name: null } },
+        ],
+        total: 2,
+      },
+    ];
   if (key === 'GET /api/admin/settings') return [200, state.settings];
   if (key === 'GET /api/admin/profile') return [200, state.profile];
   if (key === 'PATCH /api/admin/profile') return [200, Object.assign(state.profile, { name: body?.name?.trim() || null })];

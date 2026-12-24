@@ -36,6 +36,7 @@ import {
   ReviewsQueryDto,
   SubmitReviewDto,
 } from './review.dto.js';
+import { RequirePermission } from '../auth/permissions.js';
 
 /** Avis des internautes : déposés en attente, publiés après validation. */
 @Injectable()
@@ -117,6 +118,7 @@ export class PublicReviewsController {
 }
 
 @ApiTags('Avis (modération)')
+@RequirePermission('reviews')
 @Controller('admin/reviews')
 export class AdminReviewsController {
   constructor(private readonly reviews: ReviewsService) {}

@@ -44,6 +44,7 @@ import {
   BOOKING_MAX_DAYS,
   BOOKING_MIN_NOTICE_MS,
 } from '../requests/requests.service.js';
+import { RequirePermission } from '../auth/permissions.js';
 
 const MINUTE = 60_000;
 const DAY = 86_400_000;
@@ -224,6 +225,7 @@ export class PublicDemoSlotsController {
 }
 
 @ApiTags('Créneaux de démo (back office)')
+@RequirePermission('slots')
 @Controller('admin/demo-slots')
 export class AdminDemoSlotsController {
   constructor(private readonly slots: DemoSlotsService) {}

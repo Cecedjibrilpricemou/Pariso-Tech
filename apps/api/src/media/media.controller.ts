@@ -26,8 +26,10 @@ import {
 import { MediaAltDto } from './dto/media-alt.dto.js';
 import { MAX_UPLOAD_BYTES } from './media.constants.js';
 import { MediaService } from './media.service.js';
+import { RequirePermission } from '../auth/permissions.js';
 
 @ApiTags('Médias')
+@RequirePermission('media', 'home', 'content', 'posts', 'jobs', 'settings')
 @Controller('admin/media')
 export class MediaController {
   constructor(private readonly media: MediaService) {}
@@ -63,6 +65,8 @@ export class MediaController {
     });
   }
 
+  /** Décrire et supprimer : droit Images seulement (les autres choisissent et envoient). */
+  @RequirePermission('media')
   @Patch(':id')
   updateAlt(
     @Param('id', ParseUUIDPipe) id: string,
@@ -73,6 +77,7 @@ export class MediaController {
     return this.media.updateAlt(id, dto.alt, adminContext(admin, req));
   }
 
+  @RequirePermission('media')
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(

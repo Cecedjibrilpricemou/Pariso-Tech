@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, ExternalLink, LogOut, Settings, UserRound } from '@lucide/vue';
+import { ChevronDown, ExternalLink, LogOut, Settings, UserRound, Users } from '@lucide/vue';
 
 /** Menu de la personne connectée, en haut à droite du back office. */
 const admin = useAdminStore();
@@ -77,9 +77,13 @@ async function logout() {
           <UserRound class="size-5 text-ardoise" :stroke-width="1.75" aria-hidden="true" />
           Mon profil
         </NuxtLink>
-        <NuxtLink :to="`${base}/parametres`" class="flex h-10 items-center gap-3 rounded-md px-3 font-medium hover:bg-brume">
+        <NuxtLink v-if="admin.can('settings')" :to="`${base}/parametres`" class="flex h-10 items-center gap-3 rounded-md px-3 font-medium hover:bg-brume">
           <Settings class="size-5 text-ardoise" :stroke-width="1.75" aria-hidden="true" />
           Paramètres
+        </NuxtLink>
+        <NuxtLink v-if="admin.isOwner" :to="`${base}/administrateurs`" class="flex h-10 items-center gap-3 rounded-md px-3 font-medium hover:bg-brume">
+          <Users class="size-5 text-ardoise" :stroke-width="1.75" aria-hidden="true" />
+          Administrateurs
         </NuxtLink>
         <a href="/" target="_blank" rel="noopener" class="flex h-10 items-center gap-3 rounded-md px-3 font-medium hover:bg-brume">
           <ExternalLink class="size-5 text-ardoise" :stroke-width="1.75" aria-hidden="true" />
