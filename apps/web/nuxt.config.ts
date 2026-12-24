@@ -134,7 +134,7 @@ export default defineNuxtConfig({
     },
   },
 
-  // En local, /api est relayé vers l'API NestJS (en production : Caddy).
+  // En local, /api est relayé vers l'API NestJS (en production : Dokploy).
   nitro: {
     // Scripts, styles et icônes aussi enregistrés compressés (brotli, gzip) :
     // envoyés tels quels aux navigateurs qui les acceptent.

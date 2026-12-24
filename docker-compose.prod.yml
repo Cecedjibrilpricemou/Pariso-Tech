@@ -1,0 +1,42 @@
+# Production sur Dokploy (lot 1). Guide : deploy/README.md.
+# Les variables viennent de l'onglet Environment de Dokploy (fichier .env).
+# Les domaines se règlent dans l'onglet Domains de Dokploy :
+#   pariso-web : pariso.tech et www.pariso.tech, chemin /, port 3000
+#   pariso-api : pariso.tech, chemin /api, port 3001
+services:
+  pariso-api:
+    build:
+      context: .
+      target: api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      TRUST_PROXY: "true"
+      SWAGGER_ENABLED: "false"
+      UPLOADS_DIR: /app/apps/api/storage/uploads
+    volumes:
+      - pariso-images:/app/apps/api/storage/uploads
+    networks: [dokploy-network]
+
+  pariso-web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "3000"
+      NUXT_API_BASE: http://pariso-api:3001/api
+    depends_on:
+      pariso-api:
+        condition: service_healthy
+    networks: [dokploy-network]
+
+volumes:
+  pariso-images:
+
+networks:
+  dokploy-network:
+    external: true
