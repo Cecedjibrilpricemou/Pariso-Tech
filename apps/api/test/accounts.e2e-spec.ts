@@ -76,6 +76,8 @@ describe('Comptes administrateurs et droits (e2e)', () => {
   it('un droit retiré compte tout de suite, sans reconnexion', async () => {
     const { api, admin } = await member(['reviews']);
     await api.get('/api/admin/reviews').expect(200);
+    // Les chiffres du tableau de bord viennent des demandes.
+    await api.get('/api/admin/analytics/summary').expect(403);
     await owner.patch(`/api/admin/accounts/${admin.id}/permissions`).send({ permissions: [] }).expect(200);
     await api.get('/api/admin/reviews').expect(403);
     await owner.patch(`/api/admin/accounts/${admin.id}/permissions`).send({ permissions: ['inconnu'] }).expect(400);

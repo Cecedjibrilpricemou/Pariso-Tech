@@ -24,6 +24,7 @@ import {
   Min,
 } from 'class-validator';
 import type { Request } from 'express';
+import { RequirePermission } from '../auth/permissions.js';
 import { Public } from '../common/decorators/public.decorator.js';
 import { LOCALES, type Locale, localize } from '../common/i18n/localize.js';
 import { RequestStatus } from '../generated/prisma/enums.js';
@@ -220,6 +221,7 @@ export class AnalyticsController {
     await this.analytics.recordPageView(dto, req.get('user-agent'));
   }
 
+  @RequirePermission('requests')
   @Get('admin/analytics/summary')
   summary(@Query() query: SummaryQueryDto) {
     return this.analytics.summary(query.days);

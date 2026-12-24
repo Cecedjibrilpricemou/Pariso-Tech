@@ -101,6 +101,34 @@ export interface AdminSession {
   current: boolean;
 }
 
+/** Compte du back office, vu par le propriétaire (page Administrateurs). */
+export interface AdminAccount {
+  id: string;
+  email: string;
+  name: string | null;
+  avatarUrl: string | null;
+  role: 'OWNER' | 'MEMBER';
+  permissions: string[];
+  /** ACTIVE : compte utilisé ; INVITED : lien pas encore ouvert ; DISABLED : bloqué. */
+  status: 'ACTIVE' | 'INVITED' | 'DISABLED';
+  totpEnabled: boolean;
+  lastLoginAt: string | null;
+  invitationExpires: string | null;
+  createdAt: string;
+}
+
+/** Ligne du journal d'activité. */
+export interface AuditLogEntry {
+  id: string;
+  action: string;
+  entity: string | null;
+  entityId: string | null;
+  details: Record<string, unknown> | null;
+  ipAddress: string | null;
+  createdAt: string;
+  admin: { email: string; name: string | null } | null;
+}
+
 // ─────────────────────────── Contenus du site ───────────────────────────
 
 /** Texte bilingue tel qu'il est stocké : le français est obligatoire. */

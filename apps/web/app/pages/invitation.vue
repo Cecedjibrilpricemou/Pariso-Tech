@@ -1,0 +1,150 @@
+<script setup lang="ts">
+import { CircleAlert } from '@lucide/vue';
+
+/**
+ * Lien de l'e-mail d'invitation au back office : la personne choisit son
+ * mot de passe. L'adresse du back office n'est pas dans l'e-mail : l'API la
+ * donne seulement après un lien valable, puis on y envoie la personne.
+ */
+definePageMeta({ layout: false });
+useHead({
+  title: 'Choisir votre mot de passe – Pariso Tech',
+  meta: [
+    { name: 'robots', content: 'noindex, nofollow' },
+    // Le jeton est dans l'adresse : il ne doit pas partir vers d'autres sites.
+    { name: 'referrer', content: 'no-referrer' },
+  ],
+});
+
+const MIN = 12;
+const route = useRoute();
+const token = ref('');
+const state = ref<'loading' | 'invalid' | 'form' | 'done'>('loading');
+const email = ref('');
+const name = ref<string | null>(null);
+const password = ref('');
+const confirm = ref('');
+const error = ref('');
+const pending = ref(false);
+
+onMounted(async () => {
+  token.value = typeof route.query.jeton === 'string' ? route.query.jeton : '';
+  // Le jeton quitte la barre d'adresse (historique, captures d'écran).
+  if (token.value) history.replaceState(history.state, '', route.path);
+  if (!token.value) {
+    state.value = 'invalid';
+    return;
+  }
+  try {
+    const info = await $fetch<{ email: string; name: string | null }>('/api/auth/invitation', {
+      query: { token: token.value },
+    });
+    email.value = info.email;
+    name.value = info.name;
+    state.value = 'form';
+  } catch {
+    state.value = 'invalid';
+  }
+});
+
+async function submit() {
+  error.value = '';
+  if (password.value.length < MIN) {
+    error.value = `Le mot de passe doit faire au moins ${MIN} caractères.`;
+    return;
+  }
+  if (password.value !== confirm.value) {
+    error.value = 'Les deux mots de passe ne sont pas identiques.';
+    return;
+  }
+  pending.value = true;
+  try {
+    const result = await $fetch<{ loginPath: string | null; email: string }>('/api/auth/invitation', {
+      method: 'POST',
+      body: { token: token.value, password: password.value },
+    });
+    password.value = '';
+    confirm.value = '';
+    state.value = 'done';
+    if (result.loginPath) await navigateTo(result.loginPath, { external: true, replace: true });
+  } catch (e) {
+    error.value = apiErrorMessage(e, 'Le mot de passe n’a pas pu être enregistré. Vérifiez votre réseau et réessayez.');
+  } finally {
+    pending.value = false;
+  }
+}
+</script>
+
+<template>
+  <main class="grid min-h-dvh place-items-center bg-brume px-5 py-10">
+    <div class="w-full max-w-md">
+      <div class="mb-8 flex items-center justify-center gap-3">
+        <AppLogo :with-name="false" />
+        <span class="leading-tight">
+          <span class="block font-display font-semibold">Pariso Tech</span>
+          <span class="block text-sm text-ardoise">Back office</span>
+        </span>
+      </div>
+
+      <div class="rounded-2xl border border-trait bg-surface p-7 shadow-[0_12px_32px_-12px_rgb(10_26_51/0.18)] sm:p-9">
+        <p v-if="state === 'loading'" class="text-ardoise" role="status">Vérification du lien…</p>
+
+        <div v-else-if="state === 'invalid'" role="alert">
+          <CircleAlert class="size-8 text-erreur" :stroke-width="1.75" aria-hidden="true" />
+          <h1 class="mt-4 text-2xl">Ce lien ne marche plus</h1>
+          <p class="mt-2 text-ardoise">
+            Il a déjà servi, ou ses 48 heures sont passées. Demandez une nouvelle invitation à la personne qui
+            gère le back office.
+          </p>
+        </div>
+
+        <p v-else-if="state === 'done'" role="status" class="font-medium">
+          Mot de passe enregistré. Ouverture de la page de connexion…
+        </p>
+
+        <form v-else class="space-y-5" @submit.prevent="submit">
+          <div>
+            <h1 class="text-2xl">Bienvenue{{ name ? `, ${name}` : '' }}</h1>
+            <p class="mt-2 text-ardoise">
+              Choisissez votre mot de passe. Ensuite, à la première connexion, vous activerez le code à 6 chiffres
+              sur votre téléphone.
+            </p>
+          </div>
+          <div>
+            <label for="invitation-email" class="block font-medium">Adresse e-mail</label>
+            <input
+              id="invitation-email"
+              :value="email"
+              type="email"
+              autocomplete="username"
+              readonly
+              class="champ mt-2 bg-brume"
+            />
+          </div>
+          <div>
+            <label for="invitation-mdp" class="block font-medium">Mot de passe</label>
+            <p id="invitation-mdp-aide" class="mt-1 text-sm text-ardoise">
+              Au moins {{ MIN }} caractères. Une phrase facile à retenir convient bien.
+            </p>
+            <AdminPasswordInput
+              id="invitation-mdp"
+              v-model="password"
+              autocomplete="new-password"
+              :minlength="MIN"
+              describedby="invitation-mdp-aide"
+              class="mt-2"
+            />
+          </div>
+          <div>
+            <label for="invitation-confirmation" class="block font-medium">Confirmer le mot de passe</label>
+            <AdminPasswordInput id="invitation-confirmation" v-model="confirm" autocomplete="new-password" class="mt-2" />
+          </div>
+          <p v-if="error" role="alert" class="font-medium text-erreur">{{ error }}</p>
+          <AppButton type="submit" class="w-full disabled:opacity-40" :disabled="pending">
+            {{ pending ? 'Enregistrement…' : 'Enregistrer mon mot de passe' }}
+          </AppButton>
+        </form>
+      </div>
+    </div>
+  </main>
+</template>

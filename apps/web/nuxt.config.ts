@@ -212,6 +212,11 @@ export default defineNuxtConfig({
       'espace-contenus-type-id': false,
       'espace-images': false,
       'espace-coordonnees': false,
+      'espace-parametres': false,
+      'espace-administrateurs': false,
+      'espace-journal': false,
+      // Lien de l'e-mail d'invitation au back office : en français seulement.
+      invitation: false,
     },
   },
 });

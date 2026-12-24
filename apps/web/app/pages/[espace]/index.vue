@@ -24,14 +24,21 @@ async function loadSummary() {
   }
 }
 
+/** Le tableau de bord ne montre que les rubriques cochées par le propriétaire. */
+const canRequests = computed(() => admin.can('requests'));
+const canSlots = computed(() => admin.can('slots'));
+const canReviews = computed(() => admin.can('reviews'));
+
 onMounted(async () => {
   try {
     const [requests, slots] = await Promise.all([
-      api<Page<AdminRequestSummary>>('/admin/requests', { query: { status: 'NEW', limit: 6 } }),
-      api<AdminSlot[]>('/admin/demo-slots', { query: { days: 14 } }),
-      loadSummary(),
+      canRequests.value
+        ? api<Page<AdminRequestSummary>>('/admin/requests', { query: { status: 'NEW', limit: 6 } })
+        : null,
+      canSlots.value ? api<AdminSlot[]>('/admin/demo-slots', { query: { days: 14 } }) : [],
+      canRequests.value ? loadSummary() : null,
     ]);
-    latest.value = requests.items;
+    latest.value = requests?.items ?? [];
     const now = Date.now();
     demos.value = slots.filter(
       (s) => s.appointment?.status === 'BOOKED' && new Date(s.endsAt).getTime() > now,
@@ -40,12 +47,12 @@ onMounted(async () => {
     error.value = apiErrorMessage(e, 'Le tableau de bord n’a pas pu être chargé.');
   }
 });
-watch(days, loadSummary);
+watch(days, () => canRequests.value && loadSummary());
 
 /** Raccourcis « À faire » : ce qui attend une action, en un coup d'œil. */
 const todo = computed(() => {
   const next = demos.value[0];
-  return [
+  const tiles = [
     {
       key: 'requests',
       icon: Inbox,
@@ -75,7 +82,21 @@ const todo = computed(() => {
       to: `${base.value}/creneaux`,
     },
   ];
+  const allowed = { requests: canRequests.value, reviews: canReviews.value, demo: canSlots.value };
+  return tiles.filter((tile) => allowed[tile.key as keyof typeof allowed]);
 });
+
+/** Sans rubrique de suivi : raccourcis vers les rubriques ouvertes. */
+const shortcuts = computed(() =>
+  [
+    { needs: 'home', label: 'Page d’accueil', to: `${base.value}/accueil` },
+    { needs: 'content', label: 'Contenus', to: `${base.value}/contenus` },
+    { needs: 'posts', label: 'Actualités', to: `${base.value}/contenus/actualites` },
+    { needs: 'jobs', label: 'Offres d’emploi', to: `${base.value}/contenus/offres` },
+    { needs: 'media', label: 'Images', to: `${base.value}/images` },
+    { needs: 'settings', label: 'Paramètres', to: `${base.value}/parametres` },
+  ].filter((s) => admin.can(s.needs as Permission)),
+);
 
 /** Évolution par rapport à la période précédente, de même durée. */
 function trend(current: number, previous: number) {
@@ -130,8 +151,11 @@ const byService = computed(() => {
 
 <template>
   <div>
-    <AdminPageHeader title="Tableau de bord" description="Ce qui attend une réponse, et l’activité du site.">
-      <template #actions>
+    <AdminPageHeader
+      title="Tableau de bord"
+      :description="canRequests ? 'Ce qui attend une réponse, et l’activité du site.' : 'Vos rubriques du back office.'"
+    >
+      <template v-if="canRequests" #actions>
         <label for="periode" class="text-[0.9375rem] text-ardoise">Période</label>
         <select id="periode" v-model="days" class="champ w-auto min-w-40">
           <option v-for="p in PERIODS" :key="p" :value="p">{{ p }} derniers jours</option>
@@ -142,9 +166,9 @@ const byService = computed(() => {
     <p v-if="error" role="alert" class="mb-6 rounded-md bg-surface px-4 py-3 font-medium text-erreur">{{ error }}</p>
 
     <!-- À faire -->
-    <section aria-labelledby="titre-a-faire" class="mb-6">
+    <section v-if="todo.length" aria-labelledby="titre-a-faire" class="mb-6">
       <h2 id="titre-a-faire" class="sr-only">À faire</h2>
-      <ul class="grid gap-4 md:grid-cols-3">
+      <ul class="grid gap-4" :class="todo.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'">
         <li v-for="item in todo" :key="item.key">
           <NuxtLink
             :to="item.to"
@@ -178,9 +202,20 @@ const byService = computed(() => {
       </ul>
     </section>
 
+    <section v-else aria-labelledby="titre-rubriques" class="rounded-2xl bg-surface p-6">
+      <h2 id="titre-rubriques" class="text-xl">Bienvenue{{ admin.me?.name ? `, ${admin.me.name}` : '' }}</h2>
+      <p class="mt-1 text-ardoise">Voici les rubriques que le propriétaire vous a ouvertes.</p>
+      <ul v-if="shortcuts.length" class="mt-5 flex flex-wrap gap-3">
+        <li v-for="s in shortcuts" :key="s.to">
+          <AppButton variant="contour" :to="s.to">{{ s.label }}</AppButton>
+        </li>
+      </ul>
+      <p v-else class="mt-4 font-medium">Aucune rubrique pour l’instant. Demandez l’accès au propriétaire du back office.</p>
+    </section>
+
     <!-- À traiter -->
-    <div class="grid gap-6 xl:grid-cols-2">
-      <section class="min-w-0 rounded-2xl bg-surface p-6" aria-labelledby="titre-nouvelles">
+    <div v-if="canRequests || canSlots" class="grid gap-6" :class="canRequests && canSlots ? 'xl:grid-cols-2' : ''">
+      <section v-if="canRequests" class="min-w-0 rounded-2xl bg-surface p-6" aria-labelledby="titre-nouvelles">
         <div class="flex items-baseline justify-between gap-4">
           <h2 id="titre-nouvelles" class="text-xl">Nouvelles demandes</h2>
           <NuxtLink :to="`${base}/demandes`" class="text-[0.9375rem] font-medium underline underline-offset-4">
@@ -203,7 +238,7 @@ const byService = computed(() => {
         <p v-else class="mt-4 text-ardoise">Aucune nouvelle demande. Tout est à jour.</p>
       </section>
 
-      <section class="min-w-0 rounded-2xl bg-surface p-6" aria-labelledby="titre-demos">
+      <section v-if="canSlots" class="min-w-0 rounded-2xl bg-surface p-6" aria-labelledby="titre-demos">
         <div class="flex items-baseline justify-between gap-4">
           <h2 id="titre-demos" class="text-xl">Prochaines démos</h2>
           <NuxtLink :to="`${base}/creneaux`" class="text-[0.9375rem] font-medium underline underline-offset-4">
@@ -233,7 +268,8 @@ const byService = computed(() => {
       </section>
     </div>
 
-    <!-- Activité -->
+    <!-- Activité (chiffres des demandes) -->
+    <template v-if="canRequests">
     <h2 class="mt-12 mb-4 text-2xl">Activité sur {{ days }} jours</h2>
     <template v-if="summary">
       <dl class="grid gap-px overflow-hidden rounded-2xl bg-trait sm:grid-cols-2 xl:grid-cols-4">
@@ -285,5 +321,6 @@ const byService = computed(() => {
       </div>
     </template>
     <p v-else-if="!error" class="text-ardoise" role="status">Chargement des statistiques…</p>
+    </template>
   </div>
 </template>
