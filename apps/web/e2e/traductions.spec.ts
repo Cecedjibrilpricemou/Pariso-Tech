@@ -23,7 +23,29 @@ function phrases(dir: string, found = new Set<string>()) {
   return found;
 }
 
+/** Messages d'erreur de l'API (exceptions et règles des formulaires). */
+function apiMessages(dir: string, found = new Set<string>()) {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) {
+      if (name !== 'generated') apiMessages(path, found);
+    } else if (name.endsWith('.ts') && !name.endsWith('.spec.ts') && name !== 'env.validation.ts') {
+      const source = readFileSync(path, 'utf8');
+      for (const m of source.matchAll(/new \w+Exception\(\s*(['"])((?:(?!\1).)+)\1/g)) found.add(m[2]!);
+      for (const m of source.matchAll(/message: (['"])((?:(?!\1).)+)\1/g)) found.add(m[2]!);
+    }
+  }
+  return found;
+}
+
 test.describe('Back office en anglais', () => {
+  test('chaque message d’erreur de l’API a sa traduction anglaise', ({ isMobile }) => {
+    test.skip(isMobile, 'Vérification des fichiers : une fois suffit.');
+    const english = JSON.parse(readFileSync(join(here, '../i18n/back-office.en.json'), 'utf8')) as Record<string, string>;
+    const missing = [...apiMessages(join(here, '../../api/src'))].filter((p) => !english[p]);
+    expect(missing).toEqual([]);
+  });
+
   test('chaque phrase du back office a sa traduction anglaise', ({ isMobile }) => {
     test.skip(isMobile, 'Vérification des fichiers : une fois suffit.');
     const english = JSON.parse(readFileSync(join(here, '../i18n/back-office.en.json'), 'utf8')) as Record<string, string>;

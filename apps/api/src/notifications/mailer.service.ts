@@ -9,6 +9,8 @@ export interface Mail {
   html: string;
   text: string;
   replyTo?: string;
+  /** Pièces jointes texte, par exemple un fichier calendrier .ics. */
+  attachments?: { filename: string; content: string; contentType: string }[];
 }
 
 /**

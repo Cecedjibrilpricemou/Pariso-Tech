@@ -71,7 +71,36 @@ useHead(() => ({
         description: subheadline.value,
         email: site.contact.email || undefined,
         telephone: site.contact.phone || undefined,
+        // Adresse libre saisie dans le back office ; le pays est toujours la Guinée.
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: site.contact.address || undefined,
+          addressLocality: 'Conakry',
+          addressCountry: 'GN',
+        },
+        areaServed: 'GN',
+        contactPoint: site.contact.phone
+          ? {
+              '@type': 'ContactPoint',
+              contactType: 'customer service',
+              telephone: site.contact.phone,
+              email: site.contact.email || undefined,
+              availableLanguage: ['French', 'English'],
+            }
+          : undefined,
         sameAs: site.socials.map((s) => s.url),
+      }),
+    },
+    {
+      // Nom du site affiché par Google au-dessus des résultats.
+      key: 'ld-site',
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'Pariso Tech',
+        url: `${siteUrl}/`,
+        inLanguage: locale.value,
       }),
     },
   ],

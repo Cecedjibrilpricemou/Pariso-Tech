@@ -128,6 +128,12 @@ export function apiErrorMessage(error: unknown, fallback = 'L’opération n’a
 
   const raw = data?.message;
   const message = typeof raw === 'string' ? raw : Array.isArray(raw) ? raw.filter((m) => typeof m === 'string').join(' ') : '';
+  // Seul message de l'API avec un nombre variable : traduit à part.
+  const wait = /^Trop de tentatives\. Réessayez dans (\d+) minutes?\.$/.exec(message);
+  if (wait) {
+    const n = Number(wait[1]);
+    return trn(n, 'Trop de tentatives. Réessayez dans {n} minute.', 'Trop de tentatives. Réessayez dans {n} minutes.');
+  }
   if (message && !TECHNICAL_MESSAGE.test(message)) return tr(message);
   return tr(STATUS_MESSAGES[code] ?? fallback);
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AdminSlot } from '#shared/types/admin';
-import { CalendarClock, Trash2 } from '@lucide/vue';
+import { BellRing, CalendarClock, Trash2 } from '@lucide/vue';
 
 definePageMeta({ layout: 'admin' });
 useHead({ title: () => tr('Créneaux de démo') });
@@ -150,7 +150,7 @@ const isPast = (slot: AdminSlot) => new Date(slot.endsAt).getTime() < Date.now()
             :class="slot.appointment ? 'border-nuit bg-nuit text-inverse' : 'border-trait'"
           >
             <span class="min-w-0">
-              <span class="block font-medium tabular-nums">{{ formatTime(slot.startsAt) }} à {{ formatTime(slot.endsAt) }}</span>
+              <span class="block font-medium tabular-nums">{{ tr('{from} à {to}', { from: formatTime(slot.startsAt), to: formatTime(slot.endsAt) }) }}</span>
               <NuxtLink
                 v-if="slot.appointment"
                 :to="`${base}/demandes/${slot.appointment.request.id}`"
@@ -158,6 +158,13 @@ const isPast = (slot: AdminSlot) => new Date(slot.endsAt).getTime() < Date.now()
               >
                 {{ slot.appointment.request.fullName }}<template v-if="slot.appointment.status === 'DONE'">{{ tr(', démo faite') }}</template>
               </NuxtLink>
+              <span
+                v-if="slot.appointment?.reminderSentAt && slot.appointment.status === 'BOOKED'"
+                class="mt-0.5 flex items-center gap-1 text-sm text-ardoise-clair"
+              >
+                <BellRing class="size-3.5" :stroke-width="1.75" aria-hidden="true" />
+                {{ tr('Rappel envoyé') }}
+              </span>
               <span v-else class="block text-sm text-ardoise">{{ isPast(slot) ? tr('Passé, non réservé') : tr('Libre') }}</span>
             </span>
             <button

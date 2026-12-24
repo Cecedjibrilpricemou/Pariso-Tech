@@ -519,6 +519,10 @@ model Appointment {
   slotId    String            @unique @db.Uuid
   requestId String            @unique @db.Uuid
   status    AppointmentStatus @default(BOOKED)
+  /// Rappel envoyé au client la veille de la démo.
+  reminderSentAt  DateTime?
+  /// Démo citée dans l'e-mail du matin envoyé à l'équipe.
+  ownerNotifiedAt DateTime?
   createdAt DateTime          @default(now())
   updatedAt DateTime          @updatedAt
 
