@@ -38,6 +38,7 @@ describe('Profil de l’administrateur (e2e)', () => {
         passwordHash: await argon2.hash(password, { type: argon2.argon2id }),
         totpSecret: totp.encrypted,
         totpEnabled: true,
+        role: 'OWNER',
       },
     });
     adminId = admin.id;

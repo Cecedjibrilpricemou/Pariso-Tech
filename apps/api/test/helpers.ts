@@ -44,12 +44,16 @@ export function client(app: INestApplication<App>, sessionToken?: string) {
 export async function signedInAdmin(
   app: INestApplication<App>,
   prisma: PrismaService,
+  options: { role?: 'OWNER' | 'MEMBER'; permissions?: string[] } = {},
 ) {
   const admin = await prisma.admin.create({
     data: {
       email: `e2e-${randomUUID()}@pariso.test`,
       passwordHash: 'non-utilisé',
       totpEnabled: true,
+      // Par défaut propriétaire : les tests existants gardent tous les droits.
+      role: options.role ?? 'OWNER',
+      permissions: options.permissions ?? [],
     },
   });
   const { token } = await app

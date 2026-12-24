@@ -20,9 +20,26 @@ datasource db {
 
 // ─────────────────────────── Administration ───────────────────────────
 
+/// Propriétaire : tous les droits, gestion des comptes et journal.
+/// Membre : seulement les droits cochés par le propriétaire.
+enum AdminRole {
+  OWNER
+  MEMBER
+}
+
 model Admin {
   id                String    @id @default(uuid(7)) @db.Uuid
   email             String    @unique
+  role              AdminRole @default(MEMBER)
+  /// Rubriques autorisées d'un membre (voir src/auth/permissions.ts).
+  permissions       String[]  @default([])
+  /// Compte bloqué par le propriétaire : plus de connexion possible.
+  disabledAt        DateTime?
+  /// Invitation en attente (empreinte SHA-256 du jeton envoyé par e-mail).
+  invitationTokenHash String? @unique
+  invitationExpires DateTime?
+  /// Adresse de connexion donnée après l'acceptation (jamais dans l'e-mail).
+  invitationLoginPath String?
   /// Nom affiché dans le back office.
   name              String?   @db.VarChar(80)
   /// Photo de profil : fichier WebP carré dans les images publiques.

@@ -78,6 +78,18 @@ export class AuthService {
       throw new UnauthorizedException(INVALID_CREDENTIALS);
     }
 
+    if (admin.disabledAt) {
+      await this.audit.log({
+        action: 'auth.login.failed',
+        adminId: admin.id,
+        details: { reason: 'disabled' },
+        ...ip(meta),
+      });
+      throw new UnauthorizedException(
+        'Ce compte est bloqué. Contactez le propriétaire du back office.',
+      );
+    }
+
     const step: MfaStep = admin.totpEnabled ? 'totp' : 'totp_setup';
     const challenge = await this.jwt.signAsync(
       { sub: admin.id, purpose: step } satisfies MfaChallenge,
@@ -177,12 +189,21 @@ export class AuthService {
   async identity(adminId: string) {
     const admin = await this.prisma.admin.findUniqueOrThrow({
       where: { id: adminId },
-      select: { id: true, email: true, name: true, avatarFile: true },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        avatarFile: true,
+        role: true,
+        permissions: true,
+      },
     });
     return {
       id: admin.id,
       email: admin.email,
       name: admin.name,
+      role: admin.role,
+      permissions: admin.permissions,
       avatarUrl: admin.avatarFile
         ? `${UPLOADS_URL_PREFIX}/${admin.avatarFile}`
         : null,

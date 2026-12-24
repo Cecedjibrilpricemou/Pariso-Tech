@@ -62,6 +62,7 @@ describe('Connexion admin (e2e)', () => {
     const admin = await prisma.admin.create({
       data: {
         email,
+        role: 'OWNER',
         passwordHash: await argon2.hash(password, { type: argon2.argon2id }),
       },
     });
@@ -147,7 +148,7 @@ describe('Connexion admin (e2e)', () => {
     await agent
       .get('/api/auth/me')
       .set('X-Forwarded-For', ip)
-      .expect(200, { id: adminId, email, name: null, avatarUrl: null });
+      .expect(200, { id: adminId, email, name: null, avatarUrl: null, role: 'OWNER', permissions: [] });
     const profile = await agent
       .get('/api/admin/profile')
       .set('X-Forwarded-For', ip)
@@ -315,6 +316,6 @@ describe('Connexion admin (e2e)', () => {
       .get('/api/admin/audit-logs?limit=5')
       .set('X-Forwarded-For', ip)
       .expect(200);
-    expect(audit.body[0].action).toBe('admin.session.revoked');
+    expect(audit.body.items[0].action).toBe('admin.session.revoked');
   });
 });

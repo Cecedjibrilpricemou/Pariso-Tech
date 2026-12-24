@@ -17,8 +17,10 @@ import {
   UpdateKeyFigureDto,
 } from './dto/key-figure.dto.js';
 import { CreateServiceDto, UpdateServiceDto } from './dto/service.dto.js';
+import { RequirePermission } from '../auth/permissions.js';
 
 @ApiTags('Contenu : chiffres clés')
+@RequirePermission('content')
 @Controller('admin/key-figures')
 export class KeyFiguresController extends AdminCollectionController({
   create: CreateKeyFigureDto,
@@ -30,6 +32,7 @@ export class KeyFiguresController extends AdminCollectionController({
 }
 
 @ApiTags('Contenu : services')
+@RequirePermission('content')
 @Controller('admin/services')
 export class ServicesController extends AdminCollectionController({
   create: CreateServiceDto,
@@ -41,6 +44,7 @@ export class ServicesController extends AdminCollectionController({
 }
 
 @ApiTags('Contenu : valeurs')
+@RequirePermission('content')
 @Controller('admin/values')
 export class CompanyValuesController extends AdminCollectionController({
   create: CreateCompanyValueDto,
@@ -52,6 +56,7 @@ export class CompanyValuesController extends AdminCollectionController({
 }
 
 @ApiTags('Contenu : FAQ')
+@RequirePermission('content')
 @Controller('admin/faqs')
 export class FaqsController extends AdminCollectionController({
   create: CreateFaqDto,

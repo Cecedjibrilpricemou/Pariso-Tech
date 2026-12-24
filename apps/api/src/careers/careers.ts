@@ -6,6 +6,7 @@ import { CollectionService } from '../common/collection/collection.service.js';
 import { slugFrom } from '../common/collection/slugged.js';
 import { LocalizedTextDto } from '../common/dto/localized-text.dto.js';
 import { LocalizedField, SlugField } from '../common/dto/fields.js';
+import { RequirePermission } from '../auth/permissions.js';
 
 export class CreateJobOfferDto {
   @SlugField()
@@ -59,6 +60,7 @@ export class JobOffersService extends CollectionService<
 }
 
 @ApiTags('Contenu : offres d’emploi')
+@RequirePermission('jobs')
 @Controller('admin/job-offers')
 export class JobOffersController extends AdminCollectionController({
   create: CreateJobOfferDto,
