@@ -33,8 +33,11 @@ test.describe('Mode clair et mode sombre', () => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto(`/${ADMIN_PATH}`);
     const sidebar = page.locator('#menu-admin');
-    await sidebar.getByRole('button', { name: 'Passer en mode sombre' }).click();
+    const toggle = sidebar.getByRole('switch', { name: 'Mode sombre' });
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
+    await toggle.click();
     expect(await isDark(page)).toBe(true);
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
     await expect(sidebar.getByRole('button', { name: 'Se déconnecter' })).toBeVisible();
   });
 });
