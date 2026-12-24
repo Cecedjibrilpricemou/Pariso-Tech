@@ -145,6 +145,11 @@ function route(method, path, query, body) {
       },
     ];
   if (key === 'GET /api/admin/demo-slots') return [200, []];
+  // Ajout d'un contenu : renvoyé avec un identifiant, comme l'API.
+  if (method === 'POST' && /^\/api\/admin\/(services|projects|products|posts|faqs|partners|testimonials|values|jobs|key-figures)$/.test(path)) {
+    state.created = (state.created ?? 0) + 1;
+    return [201, { id: `c${state.created}`, isVisible: true, ...body }];
+  }
   if (method === 'GET' && path.startsWith('/api/admin/')) return [200, EMPTY_PAGE];
 
   return [404, { statusCode: 404, message: `Pas de réponse simulée pour ${key}` }];
