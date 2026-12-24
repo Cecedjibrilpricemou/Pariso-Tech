@@ -5,6 +5,7 @@ import { ChevronLeft, Download, Mail, MessageCircle, Trash2 } from '@lucide/vue'
 definePageMeta({ layout: 'admin' });
 
 const api = useAdminApi();
+const toast = useToast();
 const base = useAdminBase();
 const route = useRoute();
 const admin = useAdminStore();
@@ -31,19 +32,17 @@ async function load() {
 onMounted(load);
 
 // ─── Statut ───
-const statusMessage = ref('');
 async function changeStatus(status: RequestStatus) {
   if (!request.value) return;
   const previous = request.value.status;
   request.value.status = status;
-  statusMessage.value = '';
   try {
     await api(`/admin/requests/${id.value}/status`, { method: 'PATCH', body: { status } });
-    statusMessage.value = `Statut enregistré : ${STATUS_LABELS[status]}.`;
+    toast.success(`Statut enregistré : ${STATUS_LABELS[status]}.`);
     admin.refreshCounts();
   } catch (e) {
     request.value.status = previous;
-    statusMessage.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   }
 }
 
@@ -90,30 +89,25 @@ const fileSize = (bytes: number) =>
 
 // ─── Démo réservée ───
 const confirmCancel = ref(false);
-const appointmentMessage = ref('');
 async function updateAppointment(status: 'DONE' | 'CANCELLED') {
-  appointmentMessage.value = '';
   try {
     await api(`/admin/requests/${id.value}/appointment`, { method: 'PATCH', body: { status } });
     confirmCancel.value = false;
-    appointmentMessage.value =
-      status === 'DONE' ? 'Démo marquée comme faite.' : 'Démo annulée : le créneau est de nouveau libre sur le site.';
+    toast.success(status === 'DONE' ? 'Démo marquée comme faite.' : 'Démo annulée : le créneau est de nouveau libre sur le site.');
     await load();
   } catch (e) {
-    appointmentMessage.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   }
 }
 
 // ─── Notes internes ───
 const note = ref('');
-const noteError = ref('');
 const savingNote = ref(false);
 const deleting = ref<string | null>(null);
 
 async function addNote() {
   if (!note.value.trim() || !request.value) return;
   savingNote.value = true;
-  noteError.value = '';
   try {
     const saved = await api<AdminRequestNote>(`/admin/requests/${id.value}/notes`, {
       method: 'POST',
@@ -122,7 +116,7 @@ async function addNote() {
     request.value.notes.push(saved);
     note.value = '';
   } catch (e) {
-    noteError.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   } finally {
     savingNote.value = false;
   }
@@ -134,7 +128,7 @@ async function deleteNote(noteId: string) {
     await api(`/admin/requests/${id.value}/notes/${noteId}`, { method: 'DELETE' });
     request.value.notes = request.value.notes.filter((n) => n.id !== noteId);
   } catch (e) {
-    noteError.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   } finally {
     deleting.value = null;
   }
@@ -195,7 +189,6 @@ const subject = computed(() => {
           >
             <option v-for="s in REQUEST_STATUSES" :key="s" :value="s">{{ STATUS_LABELS[s] }}</option>
           </select>
-          <p class="mt-2 min-h-6 text-sm text-ardoise" role="status">{{ statusMessage }}</p>
 
           <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
             <AppButton
@@ -284,7 +277,6 @@ const subject = computed(() => {
                 class="champ"
                 placeholder="Appel passé, devis envoyé, prochaine étape…"
               />
-              <p v-if="noteError" role="alert" class="font-medium text-erreur">{{ noteError }}</p>
               <AppButton type="submit" variant="contour" :disabled="savingNote || !note.trim()" class="disabled:opacity-40">
                 {{ savingNote ? 'Enregistrement…' : 'Ajouter la note' }}
               </AppButton>
@@ -315,9 +307,7 @@ const subject = computed(() => {
               </button>
             </div>
             <p v-if="confirmCancel" class="mt-3 text-sm text-ardoise">Le créneau redeviendra libre sur le site. Prévenez le visiteur.</p>
-            <p class="mt-3 text-sm text-ardoise" role="status">{{ appointmentMessage }}</p>
           </section>
-          <p v-else-if="appointmentMessage" class="rounded-xl bg-white p-5 text-[0.9375rem]" role="status">{{ appointmentMessage }}</p>
 
           <section class="rounded-2xl bg-white p-6" aria-labelledby="titre-contact">
             <h2 id="titre-contact" class="text-xl">Coordonnées</h2>

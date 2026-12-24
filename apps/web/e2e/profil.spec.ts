@@ -39,7 +39,7 @@ test.describe('Profil de la personne connectée', () => {
 
     await page.getByLabel('Nom affiché').fill('  Awa Camara ');
     await page.getByRole('button', { name: 'Enregistrer le nom' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Nom enregistré.' })).toBeVisible();
+    await expect(page.locator('[data-toast="success"]')).toContainText('Nom enregistré.');
     expect((await mock.state()).received['PATCH /api/admin/profile']).toEqual({ name: '  Awa Camara ' });
     await expect(sidebar.getByText('Awa Camara')).toBeVisible();
     await expect(page.getByRole('button', { name: /Menu du profil/ })).toContainText('Awa Camara');
@@ -82,7 +82,7 @@ test.describe('Profil de la personne connectée', () => {
     await confirm.fill(randomPassword());
     await section.getByLabel('Chiffre 1 sur 6').fill('123456');
     await section.getByRole('button', { name: 'Changer le mot de passe' }).click();
-    await expect(section.getByRole('alert')).toHaveText('Les deux nouveaux mots de passe ne sont pas identiques.');
+    await expect(page.locator('[data-toast="error"]')).toContainText('Les deux nouveaux mots de passe ne sont pas identiques.');
     expect((await mock.state()).received['PATCH /api/admin/password']).toBeUndefined();
   });
 
@@ -108,6 +108,81 @@ test.describe('Profil de la personne connectée', () => {
   });
 });
 
+test.describe('Déconnexion et toasts', () => {
+  test('se déconnecter demande une confirmation', async ({ page, mock }) => {
+    await mock.login();
+    await page.goto(`/${ADMIN_PATH}`);
+    const trigger = page.getByRole('button', { name: /Menu du profil/ });
+    await trigger.click();
+    await page.locator('[data-menu-profil]').filter({ visible: true }).getByRole('button', { name: 'Se déconnecter' }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Se déconnecter ?' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Annuler' }).click();
+    await expect(dialog).toBeHidden();
+    expect((await mock.state()).loggedIn).toBe(true);
+
+    await trigger.click();
+    await page.locator('[data-menu-profil]').filter({ visible: true }).getByRole('button', { name: 'Se déconnecter' }).click();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    expect((await mock.state()).loggedIn).toBe(true);
+
+    await trigger.click();
+    await page.locator('[data-menu-profil]').filter({ visible: true }).getByRole('button', { name: 'Se déconnecter' }).click();
+    await dialog.getByRole('button', { name: 'Se déconnecter' }).click();
+    await expect(page).toHaveURL(new RegExp(`/${ADMIN_PATH}/connexion`));
+    expect((await mock.state()).loggedIn).toBe(false);
+  });
+
+  test('un enregistrement réussi affiche un toast de validation', async ({ page, mock }) => {
+    await mock.login();
+    await page.goto(`/${ADMIN_PATH}/compte`);
+    await page.getByLabel('Nom affiché').fill('Awa Camara');
+    await page.getByRole('button', { name: 'Enregistrer le nom' }).click();
+    const toast = page.locator('[data-toast="success"]');
+    await expect(toast).toContainText('Nom enregistré.');
+    await toast.getByRole('button', { name: 'Fermer la notification' }).click();
+    await expect(toast).toHaveCount(0);
+  });
+
+  test('serveur injoignable : toast « Connexion impossible »', async ({ page, mock }) => {
+    await mock.login();
+    await page.goto(`/${ADMIN_PATH}/compte`);
+    await page.route('**/api/admin/profile', (route) =>
+      route.request().method() === 'PATCH' ? route.abort('internetdisconnected') : route.fallback(),
+    );
+    await page.getByLabel('Nom affiché').fill('Awa Camara');
+    await page.getByRole('button', { name: 'Enregistrer le nom' }).click();
+    const toast = page.locator('[data-toast="network"]');
+    await expect(toast).toContainText('Connexion impossible');
+    await expect(toast).toContainText('Le serveur ne répond pas.');
+  });
+
+  test('erreur du serveur : message clair, jamais le texte technique', async ({ page, mock }) => {
+    await mock.login();
+    await page.goto(`/${ADMIN_PATH}/compte`);
+    await page.route('**/api/admin/profile', (route) =>
+      route.request().method() === 'PATCH'
+        ? route.fulfill({ status: 500, json: { statusCode: 500, message: 'Internal server error' } })
+        : route.fallback(),
+    );
+    await page.getByLabel('Nom affiché').fill('Awa Camara');
+    await page.getByRole('button', { name: 'Enregistrer le nom' }).click();
+    const toast = page.locator('[data-toast="error"]');
+    await expect(toast).toContainText('Le serveur a rencontré une erreur. Réessayez dans un instant.');
+    await expect(toast).not.toContainText('Internal');
+  });
+
+  test('champ obligatoire vide : un toast nomme le champ', async ({ page, mock }) => {
+    await mock.login();
+    await page.goto(`/${ADMIN_PATH}/compte`);
+    await page.getByRole('button', { name: 'Envoyer le lien de confirmation' }).click();
+    await expect(page.locator('[data-toast="error"]')).toContainText('Le champ « Nouvelle adresse e-mail » est à remplir.');
+    expect((await mock.state()).received['POST /api/admin/profile/email']).toBeUndefined();
+  });
+});
+
 test.describe('Paramètres', () => {
   test('onglet Notifications : adresse des alertes et adresse de réponse', async ({ page, mock }) => {
     await mock.login();
@@ -117,7 +192,7 @@ test.describe('Paramètres', () => {
     await page.getByLabel('Recevoir les nouvelles demandes').fill('equipe@exemple.test');
     await page.getByLabel('Adresse de réponse des clients').fill('reponses@exemple.test');
     await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Enregistré.' })).toBeVisible();
+    await expect(page.locator('[data-toast="success"]')).toContainText('Réglages enregistrés.');
 
     const { received } = await mock.state();
     expect(received['PUT /api/admin/settings/notifications']).toEqual({

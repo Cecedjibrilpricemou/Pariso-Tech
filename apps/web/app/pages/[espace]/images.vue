@@ -6,6 +6,7 @@ definePageMeta({ layout: 'admin' });
 useHead({ title: 'Images' });
 
 const api = useAdminApi();
+const toast = useToast();
 const { pending, errors: uploadErrors, upload } = useMediaUpload();
 const LIMIT = 48;
 const base = useAdminBase();
@@ -21,12 +22,13 @@ const items = ref<AdminMedia[]>([]);
 const page = ref(1);
 const hasMore = ref(false);
 const loaded = ref(false);
-const message = ref('');
-const error = ref('');
 const editing = ref<string | null>(null);
 const altForm = reactive({ fr: '', en: '' });
 const confirmDelete = ref<string | null>(null);
 const dragging = ref(false);
+
+/** Chargement en échec : pas de « Aucune image » trompeur. */
+const loadFailed = ref(false);
 
 async function load(more = false) {
   page.value = more ? page.value + 1 : 1;
@@ -34,8 +36,10 @@ async function load(more = false) {
     const batch = await api<AdminMedia[]>('/admin/media', { query: { page: page.value, limit: LIMIT } });
     items.value = more ? [...items.value, ...batch] : batch;
     hasMore.value = batch.length === LIMIT;
+    loadFailed.value = false;
   } catch (e) {
-    error.value = apiErrorMessage(e, 'Les images n’ont pas pu être chargées.');
+    loadFailed.value = true;
+    toast.error(apiErrorMessage(e, 'Les images n’ont pas pu être chargées.'));
   } finally {
     loaded.value = true;
   }
@@ -43,12 +47,14 @@ async function load(more = false) {
 onMounted(() => load());
 
 async function send(files: FileList | File[]) {
-  message.value = '';
-  error.value = '';
   const added = await upload(files);
   items.value = [...added, ...items.value];
+  if (uploadErrors.value.length) {
+    const n = uploadErrors.value.length;
+    toast.error(n > 1 ? `${n} fichiers n’ont pas été envoyés. Le détail est sous le bouton.` : uploadErrors.value[0]!);
+  }
   if (added.length) {
-    message.value = `${added.length} image${added.length > 1 ? 's' : ''} ajoutée${added.length > 1 ? 's' : ''}. Pensez à les décrire.`;
+    toast.success(`${added.length} image${added.length > 1 ? 's' : ''} ajoutée${added.length > 1 ? 's' : ''}. Pensez à les décrire.`);
   }
 }
 
@@ -74,10 +80,9 @@ async function saveAlt(media: AdminMedia) {
     const saved = await api<AdminMedia>(`/admin/media/${media.id}`, { method: 'PATCH', body: { alt } });
     media.alt = saved.alt;
     editing.value = null;
-    message.value = 'Description enregistrée.';
-    error.value = '';
+    toast.success('Description enregistrée.');
   } catch (e) {
-    error.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   }
 }
 
@@ -85,10 +90,9 @@ async function remove(media: AdminMedia) {
   try {
     await api(`/admin/media/${media.id}`, { method: 'DELETE' });
     items.value = items.value.filter((m) => m.id !== media.id);
-    message.value = 'Image supprimée.';
-    error.value = '';
+    toast.success('Image supprimée.');
   } catch (e) {
-    error.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   } finally {
     confirmDelete.value = null;
   }
@@ -143,8 +147,6 @@ const sizeLabel = (bytes?: number) =>
     <ul v-if="uploadErrors.length" role="alert" class="mb-4 space-y-1 font-medium text-erreur">
       <li v-for="e in uploadErrors" :key="e">{{ e }}</li>
     </ul>
-    <p v-if="error" role="alert" class="mb-4 font-medium text-erreur">{{ error }}</p>
-    <p class="mb-4 min-h-6 text-[0.9375rem]" role="status">{{ message }}</p>
 
     <ul v-if="items.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
       <li v-for="media in items" :key="media.id" class="flex flex-col overflow-hidden rounded-2xl bg-white">
@@ -203,7 +205,7 @@ const sizeLabel = (bytes?: number) =>
       </li>
     </ul>
     <AdminEmptyState
-      v-else-if="loaded && !error"
+      v-else-if="loaded && !loadFailed"
       :icon="Images"
       title="Aucune image pour le moment."
       text="Envoyez vos images avec le bouton ci-dessus : elles pourront ensuite servir sur toutes les pages du site."

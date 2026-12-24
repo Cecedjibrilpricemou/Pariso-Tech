@@ -135,10 +135,22 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
 /** Classes d'un texte masqué visuellement quand le menu est réduit (ordinateur). */
 const whenCollapsed = (classes: string) => (collapsed.value ? classes : '');
 
-async function logout() {
-  await admin.logout();
-  await navigateTo(`${base.value}/connexion`);
+/** Champ obligatoire vide ou mal rempli : un toast nomme le champ (le navigateur le signale aussi). */
+let invalidShown = 0;
+function onInvalid(event: Event) {
+  const field = event.target as HTMLInputElement;
+  if (!field.closest?.('#contenu-admin') || Date.now() - invalidShown < 400) return;
+  invalidShown = Date.now();
+  const label =
+    (field.id && document.querySelector(`label[for="${CSS.escape(field.id)}"]`)?.textContent?.trim()) ||
+    field.closest('fieldset')?.querySelector('legend')?.textContent?.trim() ||
+    field.getAttribute('aria-label') ||
+    '';
+  const reason = field.validity.valueMissing ? 'est à remplir' : 'n’est pas correctement rempli';
+  useToast().error(label ? `Le champ « ${label} » ${reason}.` : `Un champ ${reason}.`, 'Formulaire incomplet');
 }
+onMounted(() => document.addEventListener('invalid', onInvalid, true));
+onBeforeUnmount(() => document.removeEventListener('invalid', onInvalid, true));
 </script>
 
 <template>
@@ -290,6 +302,9 @@ async function logout() {
         </main>
       </div>
     </div>
+
+    <AdminToaster />
+    <AdminConfirmDialog />
 
     <template #fallback>
       <div class="grid min-h-dvh place-items-center bg-brume text-ardoise" role="status">Chargement…</div>

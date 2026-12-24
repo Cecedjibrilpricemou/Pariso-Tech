@@ -53,6 +53,35 @@ function route(method, path, query, body) {
   // Site public
   if (key === 'GET /api/public/settings')
     return [200, { contact: state.settings.contact ?? {}, whatsapp: {}, socials: {}, images: {} }];
+  if (key === 'GET /api/public/home')
+    return [
+      200,
+      {
+        locale: query.get('locale') === 'en' ? 'en' : 'fr',
+        settings: { contact: state.settings.contact ?? {}, whatsapp: {}, socials: {}, hero: { headline: null, subheadline: null }, images: {} },
+        sections: [{ key: 'products', title: null, subtitle: null }],
+        keyFigures: null,
+        products: [
+          {
+            slug: 'kalan-ecole',
+            kind: 'PLATFORM',
+            name: 'Kalan École',
+            tagline: 'La vie de l’école, des inscriptions aux bulletins.',
+            logo: null,
+            preview: null,
+            websiteUrl: 'https://kalan.exemple.test',
+          },
+        ],
+        services: null,
+        projects: null,
+        testimonials: null,
+        reviews: null,
+        partners: null,
+        values: null,
+        posts: null,
+        faqs: null,
+      },
+    ];
   if (key === 'GET /api/public/request-options')
     return [
       200,

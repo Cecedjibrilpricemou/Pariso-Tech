@@ -5,6 +5,7 @@ definePageMeta({ layout: 'admin' });
 useHead({ title: 'Paramètres' });
 
 const api = useAdminApi();
+const toast = useToast();
 
 const SOCIALS = [
   { key: 'facebook', label: 'Facebook', example: 'https://www.facebook.com/…' },
@@ -36,8 +37,6 @@ const router = useRouter();
 const tab = computed<Tab>({
   get: () => TABS.find((t) => t.key === route.query.onglet)?.key ?? 'coordonnees',
   set: (key) => {
-    message.value = '';
-    errors.value = [];
     void router.replace({ query: { ...route.query, onglet: key === 'coordonnees' ? undefined : key } });
   },
 });
@@ -84,8 +83,7 @@ function legalBody() {
 }
 const loaded = ref(false);
 const saving = ref(false);
-const message = ref('');
-const errors = ref<string[]>([]);
+const errors: string[] = [];
 
 onMounted(async () => {
   try {
@@ -98,7 +96,7 @@ onMounted(async () => {
       form.legal[key] = { fr: settings.legal?.[key]?.fr ?? '', en: settings.legal?.[key]?.en ?? '' };
     }
   } catch (e) {
-    errors.value = [apiErrorMessage(e, 'Les paramètres n’ont pas pu être chargés.')];
+    toast.error(apiErrorMessage(e, 'Les paramètres n’ont pas pu être chargés.'));
   } finally {
     loaded.value = true;
   }
@@ -113,13 +111,12 @@ async function put(key: string, body: Record<string, unknown>, label: string) {
   try {
     await api(`/admin/settings/${key}`, { method: 'PUT', body });
   } catch (e) {
-    errors.value.push(`${label} : ${apiErrorMessage(e)}`);
+    errors.push(`${label} : ${apiErrorMessage(e)}`);
   }
 }
 
 async function save() {
-  message.value = '';
-  errors.value = [];
+  errors.length = 0;
   saving.value = true;
   if (tab.value === 'coordonnees') {
     await Promise.all([
@@ -132,15 +129,14 @@ async function save() {
     try {
       await put('legal', legalBody(), 'Page légale');
     } catch (e) {
-      errors.value.push((e as Error).message);
+      errors.push((e as Error).message);
     }
   } else {
     await put('notifications', filled(form.notifications), 'Notifications');
   }
   saving.value = false;
-  if (!errors.value.length) {
-    message.value = tab.value === 'notifications' ? 'Enregistré.' : 'Enregistré. Le site est à jour d’ici une minute.';
-  }
+  if (errors.length) errors.forEach((error) => toast.error(error));
+  else toast.success(tab.value === 'notifications' ? 'Réglages enregistrés.' : 'Enregistré. Le site est à jour d’ici une minute.');
 }
 </script>
 
@@ -321,10 +317,6 @@ async function save() {
           {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
         </AppButton>
         <AppButton v-if="tab === 'legal'" to="/confidentialite" target="_blank" variant="contour">Voir la page légale</AppButton>
-        <ul v-if="errors.length" role="alert" class="space-y-1 font-medium text-erreur">
-          <li v-for="error in errors" :key="error">{{ error }}</li>
-        </ul>
-        <p v-else class="text-[0.9375rem]" role="status">{{ message }}</p>
       </div>
     </form>
   </div>

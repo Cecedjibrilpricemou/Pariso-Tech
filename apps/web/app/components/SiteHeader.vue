@@ -36,7 +36,7 @@ watch(() => route.fullPath, () => (menuOpen.value = false));
       </nav>
 
       <div class="ml-auto flex items-center gap-6">
-        <LanguageSwitcher class="hidden text-[0.9375rem] text-ardoise lg:inline" />
+        <LanguageSwitcher compact class="hidden text-ardoise lg:inline-flex" />
         <div class="hidden sm:block">
           <AppButton :to="localePath('demande')">{{ t('cta.request') }}</AppButton>
         </div>

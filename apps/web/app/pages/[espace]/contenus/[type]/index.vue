@@ -6,6 +6,7 @@ definePageMeta({ layout: 'admin' });
 
 const route = useRoute();
 const api = useAdminApi();
+const toast = useToast();
 const base = useAdminBase();
 
 const collection = computed(() => collectionFor(route.params.type));
@@ -17,17 +18,19 @@ useHead({ title: () => collection.value?.title ?? 'Rubrique introuvable' });
 
 const items = ref<ContentItem[]>([]);
 const loaded = ref(false);
-const message = ref('');
-const error = ref('');
 const confirmDelete = ref<string | null>(null);
 const busy = ref(false);
+/** Chargement en échec : pas de liste vide trompeuse. */
+const loadFailed = ref(false);
 
 async function load() {
   if (!collection.value) return;
   try {
     items.value = await api<ContentItem[]>(`/admin/${collection.value.endpoint}`);
+    loadFailed.value = false;
   } catch (e) {
-    error.value = apiErrorMessage(e, 'La liste n’a pas pu être chargée.');
+    loadFailed.value = true;
+    toast.error(apiErrorMessage(e, 'La liste n’a pas pu être chargée.'));
   } finally {
     loaded.value = true;
   }
@@ -36,14 +39,14 @@ onMounted(load);
 
 /** Retour du formulaire après une suppression (?supprime=<nom>). */
 const flash = route.query.supprime ? `« ${route.query.supprime} » supprimé.` : '';
-if (flash) message.value = flash;
+onMounted(() => flash && toast.success(flash));
 
 const editPath = (item: ContentItem | 'nouveau') =>
   `${base.value}/contenus/${collection.value!.segment}/${item === 'nouveau' ? 'nouveau' : item.id}`;
 
 function say(text: string, failed = false) {
-  message.value = failed ? '' : text;
-  error.value = failed ? text : '';
+  if (failed) toast.error(text);
+  else toast.success(text);
 }
 
 async function setShown(item: ContentItem, shown: boolean) {
@@ -123,8 +126,6 @@ const summary = computed(() => {
       </template>
     </AdminPageHeader>
 
-    <p v-if="error" role="alert" class="mb-4 font-medium text-erreur">{{ error }}</p>
-    <p class="mb-4 min-h-6 text-[0.9375rem]" role="status">{{ message }}</p>
 
     <div v-if="items.length" class="rounded-2xl bg-white">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-trait px-5 py-3 text-[0.9375rem] text-ardoise">
@@ -221,7 +222,7 @@ const summary = computed(() => {
     </div>
 
     <AdminEmptyState
-      v-else-if="loaded && !error"
+      v-else-if="loaded && !loadFailed"
       :icon="emptyIcon"
       title="Rien pour le moment."
       :text="`Ce qui sera ajouté ici apparaîtra sur le site : ${collection.where.toLowerCase()}`"

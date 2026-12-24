@@ -178,6 +178,7 @@ export class SiteService {
           name: p.name,
           tagline: t(p.tagline),
           logo: publicMedia(p.logo, locale),
+          websiteUrl: p.websiteUrl,
           preview: publicMedia(p.screenshots[0]?.media ?? null, locale),
         })) ?? null,
       services:

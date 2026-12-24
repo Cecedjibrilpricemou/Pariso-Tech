@@ -7,6 +7,7 @@ definePageMeta({ layout: 'admin' });
 
 const route = useRoute();
 const api = useAdminApi();
+const toast = useToast();
 const base = useAdminBase();
 
 const collection = computed(() => collectionFor(route.params.type));
@@ -19,8 +20,6 @@ const initial = ref<FormState | null>(null);
 const snapshot = ref('');
 const status = ref<'loading' | 'ready' | 'missing'>('loading');
 const saving = ref(false);
-const message = ref('');
-const errors = ref<string[]>([]);
 const confirmDelete = ref(false);
 
 const title = computed(() => {
@@ -39,7 +38,6 @@ function fill(source: ContentItem | null) {
 }
 
 async function load() {
-  errors.value = [];
   confirmDelete.value = false;
   if (!collection.value) return;
   if (isNew.value) {
@@ -51,7 +49,7 @@ async function load() {
   try {
     fill(await api<ContentItem>(`/admin/${collection.value.endpoint}/${route.params.id}`));
     status.value = 'ready';
-    message.value = route.query.ajoute ? 'Ajouté. Vous pouvez continuer à le modifier.' : '';
+    if (route.query.ajoute) toast.success('Ajouté. Vous pouvez continuer à le modifier.');
   } catch {
     status.value = 'missing';
   }
@@ -59,18 +57,12 @@ async function load() {
 watch(() => route.params.id, load, { immediate: true });
 
 const dirty = computed(() => status.value === 'ready' && JSON.stringify(state.value) !== snapshot.value);
-// Dès qu'on modifie à nouveau, le dernier message (« Enregistré ») n'est plus vrai.
-watch(dirty, (value) => {
-  if (value) message.value = '';
-});
 
 async function save() {
   const c = collection.value!;
-  message.value = '';
-  errors.value = [];
   const body = payloadFor(c, state.value, initial.value);
   if (!isNew.value && Object.keys(body).length === 0) {
-    message.value = 'Aucune modification à enregistrer.';
+    toast.info('Aucune modification à enregistrer.');
     return;
   }
   saving.value = true;
@@ -81,14 +73,15 @@ async function save() {
       await navigateTo({ path: `${listPath.value}/${saved.id}`, query: { ajoute: '1' } }, { replace: true });
     } else {
       fill(await api<ContentItem>(`/admin/${c.endpoint}/${item.value!.id}`, { method: 'PATCH', body }));
-      message.value = 'Modifications enregistrées. Le site est à jour d’ici une minute.';
+      toast.success('Modifications enregistrées. Le site est à jour d’ici une minute.');
     }
   } catch (e) {
     const status = (e as { statusCode?: number }).statusCode;
-    errors.value =
+    toast.error(
       status === 409
-        ? ['Cette adresse de page est déjà utilisée par un autre élément : choisissez-en une autre.']
-        : [apiErrorMessage(e, 'L’enregistrement a échoué. Réessayez.')];
+        ? 'Cette adresse de page est déjà utilisée par un autre élément : choisissez-en une autre.'
+        : apiErrorMessage(e, 'L’enregistrement a échoué. Réessayez.'),
+    );
   } finally {
     saving.value = false;
   }
@@ -101,7 +94,7 @@ async function remove() {
     snapshot.value = JSON.stringify(state.value);
     await navigateTo({ path: listPath.value, query: { supprime: c.label(item.value!) || 'Élément' } });
   } catch (e) {
-    errors.value = [apiErrorMessage(e)];
+    toast.error(apiErrorMessage(e));
     confirmDelete.value = false;
   }
 }
@@ -284,15 +277,12 @@ const set = (key: string) => (value: unknown) => {
       </div>
 
       <div class="sticky bottom-0 z-10 -mx-5 border-t border-trait bg-brume/95 px-5 py-4 backdrop-blur sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10">
-        <ul v-if="errors.length" role="alert" class="mb-3 space-y-1 font-medium text-erreur">
-          <li v-for="error in errors" :key="error">{{ error }}</li>
-        </ul>
         <div class="flex flex-wrap items-center gap-3">
           <AppButton type="submit" :disabled="saving" class="disabled:opacity-40">
             {{ saving ? 'Enregistrement…' : isNew ? 'Ajouter' : 'Enregistrer' }}
           </AppButton>
           <p class="text-[0.9375rem]" role="status">
-            {{ message || (dirty ? 'Modifications non enregistrées.' : '') }}
+            {{ dirty ? 'Modifications non enregistrées.' : '' }}
           </p>
           <span class="flex-1" />
           <template v-if="!isNew">
