@@ -133,6 +133,7 @@ export class DemoSlotsService {
         appointment: {
           select: {
             status: true,
+            reminderSentAt: true,
             request: {
               select: { id: true, fullName: true, companyName: true },
             },

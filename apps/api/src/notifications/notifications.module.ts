@@ -1,10 +1,11 @@
 import { Global, Module } from '@nestjs/common';
+import { DemoRemindersService } from './demo-reminders.service.js';
 import { MailerService } from './mailer.service.js';
 import { NotificationsService } from './notifications.service.js';
 
 @Global()
 @Module({
-  providers: [MailerService, NotificationsService],
+  providers: [MailerService, NotificationsService, DemoRemindersService],
   exports: [MailerService, NotificationsService],
 })
 export class NotificationsModule {}

@@ -54,6 +54,8 @@ export interface AdminSlot {
   endsAt: string;
   appointment: {
     status: AppointmentStatus;
+    /** Rappel envoyé au client la veille de la démo. */
+    reminderSentAt?: string | null;
     request: { id: string; fullName: string; companyName: string | null };
   } | null;
 }

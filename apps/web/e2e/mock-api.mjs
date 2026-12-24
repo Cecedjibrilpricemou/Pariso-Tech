@@ -46,6 +46,8 @@ const fresh = () => ({
       createdAt: '2026-12-10T09:00:00.000Z',
     },
   ],
+  /** Créneaux de démo du back office (vides sauf si un test en pose). */
+  slots: [],
   /** Corps reçus, par « MÉTHODE /chemin ». */
   received: {},
 });
@@ -70,6 +72,7 @@ function route(method, path, query, body) {
   if (key === 'POST /__test/reset') return [200, (state = fresh(), {})];
   if (key === 'GET /__test/state') return [200, state];
   if (key === 'POST /__test/login') return [200, (state.loggedIn = true, {})];
+  if (key === 'POST /__test/slots') return [200, (state.slots = body ?? [], {})];
   if (key === 'POST /__test/no-codes') return [200, (state.profile.recoveryCodesLeft = 0, {})];
   if (key === 'POST /__test/member') return [200, (Object.assign(state, { role: 'MEMBER', permissions: body?.permissions ?? [] }), {})];
 
@@ -232,7 +235,7 @@ function route(method, path, query, body) {
         requests: { total: 0, byType: {}, byStatus: {}, byService: [], won: 0, lost: 0, winRate: null, conversionRate: null },
       },
     ];
-  if (key === 'GET /api/admin/demo-slots') return [200, []];
+  if (key === 'GET /api/admin/demo-slots') return [200, state.slots];
   if (key === 'GET /api/admin/home-sections') return [200, [{ key: 'services', isVisible: true, title: null, subtitle: null }, { key: 'faq', isVisible: false, title: null, subtitle: null }]];
   // Ajout d'un contenu : renvoyé avec un identifiant, comme l'API.
   if (method === 'POST' && /^\/api\/admin\/(services|projects|products|posts|faqs|partners|testimonials|values|jobs|key-figures)$/.test(path)) {
