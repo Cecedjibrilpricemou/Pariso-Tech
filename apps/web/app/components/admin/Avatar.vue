@@ -26,7 +26,7 @@ const initials = computed(() => {
   />
   <span
     v-else
-    class="grid shrink-0 place-items-center rounded-full bg-nuit font-display font-semibold text-white"
+    class="grid shrink-0 place-items-center rounded-full bg-nuit font-display font-semibold text-inverse"
     :style="{ width: `${props.size}px`, height: `${props.size}px`, fontSize: `${Math.round(props.size * 0.38)}px` }"
     aria-hidden="true"
   >

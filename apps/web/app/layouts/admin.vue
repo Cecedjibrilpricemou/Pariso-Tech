@@ -169,13 +169,13 @@ onBeforeUnmount(() => document.removeEventListener('invalid', onInvalid, true));
     >
       <a
         href="#contenu-admin"
-        class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2"
+        class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2"
       >
         Aller au contenu
       </a>
 
       <!-- Barre du haut (téléphone) -->
-      <div class="sur-fond-sombre flex h-16 items-center justify-between bg-nuit px-5 text-white lg:hidden">
+      <div class="sur-fond-sombre flex h-16 items-center justify-between bg-encre px-5 text-white lg:hidden">
         <AppLogo tone="light" :with-name="false" />
         <span class="ml-auto"><AdminUserMenu /></span>
         <button
@@ -193,7 +193,7 @@ onBeforeUnmount(() => document.removeEventListener('invalid', onInvalid, true));
       <!-- Fond bleu sur toute la hauteur de la page ; le contenu du menu reste visible au défilement. -->
       <aside
         id="menu-admin"
-        class="sur-fond-sombre bg-nuit text-white"
+        class="sur-fond-sombre bg-encre text-white"
         :class="menuOpen ? 'block' : 'hidden lg:block'"
       >
         <div class="lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
@@ -281,7 +281,7 @@ onBeforeUnmount(() => document.removeEventListener('invalid', onInvalid, true));
                     <span class="flex-1" :class="whenCollapsed('lg:sr-only')">{{ link.label }}</span>
                     <span
                       v-if="link.badge"
-                      class="min-w-6 rounded-full bg-action px-1.5 text-center text-sm font-semibold text-nuit"
+                      class="min-w-6 rounded-full bg-action px-1.5 text-center text-sm font-semibold text-encre"
                       :class="whenCollapsed('lg:absolute lg:top-0.5 lg:right-1.5 lg:min-w-5 lg:px-1 lg:text-xs')"
                     >
                       {{ link.badge }}<span class="sr-only"> à traiter</span>
@@ -293,7 +293,11 @@ onBeforeUnmount(() => document.removeEventListener('invalid', onInvalid, true));
           </nav>
 
           <!-- Bas du menu : réglages de la session -->
-          <div class="shrink-0 border-t border-white/10 px-3 py-3">
+          <div class="shrink-0 space-y-0.5 border-t border-white/10 px-3 py-3">
+            <ThemeToggle
+              class="h-11 w-full gap-3 rounded-md px-3 text-ardoise-clair hover:bg-white/10 hover:text-white [&>svg]:size-5"
+              :class="collapsed ? 'lg:justify-center lg:px-0 lg:[&>span]:sr-only' : ''"
+            />
             <button
               type="button"
               class="flex h-11 w-full items-center gap-3 rounded-md px-3 font-medium text-ardoise-clair transition-colors hover:bg-white/10 hover:text-white"

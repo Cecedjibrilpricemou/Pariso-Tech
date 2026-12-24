@@ -20,7 +20,7 @@ const headingId = computed(() => `titre-${props.name}`);
     :id="id"
     :aria-labelledby="headingId"
     class="scroll-mt-20 py-16 lg:py-24"
-    :class="tone === 'brume' ? 'bg-brume' : 'bg-white'"
+    :class="tone === 'brume' ? 'bg-brume' : 'bg-surface'"
   >
     <div class="mx-auto max-w-7xl px-5 sm:px-8">
       <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">

@@ -29,7 +29,7 @@ const playing = ref(false);
 
 <template>
   <div v-if="embed">
-    <div v-if="playing" class="aspect-video overflow-hidden rounded-xl bg-nuit">
+    <div v-if="playing" class="aspect-video overflow-hidden rounded-xl bg-encre">
       <iframe
         :src="embed"
         :title="title"

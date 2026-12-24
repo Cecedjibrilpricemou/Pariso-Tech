@@ -25,7 +25,7 @@ const POINTS = [
 
     <ul class="space-y-8 lg:col-span-5">
       <li v-for="point in POINTS" :key="point.key" class="flex gap-5">
-        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-white text-nuit" aria-hidden="true">
+        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-surface text-nuit" aria-hidden="true">
           <component :is="point.icon" class="size-6" :stroke-width="1.75" />
         </span>
         <div>

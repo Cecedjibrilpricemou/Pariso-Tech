@@ -39,10 +39,10 @@ function remove(index: number) {
     <p v-if="help" class="mt-1 text-sm text-ardoise">{{ help }}</p>
 
     <ol v-if="model.length" class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-      <li v-for="(media, index) in model" :key="media.id" class="overflow-hidden rounded-lg border border-trait bg-white">
+      <li v-for="(media, index) in model" :key="media.id" class="overflow-hidden rounded-lg border border-trait bg-surface">
         <div class="relative aspect-video overflow-hidden bg-brume">
           <img :src="mediaUrl(media) ?? ''" :alt="media.alt?.fr || ''" class="size-full object-contain" loading="lazy" />
-          <span class="absolute top-2 left-2 rounded bg-nuit px-1.5 text-sm font-semibold text-white tabular-nums">
+          <span class="absolute top-2 left-2 rounded bg-encre px-1.5 text-sm font-semibold text-white tabular-nums">
             {{ index + 1 }}
           </span>
         </div>

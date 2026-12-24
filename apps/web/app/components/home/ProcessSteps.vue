@@ -25,7 +25,7 @@ const STEPS = ['listen', 'design', 'build', 'launch'] as const;
         class="grid grid-cols-[auto_1fr] gap-x-5 border-t border-trait py-7 first:border-t-0 first:pt-0 last:pb-0 sm:gap-x-7"
       >
         <span
-          class="grid size-12 place-items-center rounded-full bg-nuit font-display text-lg font-bold text-white"
+          class="grid size-12 place-items-center rounded-full bg-nuit font-display text-lg font-bold text-inverse"
           aria-hidden="true"
         >{{ i + 1 }}</span>
         <div>

@@ -108,7 +108,7 @@ const summary = computed(() => {
 </script>
 
 <template>
-  <div v-if="!collection" class="rounded-2xl bg-white px-5 py-12 text-center">
+  <div v-if="!collection" class="rounded-2xl bg-surface px-5 py-12 text-center">
     <h1 class="text-2xl">Rubrique introuvable</h1>
     <p class="mt-2 text-ardoise">Cette adresse ne correspond à aucun contenu du site.</p>
     <AppButton class="mt-6" variant="contour" :to="`${base}/contenus`">Voir les contenus</AppButton>
@@ -127,7 +127,7 @@ const summary = computed(() => {
     </AdminPageHeader>
 
 
-    <div v-if="items.length" class="rounded-2xl bg-white">
+    <div v-if="items.length" class="rounded-2xl bg-surface">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-trait px-5 py-3 text-[0.9375rem] text-ardoise">
         <span>{{ summary }}</span>
         <span>{{ collection.reorderable ? 'Dans l’ordre d’affichage sur le site' : 'Du plus récent au plus ancien' }}</span>
@@ -226,7 +226,7 @@ const summary = computed(() => {
       :icon="emptyIcon"
       title="Rien pour le moment."
       :text="`Ce qui sera ajouté ici apparaîtra sur le site : ${collection.where.toLowerCase()}`"
-      class="rounded-2xl bg-white"
+      class="rounded-2xl bg-surface"
     >
       <AppButton :to="editPath('nouveau')">Ajouter {{ collection.one }}</AppButton>
     </AdminEmptyState>

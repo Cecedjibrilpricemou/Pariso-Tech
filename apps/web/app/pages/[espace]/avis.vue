@@ -88,7 +88,7 @@ async function remove(review: AdminReview) {
       description="Les avis laissés sur le site n’y apparaissent qu’une fois publiés ici."
     />
 
-    <div role="tablist" aria-label="Avis par état" class="mb-5 flex gap-1 overflow-x-auto rounded-xl bg-white p-1">
+    <div role="tablist" aria-label="Avis par état" class="mb-5 flex gap-1 overflow-x-auto rounded-xl bg-surface p-1">
       <button
         v-for="item in TABS"
         :id="`onglet-${item.status}`"
@@ -98,13 +98,13 @@ async function remove(review: AdminReview) {
         :aria-selected="tab === item.status"
         aria-controls="liste-avis"
         class="flex h-10 shrink-0 items-center gap-2 rounded-lg px-4 font-medium transition-colors duration-150"
-        :class="tab === item.status ? 'bg-nuit text-white' : 'text-ardoise hover:text-nuit'"
+        :class="tab === item.status ? 'bg-nuit text-inverse' : 'text-ardoise hover:text-nuit'"
         @click="tab = item.status"
       >
         {{ item.label }}
         <span
           v-if="item.status === 'PENDING' && admin.counts.pendingReviews"
-          class="min-w-6 rounded-full bg-action px-1.5 text-center text-sm text-nuit"
+          class="min-w-6 rounded-full bg-action px-1.5 text-center text-sm text-encre"
         >
           {{ admin.counts.pendingReviews }}
         </span>
@@ -114,7 +114,7 @@ async function remove(review: AdminReview) {
 
     <div id="liste-avis" role="tabpanel" :aria-labelledby="`onglet-${tab}`">
       <ul v-if="reviews.length" class="space-y-4">
-        <li v-for="review in reviews" :key="review.id" class="rounded-2xl bg-white p-6">
+        <li v-for="review in reviews" :key="review.id" class="rounded-2xl bg-surface p-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
               <span class="font-semibold">{{ review.authorName }}</span>
@@ -159,7 +159,7 @@ async function remove(review: AdminReview) {
         :icon="Star"
         :title="TABS.find((t) => t.status === tab)!.empty"
         :text="TABS.find((t) => t.status === tab)!.emptyText"
-        class="rounded-2xl bg-white"
+        class="rounded-2xl bg-surface"
       />
       <p v-else class="text-ardoise" role="status">Chargement…</p>
 

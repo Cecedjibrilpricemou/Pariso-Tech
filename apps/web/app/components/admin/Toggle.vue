@@ -32,7 +32,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
       aria-hidden="true"
     >
       <span
-        class="absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow-sm transition-transform duration-150 motion-reduce:transition-none"
+        class="absolute top-0.5 left-0.5 size-5 rounded-full bg-surface shadow-sm transition-transform duration-150 motion-reduce:transition-none"
         :class="modelValue ? 'translate-x-5' : ''"
       />
     </span>

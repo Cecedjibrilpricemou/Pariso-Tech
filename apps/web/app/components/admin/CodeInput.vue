@@ -124,7 +124,7 @@ defineExpose({ clear, focus: () => focusBox(0) });
   height: 3.5rem;
   border: 1.5px solid var(--color-trait);
   border-radius: 0.875rem;
-  background-color: var(--color-white);
+  background-color: var(--color-surface);
   color: var(--color-nuit);
   caret-color: var(--color-action);
   text-align: center;

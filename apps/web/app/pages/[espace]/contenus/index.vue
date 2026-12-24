@@ -47,7 +47,7 @@ function countLabel(segment: string) {
       <li v-for="c in sections" :key="c.segment">
         <NuxtLink
           :to="`${base}/contenus/${c.segment}`"
-          class="flex h-full flex-col rounded-2xl border border-transparent bg-white p-6 transition-colors duration-150 hover:border-nuit"
+          class="flex h-full flex-col rounded-2xl border border-transparent bg-surface p-6 transition-colors duration-150 hover:border-nuit"
         >
           <span class="font-display text-lg font-semibold">{{ c.title }}</span>
           <span class="mt-1 flex-1 text-[0.9375rem] text-ardoise">{{ c.where }}</span>

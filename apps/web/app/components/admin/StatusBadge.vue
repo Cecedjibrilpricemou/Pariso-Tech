@@ -8,7 +8,7 @@ const STYLES: Record<RequestStatus, string> = {
   NEW: 'bg-action/20 text-nuit',
   IN_PROGRESS: 'bg-brume text-nuit',
   QUOTE_SENT: 'bg-brume text-nuit',
-  WON: 'bg-nuit text-white',
+  WON: 'bg-nuit text-inverse',
   LOST: 'border border-trait text-ardoise',
 };
 </script>

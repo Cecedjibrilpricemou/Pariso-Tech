@@ -151,11 +151,11 @@ const subject = computed(() => {
       <ChevronLeft class="size-4" aria-hidden="true" /> Demandes
     </NuxtLink>
 
-    <div v-if="notFound" class="rounded-2xl bg-white p-8">
+    <div v-if="notFound" class="rounded-2xl bg-surface p-8">
       <h1 class="text-2xl">Demande introuvable</h1>
       <p class="mt-2 text-ardoise">Elle a peut-être été supprimée, ou l’adresse est incomplète.</p>
     </div>
-    <p v-else-if="error" role="alert" class="rounded-md bg-white px-4 py-3 font-medium text-erreur">{{ error }}</p>
+    <p v-else-if="error" role="alert" class="rounded-md bg-surface px-4 py-3 font-medium text-erreur">{{ error }}</p>
     <p v-else-if="!request" class="text-ardoise" role="status">Chargement…</p>
 
     <template v-else>
@@ -167,7 +167,7 @@ const subject = computed(() => {
           </p>
         </template>
         <template #actions>
-          <span class="rounded-md bg-white px-3 py-2 text-[0.9375rem]">
+          <span class="rounded-md bg-surface px-3 py-2 text-[0.9375rem]">
             Référence <strong class="font-display tracking-wide">{{ request.reference }}</strong>
           </span>
         </template>
@@ -178,7 +178,7 @@ const subject = computed(() => {
         vient en premier ; sur grand écran, il est en haut de la colonne de droite.
       -->
       <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
-        <section class="rounded-2xl bg-white p-6 xl:col-start-2 xl:row-start-1" aria-labelledby="titre-suivi">
+        <section class="rounded-2xl bg-surface p-6 xl:col-start-2 xl:row-start-1" aria-labelledby="titre-suivi">
           <h2 id="titre-suivi" class="text-xl">Suivi</h2>
           <label for="statut" class="mt-4 block font-medium">Statut</label>
           <select
@@ -211,7 +211,7 @@ const subject = computed(() => {
 
         <!-- Colonne principale -->
         <div class="space-y-6 xl:col-start-1 xl:row-span-2 xl:row-start-1">
-          <section class="rounded-2xl bg-white p-6" aria-labelledby="titre-besoin">
+          <section class="rounded-2xl bg-surface p-6" aria-labelledby="titre-besoin">
             <h2 id="titre-besoin" class="text-xl">Besoin</h2>
             <dl class="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
               <div v-if="subject">
@@ -247,7 +247,7 @@ const subject = computed(() => {
             </a>
           </section>
 
-          <section class="rounded-2xl bg-white p-6" aria-labelledby="titre-notes">
+          <section class="rounded-2xl bg-surface p-6" aria-labelledby="titre-notes">
             <h2 id="titre-notes" class="text-xl">Notes internes</h2>
             <p class="mt-1 text-[0.9375rem] text-ardoise">Visibles seulement dans le back office.</p>
             <ol v-if="request.notes.length" class="mt-5 space-y-4">
@@ -287,7 +287,7 @@ const subject = computed(() => {
         <!-- Colonne de droite, sous le suivi -->
         <div class="space-y-6 xl:col-start-2 xl:row-start-2">
 
-          <section v-if="request.appointment" class="rounded-2xl bg-white p-6" aria-labelledby="titre-demo">
+          <section v-if="request.appointment" class="rounded-2xl bg-surface p-6" aria-labelledby="titre-demo">
             <h2 id="titre-demo" class="text-xl">Démo réservée</h2>
             <p class="mt-3 text-lg font-medium first-letter:uppercase">{{ formatDay(request.appointment.slot.startsAt) }}</p>
             <p class="text-ardoise">
@@ -309,7 +309,7 @@ const subject = computed(() => {
             <p v-if="confirmCancel" class="mt-3 text-sm text-ardoise">Le créneau redeviendra libre sur le site. Prévenez le visiteur.</p>
           </section>
 
-          <section class="rounded-2xl bg-white p-6" aria-labelledby="titre-contact">
+          <section class="rounded-2xl bg-surface p-6" aria-labelledby="titre-contact">
             <h2 id="titre-contact" class="text-xl">Coordonnées</h2>
             <dl class="mt-4 space-y-3">
               <div v-if="request.phone">

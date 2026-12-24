@@ -44,7 +44,7 @@ const describedBy = computed(() => (props.help ? `${props.id}-aide` : undefined)
           <span class="rounded bg-brume px-1.5 py-0.5 text-xs font-semibold text-nuit">{{ lang.toUpperCase() }}</span>
           {{ lang === 'fr' ? 'Français' : 'Anglais, facultatif' }}
         </label>
-        <div v-if="markdown && preview" class="prose min-h-32 rounded-lg border border-trait bg-white p-4">
+        <div v-if="markdown && preview" class="prose min-h-32 rounded-lg border border-trait bg-surface p-4">
           <!-- eslint-disable-next-line vue/no-v-html : HTML produit par markdown-it, HTML brut désactivé -->
           <div v-if="model[lang].trim()" v-html="renderMarkdown(model[lang])" />
           <p v-else class="text-ardoise">Rien à afficher.</p>

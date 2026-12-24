@@ -123,14 +123,14 @@ const sizeLabel = (bytes?: number) =>
     </p>
 
     <div
-      class="mb-6 rounded-2xl border-2 border-dashed bg-white px-6 py-8 text-center transition-colors duration-150"
+      class="mb-6 rounded-2xl border-2 border-dashed bg-surface px-6 py-8 text-center transition-colors duration-150"
       :class="dragging ? 'border-nuit bg-brume' : 'border-trait'"
       @dragover.prevent="dragging = true"
       @dragleave="dragging = false"
       @drop.prevent="onDrop"
     >
       <label
-        class="inline-flex h-11 cursor-pointer items-center gap-2 rounded-md bg-action px-5 font-semibold text-nuit hover:bg-action-vif focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-nuit"
+        class="inline-flex h-11 cursor-pointer items-center gap-2 rounded-md bg-action px-5 font-semibold text-encre hover:bg-action-vif focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-nuit"
       >
         <Upload class="size-5" aria-hidden="true" />
         Envoyer des images
@@ -149,8 +149,8 @@ const sizeLabel = (bytes?: number) =>
     </ul>
 
     <ul v-if="items.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-      <li v-for="media in items" :key="media.id" class="flex flex-col overflow-hidden rounded-2xl bg-white">
-        <div class="aspect-[4/3] overflow-hidden border-b border-trait bg-white p-2">
+      <li v-for="media in items" :key="media.id" class="flex flex-col overflow-hidden rounded-2xl bg-surface">
+        <div class="aspect-[4/3] overflow-hidden border-b border-trait bg-surface p-2">
           <img :src="mediaUrl(media) ?? ''" :alt="media.alt?.fr || ''" class="size-full object-contain" loading="lazy" />
         </div>
         <div class="flex flex-1 flex-col p-4">
@@ -209,7 +209,7 @@ const sizeLabel = (bytes?: number) =>
       :icon="Images"
       title="Aucune image pour le moment."
       text="Envoyez vos images avec le bouton ci-dessus : elles pourront ensuite servir sur toutes les pages du site."
-      class="rounded-2xl bg-white"
+      class="rounded-2xl bg-surface"
     />
     <p v-else-if="!loaded" class="text-ardoise" role="status">Chargement…</p>
 

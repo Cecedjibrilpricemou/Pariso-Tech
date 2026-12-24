@@ -45,7 +45,7 @@ usePageSeo({ title: () => t('careers.title'), description: () => t('careers.lead
         </div>
       </div>
 
-      <div class="sur-fond-sombre mt-14 max-w-4xl rounded-bloc bg-nuit p-8 text-white sm:p-10">
+      <div class="sur-fond-sombre mt-14 max-w-4xl rounded-bloc bg-encre p-8 text-white sm:p-10">
         <h2 class="text-2xl sm:text-3xl">{{ t('careers.spontaneousTitle') }}</h2>
         <p class="mt-3 max-w-xl text-white/80">{{ t('careers.spontaneousText') }}</p>
         <AppButton :to="localePath({ name: 'demande', query: { type: 'candidature' } })" class="mt-7">

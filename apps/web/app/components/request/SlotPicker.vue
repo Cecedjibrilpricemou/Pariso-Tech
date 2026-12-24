@@ -68,8 +68,8 @@ const chipClass = (active: boolean) => [
   'relative flex cursor-pointer items-center justify-center rounded-md border px-3 font-medium transition-colors duration-150',
   'has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-nuit',
   active
-    ? 'border-nuit bg-nuit text-white'
-    : 'border-trait bg-white hover:border-nuit',
+    ? 'border-nuit bg-nuit text-inverse'
+    : 'border-trait bg-surface hover:border-nuit',
 ];
 </script>
 

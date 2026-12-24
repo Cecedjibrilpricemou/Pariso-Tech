@@ -16,7 +16,7 @@ watch(() => route.fullPath, () => (menuOpen.value = false));
 </script>
 
 <template>
-  <header class="sticky top-0 z-40 border-b border-trait bg-white/95 backdrop-blur">
+  <header class="sticky top-0 z-40 border-b border-trait bg-surface/95 backdrop-blur">
     <div class="mx-auto flex h-18 max-w-7xl items-center gap-8 px-5 sm:px-8">
       <NuxtLink :to="localePath('/')" :aria-label="t('brand.home')">
         <AppLogo />
@@ -35,8 +35,11 @@ watch(() => route.fullPath, () => (menuOpen.value = false));
         </ul>
       </nav>
 
-      <div class="ml-auto flex items-center gap-6">
-        <LanguageSwitcher compact class="hidden text-ardoise lg:inline-flex" />
+      <div class="ml-auto flex items-center gap-4 lg:gap-6">
+        <div class="flex items-center gap-2 text-ardoise">
+          <LanguageSwitcher compact class="hidden lg:inline-flex" />
+          <ThemeToggle compact />
+        </div>
         <div class="hidden sm:block">
           <AppButton :to="localePath('demande')">{{ t('cta.request') }}</AppButton>
         </div>
@@ -71,7 +74,7 @@ watch(() => route.fullPath, () => (menuOpen.value = false));
     <div
       v-show="menuOpen"
       id="menu-mobile"
-      class="border-t border-trait bg-white px-5 pb-6 sm:px-8 lg:hidden"
+      class="border-t border-trait bg-surface px-5 pb-6 sm:px-8 lg:hidden"
     >
       <nav :aria-label="t('nav.label')">
         <ul class="divide-y divide-trait text-lg font-medium">

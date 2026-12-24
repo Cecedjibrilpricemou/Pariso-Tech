@@ -47,7 +47,7 @@ async function logout() {
     <button
       ref="trigger"
       type="button"
-      class="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 hover:bg-white/10 lg:hover:bg-white/80"
+      class="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 hover:bg-white/10 lg:hover:bg-surface/80"
       :aria-expanded="open"
       aria-haspopup="true"
       :aria-controls="menuId"
@@ -63,7 +63,7 @@ async function logout() {
       v-show="open"
       :id="menuId"
       data-menu-profil
-      class="absolute top-full right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-xl border border-trait bg-white text-nuit shadow-[0_12px_32px_-12px_rgb(10_26_51/0.25)]"
+      class="absolute top-full right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-xl border border-trait bg-surface text-nuit shadow-[0_12px_32px_-12px_rgb(10_26_51/0.25)]"
     >
       <div class="flex items-center gap-3 border-b border-trait p-4">
         <AdminAvatar :name="admin.me.name" :email="admin.me.email" :src="admin.me.avatarUrl" :size="44" />

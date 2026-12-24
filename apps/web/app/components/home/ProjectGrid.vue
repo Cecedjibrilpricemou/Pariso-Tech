@@ -20,7 +20,7 @@ const localePath = useLocalePath();
             class="size-full object-cover"
           />
           <!-- Sans image : le nom du client sur fond bleu nuit, comme l'accueil. -->
-          <div v-else class="flex size-full items-end bg-nuit p-8" aria-hidden="true">
+          <div v-else class="flex size-full items-end bg-encre p-8" aria-hidden="true">
             <span class="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
               {{ project.clientName }}
             </span>

@@ -139,7 +139,7 @@ const byService = computed(() => {
       </template>
     </AdminPageHeader>
 
-    <p v-if="error" role="alert" class="mb-6 rounded-md bg-white px-4 py-3 font-medium text-erreur">{{ error }}</p>
+    <p v-if="error" role="alert" class="mb-6 rounded-md bg-surface px-4 py-3 font-medium text-erreur">{{ error }}</p>
 
     <!-- À faire -->
     <section aria-labelledby="titre-a-faire" class="mb-6">
@@ -148,11 +148,11 @@ const byService = computed(() => {
         <li v-for="item in todo" :key="item.key">
           <NuxtLink
             :to="item.to"
-            class="group flex h-full items-start gap-4 rounded-2xl bg-white p-5 transition-colors duration-150 hover:bg-white/70"
+            class="group flex h-full items-start gap-4 rounded-2xl bg-surface p-5 transition-colors duration-150 hover:bg-surface/70"
           >
             <span
               class="grid size-11 shrink-0 place-items-center rounded-xl"
-              :class="item.count ? 'bg-action text-nuit' : 'bg-brume text-ardoise'"
+              :class="item.count ? 'bg-action text-encre' : 'bg-brume text-ardoise'"
               aria-hidden="true"
             >
               <component :is="item.icon" class="size-5" :stroke-width="1.75" />
@@ -180,7 +180,7 @@ const byService = computed(() => {
 
     <!-- À traiter -->
     <div class="grid gap-6 xl:grid-cols-2">
-      <section class="min-w-0 rounded-2xl bg-white p-6" aria-labelledby="titre-nouvelles">
+      <section class="min-w-0 rounded-2xl bg-surface p-6" aria-labelledby="titre-nouvelles">
         <div class="flex items-baseline justify-between gap-4">
           <h2 id="titre-nouvelles" class="text-xl">Nouvelles demandes</h2>
           <NuxtLink :to="`${base}/demandes`" class="text-[0.9375rem] font-medium underline underline-offset-4">
@@ -203,7 +203,7 @@ const byService = computed(() => {
         <p v-else class="mt-4 text-ardoise">Aucune nouvelle demande. Tout est à jour.</p>
       </section>
 
-      <section class="min-w-0 rounded-2xl bg-white p-6" aria-labelledby="titre-demos">
+      <section class="min-w-0 rounded-2xl bg-surface p-6" aria-labelledby="titre-demos">
         <div class="flex items-baseline justify-between gap-4">
           <h2 id="titre-demos" class="text-xl">Prochaines démos</h2>
           <NuxtLink :to="`${base}/creneaux`" class="text-[0.9375rem] font-medium underline underline-offset-4">
@@ -237,7 +237,7 @@ const byService = computed(() => {
     <h2 class="mt-12 mb-4 text-2xl">Activité sur {{ days }} jours</h2>
     <template v-if="summary">
       <dl class="grid gap-px overflow-hidden rounded-2xl bg-trait sm:grid-cols-2 xl:grid-cols-4">
-        <div v-for="f in figures" :key="f.label" class="bg-white p-6">
+        <div v-for="f in figures" :key="f.label" class="bg-surface p-6">
           <dt class="text-[0.9375rem] text-ardoise">{{ f.label }}</dt>
           <dd class="mt-2 font-display text-4xl font-bold tracking-tight">{{ f.value }}</dd>
           <dd v-if="f.hint" class="mt-1 text-sm text-ardoise">{{ f.hint }}</dd>
@@ -249,11 +249,11 @@ const byService = computed(() => {
       </dl>
 
       <div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section class="rounded-2xl bg-white p-6" aria-labelledby="titre-visites">
+        <section class="rounded-2xl bg-surface p-6" aria-labelledby="titre-visites">
           <h3 id="titre-visites" class="mb-8 text-lg">Visites par jour</h3>
           <AdminVisitsChart :days="summary.visits.byDay" />
         </section>
-        <section class="rounded-2xl bg-white p-6" aria-labelledby="titre-pages">
+        <section class="rounded-2xl bg-surface p-6" aria-labelledby="titre-pages">
           <h3 id="titre-pages" class="text-lg">Pages les plus vues</h3>
           <ol v-if="summary.visits.topPages.length" class="mt-4 space-y-2.5">
             <li v-for="p in summary.visits.topPages" :key="p.path" class="flex justify-between gap-4 text-[0.9375rem]">
@@ -269,7 +269,7 @@ const byService = computed(() => {
         <section v-for="block in [
           { id: 'type', title: 'Demandes par type', rows: byType },
           { id: 'service', title: 'Demandes par service', rows: byService },
-        ]" :key="block.id" class="rounded-2xl bg-white p-6" :aria-labelledby="`titre-${block.id}`">
+        ]" :key="block.id" class="rounded-2xl bg-surface p-6" :aria-labelledby="`titre-${block.id}`">
           <h3 :id="`titre-${block.id}`" class="text-lg">{{ block.title }}</h3>
           <ul v-if="block.rows.length" class="mt-5 space-y-3">
             <li v-for="row in block.rows" :key="row.label" class="grid grid-cols-[9rem_1fr_2.5rem] items-center gap-3 text-[0.9375rem]">

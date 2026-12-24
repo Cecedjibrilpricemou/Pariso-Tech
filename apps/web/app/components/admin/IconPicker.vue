@@ -19,7 +19,7 @@ const choices = computed(() => [
         v-for="choice in choices"
         :key="choice.key"
         class="flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-center text-sm has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-nuit"
-        :class="model === choice.key ? 'border-nuit bg-nuit text-white' : 'border-trait bg-white hover:border-ardoise'"
+        :class="model === choice.key ? 'border-nuit bg-nuit text-inverse' : 'border-trait bg-surface hover:border-ardoise'"
       >
         <input v-model="model" type="radio" :name="id" :value="choice.key" class="sr-only" />
         <component :is="choice.icon" v-if="choice.icon" class="size-6" :stroke-width="1.75" aria-hidden="true" />
