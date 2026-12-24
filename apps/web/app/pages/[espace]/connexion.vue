@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AdminUser } from '~/stores/admin';
-import { ShieldCheck } from '@lucide/vue';
+import { ArrowLeft, Eye, EyeOff, ShieldCheck } from '@lucide/vue';
 
 /**
  * Connexion en deux étapes : mot de passe, puis code à 6 chiffres de
@@ -17,6 +17,7 @@ type Step = 'password' | 'totp' | 'totp_setup';
 const step = ref<Step>('password');
 const email = ref('');
 const password = ref('');
+const showPassword = ref(false);
 const code = ref('');
 const setup = ref<{ qrCode: string; secret: string } | null>(null);
 const error = ref('');
@@ -66,6 +67,7 @@ const submitPassword = () =>
       body: { email: email.value.trim(), password: password.value },
     });
     password.value = '';
+    showPassword.value = false;
     await goTo(next);
   });
 
@@ -91,9 +93,9 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
 </script>
 
 <template>
-  <div class="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-    <!-- Panneau d'accueil (ordinateur) -->
-    <div class="sur-fond-sombre hidden flex-col justify-between gap-10 bg-nuit p-10 text-white lg:flex xl:p-14">
+  <div class="grid min-h-dvh lg:h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:overflow-hidden">
+    <!-- Panneau d'accueil (ordinateur) : tient toujours dans la hauteur de l'écran -->
+    <div class="sur-fond-sombre hidden min-h-0 flex-col gap-8 bg-nuit p-8 text-white lg:flex xl:p-12">
       <div class="flex items-center gap-3">
         <AppLogo tone="light" :with-name="false" />
         <span class="leading-tight">
@@ -102,22 +104,23 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
         </span>
       </div>
 
-      <div>
-        <div class="relative aspect-[4/3] max-w-xl overflow-hidden rounded-bloc">
-          <img
-            src="/images/back-office/connexion-960.webp"
-            srcset="/images/back-office/connexion-640.webp 640w, /images/back-office/connexion-960.webp 960w"
-            sizes="(min-width: 1280px) 576px, 40vw"
-            width="960"
-            height="720"
-            alt=""
-            class="absolute inset-0 size-full object-cover"
-          />
-        </div>
-        <p class="mt-10 max-w-md font-display text-3xl leading-tight font-semibold xl:text-4xl">
-          Les demandes, les contenus et les photos du site, au même endroit.
-        </p>
-      </div>
+      <figure class="relative min-h-0 flex-1 overflow-hidden rounded-bloc">
+        <img
+          src="/images/back-office/connexion-960.webp"
+          srcset="/images/back-office/connexion-640.webp 640w, /images/back-office/connexion-960.webp 960w"
+          sizes="(min-width: 1280px) 576px, 40vw"
+          width="960"
+          height="720"
+          alt=""
+          class="absolute inset-0 size-full object-cover"
+        />
+        <div class="absolute inset-0 bg-linear-to-t from-nuit via-nuit/40 to-transparent" aria-hidden="true" />
+        <figcaption class="absolute inset-x-0 bottom-0 p-7 xl:p-9">
+          <p class="max-w-md font-display text-2xl leading-tight font-semibold xl:text-[2rem]">
+            Les demandes, les contenus et les photos du site, au même endroit.
+          </p>
+        </figcaption>
+      </figure>
 
       <p class="flex items-center gap-3 text-[0.9375rem] text-ardoise-clair">
         <ShieldCheck class="size-5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
@@ -125,7 +128,7 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
       </p>
     </div>
 
-    <div class="grid place-items-center px-5 py-12">
+    <div class="grid place-items-center px-5 py-10 lg:overflow-y-auto">
       <div class="w-full max-w-md">
         <div class="mb-8 flex items-center justify-center gap-3 lg:hidden">
           <AppLogo :with-name="false" />
@@ -135,14 +138,17 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
           </span>
         </div>
 
-        <div class="rounded-2xl bg-white p-7 shadow-[0_1px_2px_rgb(10_26_51/0.06)] sm:p-9">
+        <div class="rounded-2xl border border-trait bg-white p-7 shadow-[0_12px_32px_-12px_rgb(10_26_51/0.18)] sm:p-9">
           <p v-if="notice && step === 'password'" class="mb-6 rounded-md bg-brume px-4 py-3 text-[0.9375rem]" role="status">
             {{ notice }}
           </p>
 
           <!-- Étape 1 -->
           <form v-if="step === 'password'" class="space-y-5" @submit.prevent="submitPassword">
-            <h1 ref="heading" tabindex="-1" class="text-2xl outline-none">Connexion</h1>
+            <div>
+              <h1 ref="heading" tabindex="-1" class="text-2xl outline-none">Connexion</h1>
+              <p class="mt-2 text-ardoise">Accédez à l’espace d’administration du site.</p>
+            </div>
             <div>
               <label for="admin-email" class="block font-medium">Adresse e-mail</label>
               <input
@@ -157,15 +163,28 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
             </div>
             <div>
               <label for="admin-password" class="block font-medium">Mot de passe</label>
-              <input
-                id="admin-password"
-                v-model="password"
-                type="password"
-                autocomplete="current-password"
-                required
-                maxlength="128"
-                class="champ mt-2"
-              />
+              <div class="relative mt-2">
+                <input
+                  id="admin-password"
+                  v-model="password"
+                  :type="showPassword ? 'text' : 'password'"
+                  autocomplete="current-password"
+                  required
+                  maxlength="128"
+                  class="champ pr-12"
+                />
+                <button
+                  type="button"
+                  class="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-md text-ardoise hover:text-nuit"
+                  :aria-label="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                  :aria-pressed="showPassword"
+                  aria-controls="admin-password"
+                  @click="showPassword = !showPassword"
+                >
+                  <EyeOff v-if="showPassword" class="size-5" :stroke-width="1.75" aria-hidden="true" />
+                  <Eye v-else class="size-5" :stroke-width="1.75" aria-hidden="true" />
+                </button>
+              </div>
             </div>
             <p v-if="error" role="alert" class="font-medium text-erreur">{{ error }}</p>
             <AppButton type="submit" class="w-full" :disabled="pending || !email || !password">
@@ -212,6 +231,11 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
             </button>
           </form>
         </div>
+
+        <NuxtLink to="/" class="mt-6 flex items-center justify-center gap-2 text-[0.9375rem] font-medium text-ardoise hover:text-nuit">
+          <ArrowLeft class="size-4" :stroke-width="1.75" aria-hidden="true" />
+          Retour au site
+        </NuxtLink>
       </div>
     </div>
   </div>
