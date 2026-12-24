@@ -11,7 +11,7 @@ test.describe('Connexion au back office', () => {
     void mock;
     await page.goto(`/${ADMIN_PATH}/connexion`);
     await page.getByLabel('Adresse e-mail').fill('admin@exemple.test');
-    await page.getByLabel('Mot de passe').fill(`test-${Math.random().toString(36).slice(2)}`);
+    await page.getByLabel('Mot de passe', { exact: true }).fill(`test-${Math.random().toString(36).slice(2)}`);
     await page.getByRole('button', { name: 'Continuer' }).click();
     await expect(page.getByRole('heading', { name: 'Code de vérification' })).toBeVisible();
   });
@@ -44,4 +44,35 @@ test.describe('Connexion au back office', () => {
     await expect(page.getByRole('heading', { name: 'Tableau de bord', level: 1 })).toBeVisible();
     expect((await mock.state()).received['POST /api/auth/totp']).toEqual({ code: '123456' });
   });
+});
+
+test.describe('Page de connexion', () => {
+  test.beforeEach(async ({ page, mock }) => {
+    void mock;
+    await page.goto(`/${ADMIN_PATH}/connexion`);
+  });
+
+  test('l’œil affiche puis masque le mot de passe', async ({ page }) => {
+    const champ = page.getByLabel('Mot de passe', { exact: true });
+    await champ.fill('un-mot-de-passe');
+    await expect(champ).toHaveAttribute('type', 'password');
+
+    await page.getByRole('button', { name: 'Afficher le mot de passe' }).click();
+    await expect(champ).toHaveAttribute('type', 'text');
+
+    await page.getByRole('button', { name: 'Masquer le mot de passe' }).click();
+    await expect(champ).toHaveAttribute('type', 'password');
+  });
+
+  for (const viewport of [
+    { width: 1366, height: 768 },
+    { width: 1920, height: 900 },
+  ]) {
+    test(`tient sur un seul écran en ${viewport.width} × ${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await expect(page.getByRole('heading', { name: 'Connexion' })).toBeVisible();
+      const hauteur = await page.evaluate(() => document.documentElement.scrollHeight);
+      expect(hauteur).toBeLessThanOrEqual(viewport.height);
+    });
+  }
 });
