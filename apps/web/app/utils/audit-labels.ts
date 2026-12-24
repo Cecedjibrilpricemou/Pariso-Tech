@@ -59,16 +59,26 @@ const VERBS: Record<string, string> = {
   create: 'a ajouté',
   update: 'a modifié',
   delete: 'a supprimé',
-  reorder: 'a changé l’ordre :',
+};
+
+/** Changement d'ordre : « a réordonné les services ». */
+const PLURALS: Record<string, string> = {
+  product: 'les plateformes',
+  service: 'les services',
+  project: 'les réalisations',
+  testimonial: 'les témoignages',
+  partner: 'les partenaires',
+  key_figure: 'les chiffres clés',
+  company_value: 'les valeurs',
+  faq: 'les questions',
 };
 
 /** « a ajouté un service », « s’est connecté »… ; l'action brute si elle est inconnue. */
 export function auditLabel(action: string): string {
-  if (FIXED[action]) return FIXED[action];
+  if (FIXED[action]) return tr(FIXED[action]);
   const [entity, verb] = action.split('.');
-  if (entity && verb && ENTITIES[entity] && VERBS[verb]) {
-    return verb === 'reorder' ? `${VERBS[verb]} ${ENTITIES[entity]!.replace(/^une? /, '')}s` : `${VERBS[verb]} ${ENTITIES[entity]}`;
-  }
+  if (entity && verb === 'reorder' && PLURALS[entity]) return `${tr('a réordonné')} ${tr(PLURALS[entity])}`;
+  if (entity && verb && ENTITIES[entity] && VERBS[verb]) return `${tr(VERBS[verb])} ${tr(ENTITIES[entity])}`;
   return action;
 }
 
@@ -76,9 +86,9 @@ export function auditLabel(action: string): string {
 export function auditDetail(details: Record<string, unknown> | null): string {
   if (!details) return '';
   if (typeof details.email === 'string') return details.email;
-  if (details.reason === 'disabled') return 'compte bloqué';
-  if (details.reason === 'wrong_password') return 'mot de passe incorrect';
-  if (details.reason === 'wrong_totp' || details.reason === 'wrong_totp_setup') return 'code incorrect';
-  if (details.reason === 'unknown_email') return 'adresse inconnue';
+  if (details.reason === 'disabled') return tr('compte bloqué');
+  if (details.reason === 'wrong_password') return tr('mot de passe incorrect');
+  if (details.reason === 'wrong_totp' || details.reason === 'wrong_totp_setup') return tr('code incorrect');
+  if (details.reason === 'unknown_email') return tr('adresse inconnue');
   return '';
 }

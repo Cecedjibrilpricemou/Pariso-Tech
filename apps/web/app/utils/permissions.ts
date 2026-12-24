@@ -32,9 +32,9 @@ export const PERMISSION_GROUPS: { label: string; items: { key: Permission; label
   },
 ];
 
-export const PERMISSION_LABELS = Object.fromEntries(
+export const PERMISSION_LABELS = trRecord(Object.fromEntries(
   PERMISSION_GROUPS.flatMap((g) => g.items.map((i) => [i.key, i.label])),
-) as Record<Permission, string>;
+) as Record<Permission, string>);
 
 /** Choix rapides à l'invitation. */
 export const PERMISSION_PRESETS: { label: string; permissions: Permission[] }[] = [

@@ -13,35 +13,35 @@ export function isValidAdminPath(value: unknown): value is string {
 export const REQUEST_STATUSES = ['NEW', 'IN_PROGRESS', 'QUOTE_SENT', 'WON', 'LOST'] as const;
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
 
-export const STATUS_LABELS: Record<RequestStatus, string> = {
+export const STATUS_LABELS: Record<RequestStatus, string> = trRecord({
   NEW: 'Nouvelle',
   IN_PROGRESS: 'En cours',
   QUOTE_SENT: 'Devis envoyé',
   WON: 'Gagnée',
   LOST: 'Perdue',
-};
+});
 
-export const TYPE_LABELS: Record<string, string> = {
+export const TYPE_LABELS: Record<string, string> = trRecord({
   DEMO: 'Démonstration',
   QUOTE: 'Devis',
   PARTNERSHIP: 'Partenariat',
   SUPPORT: 'Support',
   APPLICATION: 'Candidature',
-};
+});
 
-export const CHANNEL_LABELS: Record<string, string> = {
+export const CHANNEL_LABELS: Record<string, string> = trRecord({
   WHATSAPP: 'WhatsApp',
   EMAIL: 'E-mail',
-};
+});
 
 /** « réponse par WhatsApp », « réponse par e-mail ». */
-export const CHANNEL_PHRASES: Record<string, string> = {
+export const CHANNEL_PHRASES: Record<string, string> = trRecord({
   WHATSAPP: 'par WhatsApp',
   EMAIL: 'par e-mail',
-};
+});
 
 /** Questions guidées (voir le formulaire du site). */
-export const ANSWER_LABELS: Record<string, string> = {
+export const ANSWER_LABELS: Record<string, string> = trRecord({
   organizationSize: 'Taille de l’organisation',
   projectType: 'Type de projet',
   budget: 'Budget',
@@ -51,13 +51,13 @@ export const ANSWER_LABELS: Record<string, string> = {
   urgency: 'Urgence',
   linkedinUrl: 'LinkedIn',
   portfolioUrl: 'Portfolio',
-};
+});
 
 const TIME_ZONE = 'Africa/Conakry';
 
 /** « lun. 21 déc. 2026, 09:00 » en heure de Conakry. */
 export function formatDateTime(value: string | Date, options: Intl.DateTimeFormatOptions = {}) {
-  return new Intl.DateTimeFormat('fr-FR', {
+  return new Intl.DateTimeFormat(boLocale(), {
     timeZone: TIME_ZONE,
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -66,7 +66,7 @@ export function formatDateTime(value: string | Date, options: Intl.DateTimeForma
 }
 
 export function formatDay(value: string | Date) {
-  return new Intl.DateTimeFormat('fr-FR', {
+  return new Intl.DateTimeFormat(boLocale(), {
     timeZone: TIME_ZONE,
     weekday: 'long',
     day: 'numeric',
@@ -75,7 +75,7 @@ export function formatDay(value: string | Date) {
 }
 
 export function formatTime(value: string | Date) {
-  return new Intl.DateTimeFormat('fr-FR', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' }).format(
+  return new Intl.DateTimeFormat(boLocale(), { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' }).format(
     new Date(value),
   );
 }
@@ -83,7 +83,7 @@ export function formatTime(value: string | Date) {
 /** « il y a 3 h », « hier »… pour les listes. */
 export function formatAgo(value: string | Date, now = Date.now()) {
   const minutes = Math.round((now - new Date(value).getTime()) / 60_000);
-  const rtf = new Intl.RelativeTimeFormat('fr-FR', { numeric: 'auto' });
+  const rtf = new Intl.RelativeTimeFormat(boLocale(), { numeric: 'auto' });
   if (minutes < 60) return rtf.format(-Math.max(minutes, 0), 'minute');
   const hours = Math.round(minutes / 60);
   if (hours < 24) return rtf.format(-hours, 'hour');
@@ -122,11 +122,12 @@ export function apiErrorMessage(error: unknown, fallback = 'L’opération n’a
     status?: number;
   };
   const code = statusCode ?? status;
-  if (!code) return error instanceof Error && error.name === 'FetchError' ? NETWORK_ERROR : fallback;
-  if (code >= 500) return SERVER_ERROR;
+  // Traduit si l'anglais est choisi (messages connus du dictionnaire ; sinon le français de l'API).
+  if (!code) return tr(error instanceof Error && error.name === 'FetchError' ? NETWORK_ERROR : fallback);
+  if (code >= 500) return tr(SERVER_ERROR);
 
   const raw = data?.message;
   const message = typeof raw === 'string' ? raw : Array.isArray(raw) ? raw.filter((m) => typeof m === 'string').join(' ') : '';
-  if (message && !TECHNICAL_MESSAGE.test(message)) return message;
-  return STATUS_MESSAGES[code] ?? fallback;
+  if (message && !TECHNICAL_MESSAGE.test(message)) return tr(message);
+  return tr(STATUS_MESSAGES[code] ?? fallback);
 }

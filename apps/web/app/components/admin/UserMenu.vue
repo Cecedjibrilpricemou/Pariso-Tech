@@ -56,7 +56,7 @@ async function logout() {
       <AdminAvatar :name="admin.me.name" :email="admin.me.email" :src="admin.me.avatarUrl" :size="36" class="ring-2 ring-white/40 lg:ring-0" />
       <span class="hidden max-w-48 truncate font-medium sm:block">{{ displayName }}</span>
       <ChevronDown class="size-4 text-ardoise-clair lg:text-ardoise" :stroke-width="2" aria-hidden="true" />
-      <span class="sr-only">Menu du profil</span>
+      <span class="sr-only">{{ tr('Menu du profil') }}</span>
     </button>
 
     <div
@@ -72,27 +72,27 @@ async function logout() {
           <span class="block truncate text-sm text-ardoise">{{ admin.me.email }}</span>
         </span>
       </div>
-      <nav aria-label="Profil" class="p-1.5">
+      <nav :aria-label="tr('Profil')" class="p-1.5">
         <NuxtLink :to="`${base}/compte`" class="flex h-10 items-center gap-3 rounded-md px-3 font-medium hover:bg-brume">
           <UserRound class="size-5 text-ardoise" :stroke-width="1.75" aria-hidden="true" />
-          Mon profil
+          {{ tr('Mon profil') }}
         </NuxtLink>
         <NuxtLink v-if="admin.can('settings')" :to="`${base}/parametres`" class="flex h-10 items-center gap-3 rounded-md px-3 font-medium hover:bg-brume">
           <Settings class="size-5 text-ardoise" :stroke-width="1.75" aria-hidden="true" />
-          Paramètres
+          {{ tr('Paramètres') }}
         </NuxtLink>
         <NuxtLink v-if="admin.isOwner" :to="`${base}/administrateurs`" class="flex h-10 items-center gap-3 rounded-md px-3 font-medium hover:bg-brume">
           <Users class="size-5 text-ardoise" :stroke-width="1.75" aria-hidden="true" />
-          Administrateurs
+          {{ tr('Administrateurs') }}
         </NuxtLink>
         <a href="/" target="_blank" rel="noopener" class="flex h-10 items-center gap-3 rounded-md px-3 font-medium hover:bg-brume">
           <ExternalLink class="size-5 text-ardoise" :stroke-width="1.75" aria-hidden="true" />
-          Voir le site<span class="sr-only"> (nouvel onglet)</span>
+          {{ tr('Voir le site') }}<span class="sr-only">{{ ' ' + tr('(nouvel onglet)') }}</span>
         </a>
         <div class="my-1 border-t border-trait" />
         <button type="button" class="flex h-10 w-full items-center gap-3 rounded-md px-3 font-medium text-erreur hover:bg-brume" @click="logout">
           <LogOut class="size-5" :stroke-width="1.75" aria-hidden="true" />
-          Se déconnecter
+          {{ tr('Se déconnecter') }}
         </button>
       </nav>
     </div>

@@ -28,7 +28,7 @@ onMounted(async () => {
   try {
     Object.assign(photos, await api<Record<Slot, AdminMedia | null>>(props.source));
   } catch (e) {
-    toast.error(apiErrorMessage(e, 'Les photos n’ont pas pu être chargées.'));
+    toast.error(apiErrorMessage(e, tr('Les photos n’ont pas pu être chargées.')));
   } finally {
     loaded.value = true;
   }
@@ -39,7 +39,7 @@ async function save() {
   try {
     const body = Object.fromEntries(props.slots.map(({ slot }) => [slot, photos[slot]?.id ?? null]));
     await api(`/admin/settings/${props.setting}`, { method: 'PUT', body });
-    toast.success('Photos enregistrées. Le site est à jour d’ici une minute.');
+    toast.success(tr('Photos enregistrées. Le site est à jour d’ici une minute.'));
   } catch (e) {
     toast.error(apiErrorMessage(e));
   } finally {
@@ -52,10 +52,9 @@ async function save() {
   <section class="rounded-2xl bg-surface p-6 sm:p-8" :aria-labelledby="id">
     <h2 :id="id" class="scroll-mt-24 text-xl">{{ title }}</h2>
     <p class="mt-1 text-[0.9375rem] text-ardoise">
-      Choisies dans les Images. Sans photo choisie, le site affiche sa photo par défaut.
-      Pensez à décrire chaque photo dans les Images (texte lu aux personnes malvoyantes).
+      {{ tr('Choisies dans les Images. Sans photo choisie, le site affiche sa photo par défaut. Pensez à décrire chaque photo dans les Images (texte lu aux personnes malvoyantes).') }}
     </p>
-    <p v-if="!loaded" class="mt-6 text-ardoise" role="status">Chargement…</p>
+    <p v-if="!loaded" class="mt-6 text-ardoise" role="status">{{ tr('Chargement…') }}</p>
     <form v-else class="mt-6 space-y-8" @submit.prevent="save">
       <div class="grid gap-8 md:grid-cols-3">
         <AdminImageField
@@ -71,7 +70,7 @@ async function save() {
       </div>
       <div class="flex flex-wrap items-center gap-4">
         <AppButton type="submit" :disabled="saving" class="disabled:opacity-40">
-          {{ saving ? 'Enregistrement…' : 'Enregistrer les photos' }}
+          {{ saving ? tr('Enregistrement…') : tr('Enregistrer les photos') }}
         </AppButton>
       </div>
     </form>

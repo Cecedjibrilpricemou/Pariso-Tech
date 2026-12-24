@@ -48,7 +48,7 @@ function onBackdrop(event: MouseEvent) {
       <h2 id="confirmation-titre" class="mt-4 text-xl">{{ pending.title }}</h2>
       <p v-if="pending.message" id="confirmation-texte" class="mt-2 text-ardoise">{{ pending.message }}</p>
       <div class="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <AppButton variant="contour" @click="answer(false)">{{ pending.cancelLabel ?? 'Annuler' }}</AppButton>
+        <AppButton variant="contour" @click="answer(false)">{{ pending.cancelLabel ?? tr('Annuler') }}</AppButton>
         <button
           ref="confirmButton"
           type="button"
@@ -56,7 +56,7 @@ function onBackdrop(event: MouseEvent) {
           :class="pending.danger ? 'bg-erreur hover:opacity-90' : 'bg-nuit hover:bg-nuit-profond'"
           @click="answer(true)"
         >
-          {{ pending.confirmLabel ?? 'Confirmer' }}
+          {{ pending.confirmLabel ?? tr('Confirmer') }}
         </button>
       </div>
     </div>

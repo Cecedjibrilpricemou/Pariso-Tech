@@ -2,7 +2,7 @@
 import type { ContentItem } from '#shared/types/admin';
 
 definePageMeta({ layout: 'admin' });
-useHead({ title: 'Contenus' });
+useHead({ title: () => tr('Contenus') });
 
 const api = useAdminApi();
 const base = useAdminBase();
@@ -26,21 +26,21 @@ onMounted(() => {
 function countLabel(segment: string) {
   const count = counts.value[segment];
   if (count === undefined) return '…';
-  if (count === null) return 'Nombre indisponible';
-  if (!count.total) return 'Vide : le bloc n’apparaît pas sur le site';
+  if (count === null) return tr('Nombre indisponible');
+  if (!count.total) return tr('Vide : le bloc n’apparaît pas sur le site');
   const hidden = count.total - count.shown;
-  return `${count.shown} affiché${count.shown > 1 ? 's' : ''}${hidden ? `, ${hidden} masqué${hidden > 1 ? 's' : ''}` : ''}`;
+  return trn(count.shown, '{n} affiché', '{n} affichés') + (hidden ? trn(hidden, ', {n} masqué', ', {n} masqués') : '');
 }
 </script>
 
 <template>
   <div>
     <AdminPageHeader
-      title="Contenus"
-      description="Ce qui s’affiche sur l’accueil et les pages du site. L’ordre et l’affichage des blocs se règlent dans Page d’accueil."
+      :title="tr('Contenus')"
+      :description="tr('Ce qui s’affiche sur l’accueil et les pages du site. L’ordre et l’affichage des blocs se règlent dans Page d’accueil.')"
     >
       <template v-if="admin.can('home')" #actions>
-        <AppButton variant="contour" :to="`${base}/accueil`">Régler la page d’accueil</AppButton>
+        <AppButton variant="contour" :to="`${base}/accueil`">{{ tr('Régler la page d’accueil') }}</AppButton>
       </template>
     </AdminPageHeader>
 

@@ -31,7 +31,7 @@ async function load(more = false) {
     items.value = more ? [...items.value, ...batch] : batch;
     hasMore.value = batch.length === LIMIT;
   } catch (e) {
-    loadError.value = apiErrorMessage(e, 'La médiathèque n’a pas pu être chargée.');
+    loadError.value = apiErrorMessage(e, tr('La médiathèque n’a pas pu être chargée.'));
   } finally {
     loading.value = false;
   }
@@ -72,11 +72,11 @@ function confirm() {
   open.value = false;
 }
 
-const altOf = (media: AdminMedia) => media.alt?.fr || media.originalName || 'Image sans description';
+const altOf = (media: AdminMedia) => media.alt?.fr || media.originalName || tr('Image sans description');
 const confirmLabel = computed(() => {
   const n = selected.value.length;
-  if (!props.multiple) return 'Choisir cette image';
-  return n > 1 ? `Ajouter ${n} images` : 'Ajouter l’image';
+  if (!props.multiple) return tr('Choisir cette image');
+  return n > 1 ? tr('Ajouter {n} images', { n }) : tr('Ajouter l’image');
 });
 </script>
 
@@ -89,14 +89,14 @@ const confirmLabel = computed(() => {
   >
     <div class="flex max-h-[min(90dvh,52rem)] flex-col">
       <div class="flex items-center justify-between gap-4 border-b border-trait px-6 py-4">
-        <h2 id="titre-mediatheque" class="text-xl">{{ title ?? (multiple ? 'Choisir des images' : 'Choisir une image') }}</h2>
+        <h2 id="titre-mediatheque" class="text-xl">{{ title ?? (multiple ? tr('Choisir des images') : tr('Choisir une image')) }}</h2>
         <button
           type="button"
           class="grid size-10 place-items-center rounded-md text-ardoise hover:bg-brume hover:text-nuit"
           @click="open = false"
         >
           <X class="size-5" aria-hidden="true" />
-          <span class="sr-only">Fermer</span>
+          <span class="sr-only">{{ tr('Fermer') }}</span>
         </button>
       </div>
 
@@ -106,13 +106,13 @@ const confirmLabel = computed(() => {
             class="inline-flex h-11 cursor-pointer items-center gap-2 rounded-md border border-nuit px-4 font-medium focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-nuit hover:bg-brume"
           >
             <Upload class="size-5" aria-hidden="true" />
-            Envoyer {{ multiple ? 'des images' : 'une image' }}
+            {{ multiple ? tr('Envoyer des images') : tr('Envoyer une image') }}
             <input type="file" :accept="MEDIA_ACCEPT" :multiple="multiple" class="sr-only" @change="onFiles" />
           </label>
-          <p class="text-sm text-ardoise">JPEG, PNG, WebP, AVIF, GIF ou SVG, 10 Mo au plus. Converties pour le web.</p>
+          <p class="text-sm text-ardoise">{{ tr('JPEG, PNG, WebP, AVIF, GIF ou SVG, 10 Mo au plus. Converties pour le web.') }}</p>
         </div>
         <p v-if="pending" class="mt-3 text-[0.9375rem]" role="status">
-          Envoi en cours, {{ pending }} image{{ pending > 1 ? 's' : '' }} restante{{ pending > 1 ? 's' : '' }}…
+          {{ trn(pending, 'Envoi en cours, {n} image restante…', 'Envoi en cours, {n} images restantes…') }}
         </p>
         <ul v-if="errors.length" role="alert" class="mt-3 space-y-1 font-medium text-erreur">
           <li v-for="error in errors" :key="error">{{ error }}</li>
@@ -141,20 +141,20 @@ const confirmLabel = computed(() => {
         </ul>
         <p v-else-if="loadError" role="alert" class="mt-6 font-medium text-erreur">{{ loadError }}</p>
         <p v-else-if="!loading" class="mt-6 rounded-xl bg-brume px-5 py-10 text-center text-ardoise">
-          La médiathèque est vide. Envoyez une première image.
+          {{ tr('La médiathèque est vide. Envoyez une première image.') }}
         </p>
-        <p v-else class="mt-6 text-ardoise" role="status">Chargement…</p>
+        <p v-else class="mt-6 text-ardoise" role="status">{{ tr('Chargement…') }}</p>
 
         <div v-if="hasMore" class="mt-5 text-center">
-          <AppButton variant="contour" :disabled="loading" @click="load(true)">Afficher plus d’images</AppButton>
+          <AppButton variant="contour" :disabled="loading" @click="load(true)">{{ tr('Afficher plus d’images') }}</AppButton>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-end gap-3 border-t border-trait px-6 py-4">
         <p v-if="multiple && selected.length" class="mr-auto text-[0.9375rem] text-ardoise" role="status">
-          {{ selected.length }} sélectionnée{{ selected.length > 1 ? 's' : '' }}
+          {{ trn(selected.length, '{n} sélectionnée', '{n} sélectionnées') }}
         </p>
-        <AppButton variant="contour" @click="open = false">Annuler</AppButton>
+        <AppButton variant="contour" @click="open = false">{{ tr('Annuler') }}</AppButton>
         <AppButton :disabled="!selected.length || pending > 0" class="disabled:opacity-40" @click="confirm">
           {{ confirmLabel }}
         </AppButton>

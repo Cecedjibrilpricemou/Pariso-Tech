@@ -3,7 +3,7 @@ import type { AdminRequestSummary, AdminSlot, AnalyticsSummary, Page } from '#sh
 import { ArrowDownRight, ArrowUpRight, CalendarClock, Inbox, Minus, Star } from '@lucide/vue';
 
 definePageMeta({ layout: 'admin' });
-useHead({ title: 'Tableau de bord' });
+useHead({ title: () => tr('Tableau de bord') });
 
 const api = useAdminApi();
 const base = useAdminBase();
@@ -20,7 +20,7 @@ async function loadSummary() {
   try {
     summary.value = await api<AnalyticsSummary>('/admin/analytics/summary', { query: { days: days.value } });
   } catch (e) {
-    error.value = apiErrorMessage(e, 'Les statistiques n’ont pas pu être chargées.');
+    error.value = apiErrorMessage(e, tr('Les statistiques n’ont pas pu être chargées.'));
   }
 }
 
@@ -44,7 +44,7 @@ onMounted(async () => {
       (s) => s.appointment?.status === 'BOOKED' && new Date(s.endsAt).getTime() > now,
     );
   } catch (e) {
-    error.value = apiErrorMessage(e, 'Le tableau de bord n’a pas pu être chargé.');
+    error.value = apiErrorMessage(e, tr('Le tableau de bord n’a pas pu être chargé.'));
   }
 });
 watch(days, () => canRequests.value && loadSummary());
@@ -57,28 +57,28 @@ const todo = computed(() => {
       key: 'requests',
       icon: Inbox,
       count: admin.counts.newRequests,
-      label: admin.counts.newRequests > 1 ? 'nouvelles demandes' : 'nouvelle demande',
-      empty: 'Aucune nouvelle demande',
-      action: 'Répondre',
+      label: admin.counts.newRequests > 1 ? tr('nouvelles demandes') : tr('nouvelle demande'),
+      empty: tr('Aucune nouvelle demande'),
+      action: tr('Répondre'),
       to: { path: `${base.value}/demandes`, query: { statut: 'NEW' } },
     },
     {
       key: 'reviews',
       icon: Star,
       count: admin.counts.pendingReviews,
-      label: 'avis à valider',
-      empty: 'Aucun avis à valider',
-      action: 'Valider',
+      label: tr('avis à valider'),
+      empty: tr('Aucun avis à valider'),
+      action: tr('Valider'),
       to: `${base.value}/avis`,
     },
     {
       key: 'demo',
       icon: CalendarClock,
       count: demos.value.length,
-      label: demos.value.length > 1 ? 'démos réservées' : 'démo réservée',
-      empty: 'Aucune démo réservée',
-      detail: next ? `Prochaine : ${formatDay(next.startsAt)}, ${formatTime(next.startsAt)}` : 'Dans les 14 prochains jours',
-      action: 'Voir les créneaux',
+      label: demos.value.length > 1 ? tr('démos réservées') : tr('démo réservée'),
+      empty: tr('Aucune démo réservée'),
+      detail: next ? tr('Prochaine : {day}, {time}', { day: formatDay(next.startsAt), time: formatTime(next.startsAt) }) : tr('Dans les 14 prochains jours'),
+      action: tr('Voir les créneaux'),
       to: `${base.value}/creneaux`,
     },
   ];
@@ -89,48 +89,48 @@ const todo = computed(() => {
 /** Sans rubrique de suivi : raccourcis vers les rubriques ouvertes. */
 const shortcuts = computed(() =>
   [
-    { needs: 'home', label: 'Page d’accueil', to: `${base.value}/accueil` },
-    { needs: 'content', label: 'Contenus', to: `${base.value}/contenus` },
-    { needs: 'posts', label: 'Actualités', to: `${base.value}/contenus/actualites` },
-    { needs: 'jobs', label: 'Offres d’emploi', to: `${base.value}/contenus/offres` },
-    { needs: 'media', label: 'Images', to: `${base.value}/images` },
-    { needs: 'settings', label: 'Paramètres', to: `${base.value}/parametres` },
+    { needs: 'home', label: tr('Page d’accueil'), to: `${base.value}/accueil` },
+    { needs: 'content', label: tr('Contenus'), to: `${base.value}/contenus` },
+    { needs: 'posts', label: tr('Actualités'), to: `${base.value}/contenus/actualites` },
+    { needs: 'jobs', label: tr('Offres d’emploi'), to: `${base.value}/contenus/offres` },
+    { needs: 'media', label: tr('Images'), to: `${base.value}/images` },
+    { needs: 'settings', label: tr('Paramètres'), to: `${base.value}/parametres` },
   ].filter((s) => admin.can(s.needs as Permission)),
 );
 
 /** Évolution par rapport à la période précédente, de même durée. */
 function trend(current: number, previous: number) {
   const days = summary.value?.period.days ?? 0;
-  const versus = `par rapport aux ${days} jours précédents`;
+  const versus = tr('par rapport aux {n} jours précédents', { n: days });
   if (previous === 0) {
     return current === 0
-      ? { icon: Minus, text: `Stable ${versus}` }
-      : { icon: ArrowUpRight, text: `Aucune sur les ${days} jours précédents` };
+      ? { icon: Minus, text: tr('Stable {versus}', { versus }) }
+      : { icon: ArrowUpRight, text: tr('Aucune sur les {n} jours précédents', { n: days }) };
   }
   const change = Math.round(((current - previous) / previous) * 100);
-  if (change === 0) return { icon: Minus, text: `Stable ${versus}` };
+  if (change === 0) return { icon: Minus, text: tr('Stable {versus}', { versus }) };
   return {
     icon: change > 0 ? ArrowUpRight : ArrowDownRight,
-    text: `${change > 0 ? '+' : '−'}${Math.abs(change).toLocaleString('fr-FR')} % ${versus}`,
+    text: `${change > 0 ? '+' : '−'}${Math.abs(change).toLocaleString(boLocale())} % ${versus}`,
   };
 }
 
 const figures = computed(() => {
   const s = summary.value;
   if (!s) return [];
-  const percent = (v: number | null) => (v === null ? '–' : `${v.toLocaleString('fr-FR')} %`);
+  const percent = (v: number | null) => (v === null ? '–' : `${v.toLocaleString(boLocale())} %`);
   return [
-    { label: 'Visites', value: s.visits.total.toLocaleString('fr-FR'), trend: trend(s.visits.total, s.previous.visits) },
+    { label: tr('Visites'), value: s.visits.total.toLocaleString(boLocale()), trend: trend(s.visits.total, s.previous.visits) },
     {
-      label: 'Demandes reçues',
-      value: s.requests.total.toLocaleString('fr-FR'),
+      label: tr('Demandes reçues'),
+      value: s.requests.total.toLocaleString(boLocale()),
       trend: trend(s.requests.total, s.previous.requests),
     },
-    { label: 'Demandes pour 100 visites', value: percent(s.requests.conversionRate) },
+    { label: tr('Demandes pour 100 visites'), value: percent(s.requests.conversionRate) },
     {
-      label: 'Demandes gagnées',
+      label: tr('Demandes gagnées'),
       value: percent(s.requests.winRate),
-      hint: s.requests.won + s.requests.lost ? `${s.requests.won} sur ${s.requests.won + s.requests.lost} clôturées` : 'Aucune clôturée',
+      hint: s.requests.won + s.requests.lost ? tr('{won} sur {total} clôturées', { won: s.requests.won, total: s.requests.won + s.requests.lost }) : tr('Aucune clôturée'),
     },
   ];
 });
@@ -152,13 +152,13 @@ const byService = computed(() => {
 <template>
   <div>
     <AdminPageHeader
-      title="Tableau de bord"
-      :description="canRequests ? 'Ce qui attend une réponse, et l’activité du site.' : 'Vos rubriques du back office.'"
+      :title="tr('Tableau de bord')"
+      :description="canRequests ? tr('Ce qui attend une réponse, et l’activité du site.') : tr('Vos rubriques du back office.')"
     >
       <template v-if="canRequests" #actions>
-        <label for="periode" class="text-[0.9375rem] text-ardoise">Période</label>
+        <label for="periode" class="text-[0.9375rem] text-ardoise">{{ tr('Période') }}</label>
         <select id="periode" v-model="days" class="champ w-auto min-w-40">
-          <option v-for="p in PERIODS" :key="p" :value="p">{{ p }} derniers jours</option>
+          <option v-for="p in PERIODS" :key="p" :value="p">{{ tr('{n} derniers jours', { n: p }) }}</option>
         </select>
       </template>
     </AdminPageHeader>
@@ -167,7 +167,7 @@ const byService = computed(() => {
 
     <!-- À faire -->
     <section v-if="todo.length" aria-labelledby="titre-a-faire" class="mb-6">
-      <h2 id="titre-a-faire" class="sr-only">À faire</h2>
+      <h2 id="titre-a-faire" class="sr-only">{{ tr('À faire') }}</h2>
       <ul class="grid gap-4" :class="todo.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'">
         <li v-for="item in todo" :key="item.key">
           <NuxtLink
@@ -203,23 +203,23 @@ const byService = computed(() => {
     </section>
 
     <section v-else aria-labelledby="titre-rubriques" class="rounded-2xl bg-surface p-6">
-      <h2 id="titre-rubriques" class="text-xl">Bienvenue{{ admin.me?.name ? `, ${admin.me.name}` : '' }}</h2>
-      <p class="mt-1 text-ardoise">Voici les rubriques que le propriétaire vous a ouvertes.</p>
+      <h2 id="titre-rubriques" class="text-xl">{{ admin.me?.name ? tr('Bienvenue, {name}', { name: admin.me.name }) : tr('Bienvenue') }}</h2>
+      <p class="mt-1 text-ardoise">{{ tr('Voici les rubriques que le propriétaire vous a ouvertes.') }}</p>
       <ul v-if="shortcuts.length" class="mt-5 flex flex-wrap gap-3">
         <li v-for="s in shortcuts" :key="s.to">
           <AppButton variant="contour" :to="s.to">{{ s.label }}</AppButton>
         </li>
       </ul>
-      <p v-else class="mt-4 font-medium">Aucune rubrique pour l’instant. Demandez l’accès au propriétaire du back office.</p>
+      <p v-else class="mt-4 font-medium">{{ tr('Aucune rubrique pour l’instant. Demandez l’accès au propriétaire du back office.') }}</p>
     </section>
 
     <!-- À traiter -->
     <div v-if="canRequests || canSlots" class="grid gap-6" :class="canRequests && canSlots ? 'xl:grid-cols-2' : ''">
       <section v-if="canRequests" class="min-w-0 rounded-2xl bg-surface p-6" aria-labelledby="titre-nouvelles">
         <div class="flex items-baseline justify-between gap-4">
-          <h2 id="titre-nouvelles" class="text-xl">Nouvelles demandes</h2>
+          <h2 id="titre-nouvelles" class="text-xl">{{ tr('Nouvelles demandes') }}</h2>
           <NuxtLink :to="`${base}/demandes`" class="text-[0.9375rem] font-medium underline underline-offset-4">
-            Toutes les demandes
+            {{ tr('Toutes les demandes') }}
           </NuxtLink>
         </div>
         <ul v-if="latest.length" class="mt-4 divide-y divide-trait">
@@ -229,20 +229,20 @@ const byService = computed(() => {
                 <span class="block truncate font-medium group-hover:underline">
                   {{ r.fullName }}<template v-if="r.companyName">, {{ r.companyName }}</template>
                 </span>
-                <span class="block text-sm text-ardoise">{{ TYPE_LABELS[r.type] }}, réponse {{ CHANNEL_PHRASES[r.channel] }}</span>
+                <span class="block text-sm text-ardoise">{{ TYPE_LABELS[r.type] }}{{ tr(', réponse {channel}', { channel: CHANNEL_PHRASES[r.channel] }) }}</span>
               </span>
               <time :datetime="r.createdAt" class="shrink-0 text-sm text-ardoise">{{ formatAgo(r.createdAt) }}</time>
             </NuxtLink>
           </li>
         </ul>
-        <p v-else class="mt-4 text-ardoise">Aucune nouvelle demande. Tout est à jour.</p>
+        <p v-else class="mt-4 text-ardoise">{{ tr('Aucune nouvelle demande. Tout est à jour.') }}</p>
       </section>
 
       <section v-if="canSlots" class="min-w-0 rounded-2xl bg-surface p-6" aria-labelledby="titre-demos">
         <div class="flex items-baseline justify-between gap-4">
-          <h2 id="titre-demos" class="text-xl">Prochaines démos</h2>
+          <h2 id="titre-demos" class="text-xl">{{ tr('Prochaines démos') }}</h2>
           <NuxtLink :to="`${base}/creneaux`" class="text-[0.9375rem] font-medium underline underline-offset-4">
-            Créneaux
+            {{ tr('Créneaux') }}
           </NuxtLink>
         </div>
         <ul v-if="demos.length" class="mt-4 divide-y divide-trait">
@@ -264,13 +264,13 @@ const byService = computed(() => {
             </NuxtLink>
           </li>
         </ul>
-        <p v-else class="mt-4 text-ardoise">Aucune démo réservée dans les 14 prochains jours.</p>
+        <p v-else class="mt-4 text-ardoise">{{ tr('Aucune démo réservée dans les 14 prochains jours.') }}</p>
       </section>
     </div>
 
     <!-- Activité (chiffres des demandes) -->
     <template v-if="canRequests">
-    <h2 class="mt-12 mb-4 text-2xl">Activité sur {{ days }} jours</h2>
+    <h2 class="mt-12 mb-4 text-2xl">{{ tr('Activité sur {n} jours', { n: days }) }}</h2>
     <template v-if="summary">
       <dl class="grid gap-px overflow-hidden rounded-2xl bg-trait sm:grid-cols-2 xl:grid-cols-4">
         <div v-for="f in figures" :key="f.label" class="bg-surface p-6">
@@ -286,25 +286,25 @@ const byService = computed(() => {
 
       <div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section class="rounded-2xl bg-surface p-6" aria-labelledby="titre-visites">
-          <h3 id="titre-visites" class="mb-8 text-lg">Visites par jour</h3>
+          <h3 id="titre-visites" class="mb-8 text-lg">{{ tr('Visites par jour') }}</h3>
           <AdminVisitsChart :days="summary.visits.byDay" />
         </section>
         <section class="rounded-2xl bg-surface p-6" aria-labelledby="titre-pages">
-          <h3 id="titre-pages" class="text-lg">Pages les plus vues</h3>
+          <h3 id="titre-pages" class="text-lg">{{ tr('Pages les plus vues') }}</h3>
           <ol v-if="summary.visits.topPages.length" class="mt-4 space-y-2.5">
             <li v-for="p in summary.visits.topPages" :key="p.path" class="flex justify-between gap-4 text-[0.9375rem]">
               <span class="min-w-0 truncate" :title="p.path">{{ p.path }}</span>
-              <span class="shrink-0 font-medium tabular-nums">{{ p.views.toLocaleString('fr-FR') }}</span>
+              <span class="shrink-0 font-medium tabular-nums">{{ p.views.toLocaleString(boLocale()) }}</span>
             </li>
           </ol>
-          <p v-else class="mt-4 text-ardoise">Pas encore de visite sur cette période.</p>
+          <p v-else class="mt-4 text-ardoise">{{ tr('Pas encore de visite sur cette période.') }}</p>
         </section>
       </div>
 
       <div class="mt-6 grid gap-6 xl:grid-cols-2">
         <section v-for="block in [
-          { id: 'type', title: 'Demandes par type', rows: byType },
-          { id: 'service', title: 'Demandes par service', rows: byService },
+          { id: 'type', title: tr('Demandes par type'), rows: byType },
+          { id: 'service', title: tr('Demandes par service'), rows: byService },
         ]" :key="block.id" class="rounded-2xl bg-surface p-6" :aria-labelledby="`titre-${block.id}`">
           <h3 :id="`titre-${block.id}`" class="text-lg">{{ block.title }}</h3>
           <ul v-if="block.rows.length" class="mt-5 space-y-3">
@@ -316,11 +316,11 @@ const byService = computed(() => {
               <span class="text-right font-medium tabular-nums">{{ row.count }}</span>
             </li>
           </ul>
-          <p v-else class="mt-4 text-ardoise">Aucune demande sur cette période.</p>
+          <p v-else class="mt-4 text-ardoise">{{ tr('Aucune demande sur cette période.') }}</p>
         </section>
       </div>
     </template>
-    <p v-else-if="!error" class="text-ardoise" role="status">Chargement des statistiques…</p>
+    <p v-else-if="!error" class="text-ardoise" role="status">{{ tr('Chargement des statistiques…') }}</p>
     </template>
   </div>
 </template>

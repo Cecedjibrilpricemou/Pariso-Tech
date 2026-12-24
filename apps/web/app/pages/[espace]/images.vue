@@ -3,7 +3,7 @@ import type { AdminMedia } from '#shared/types/admin';
 import { Images, Upload } from '@lucide/vue';
 
 definePageMeta({ layout: 'admin' });
-useHead({ title: 'Images' });
+useHead({ title: () => tr('Images') });
 
 const api = useAdminApi();
 const toast = useToast();
@@ -13,9 +13,9 @@ const base = useAdminBase();
 
 /** Photos d'en-tête des pages intérieures. */
 const PAGE_PHOTOS = [
-  { slot: 'request', label: 'Page « Faire une demande »', help: 'À côté du formulaire. Format paysage conseillé.' },
-  { slot: 'news', label: 'Page « Actualités »', help: 'À droite du titre. Format paysage conseillé.' },
-  { slot: 'careers', label: 'Page « Carrières »', help: 'À droite du titre. Format paysage conseillé.' },
+  { slot: 'request', label: tr('Page « Faire une demande »'), help: tr('À côté du formulaire. Format paysage conseillé.') },
+  { slot: 'news', label: tr('Page « Actualités »'), help: tr('À droite du titre. Format paysage conseillé.') },
+  { slot: 'careers', label: tr('Page « Carrières »'), help: tr('À droite du titre. Format paysage conseillé.') },
 ] as const;
 
 const items = ref<AdminMedia[]>([]);
@@ -39,7 +39,7 @@ async function load(more = false) {
     loadFailed.value = false;
   } catch (e) {
     loadFailed.value = true;
-    toast.error(apiErrorMessage(e, 'Les images n’ont pas pu être chargées.'));
+    toast.error(apiErrorMessage(e, tr('Les images n’ont pas pu être chargées.')));
   } finally {
     loaded.value = true;
   }
@@ -51,10 +51,10 @@ async function send(files: FileList | File[]) {
   items.value = [...added, ...items.value];
   if (uploadErrors.value.length) {
     const n = uploadErrors.value.length;
-    toast.error(n > 1 ? `${n} fichiers n’ont pas été envoyés. Le détail est sous le bouton.` : uploadErrors.value[0]!);
+    toast.error(n > 1 ? tr('{n} fichiers n’ont pas été envoyés. Le détail est sous le bouton.', { n }) : uploadErrors.value[0]!);
   }
   if (added.length) {
-    toast.success(`${added.length} image${added.length > 1 ? 's' : ''} ajoutée${added.length > 1 ? 's' : ''}. Pensez à les décrire.`);
+    toast.success(trn(added.length, '{n} image ajoutée. Pensez à la décrire.', '{n} images ajoutées. Pensez à les décrire.'));
   }
 }
 
@@ -80,7 +80,7 @@ async function saveAlt(media: AdminMedia) {
     const saved = await api<AdminMedia>(`/admin/media/${media.id}`, { method: 'PATCH', body: { alt } });
     media.alt = saved.alt;
     editing.value = null;
-    toast.success('Description enregistrée.');
+    toast.success(tr('Description enregistrée.'));
   } catch (e) {
     toast.error(apiErrorMessage(e));
   }
@@ -90,7 +90,7 @@ async function remove(media: AdminMedia) {
   try {
     await api(`/admin/media/${media.id}`, { method: 'DELETE' });
     items.value = items.value.filter((m) => m.id !== media.id);
-    toast.success('Image supprimée.');
+    toast.success(tr('Image supprimée.'));
   } catch (e) {
     toast.error(apiErrorMessage(e));
   } finally {
@@ -105,21 +105,21 @@ const sizeLabel = (bytes?: number) =>
 <template>
   <div>
     <AdminPageHeader
-      title="Images"
-      description="Toutes les images du site. Chaque image est convertie pour le web en trois tailles ; décrivez-la pour les lecteurs d’écran et Google."
+      :title="tr('Images')"
+      :description="tr('Toutes les images du site. Chaque image est convertie pour le web en trois tailles ; décrivez-la pour les lecteurs d’écran et Google.')"
     />
 
     <AdminPhotoSlots
       id="titre-photos-pages"
       class="mb-8"
-      title="Photos des pages"
+      :title="tr('Photos des pages')"
       setting="page_images"
       source="/admin/page-images"
       :slots="PAGE_PHOTOS"
     />
     <p class="-mt-4 mb-8 text-[0.9375rem] text-ardoise">
-      Les photos de l’accueil se changent dans
-      <NuxtLink :to="`${base}/accueil#titre-photos`" class="font-medium text-nuit underline underline-offset-4">Page d’accueil</NuxtLink>.
+      {{ tr('Les photos de l’accueil se changent dans') }}
+      <NuxtLink :to="`${base}/accueil#titre-photos`" class="font-medium text-nuit underline underline-offset-4">{{ tr('Page d’accueil') }}</NuxtLink>.
     </p>
 
     <div
@@ -133,14 +133,14 @@ const sizeLabel = (bytes?: number) =>
         class="inline-flex h-11 cursor-pointer items-center gap-2 rounded-md bg-action px-5 font-semibold text-encre hover:bg-action-vif focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-nuit"
       >
         <Upload class="size-5" aria-hidden="true" />
-        Envoyer des images
+        {{ tr('Envoyer des images') }}
         <input type="file" :accept="MEDIA_ACCEPT" multiple class="sr-only" @change="onFiles" />
       </label>
       <p class="mt-3 text-[0.9375rem] text-ardoise">
-        Ou déposez-les ici. JPEG, PNG, WebP, AVIF, GIF ou SVG, 10 Mo au plus chacune.
+        {{ tr('Ou déposez-les ici. JPEG, PNG, WebP, AVIF, GIF ou SVG, 10 Mo au plus chacune.') }}
       </p>
       <p v-if="pending" class="mt-3 font-medium" role="status">
-        Envoi en cours, {{ pending }} image{{ pending > 1 ? 's' : '' }} restante{{ pending > 1 ? 's' : '' }}…
+        {{ trn(pending, 'Envoi en cours, {n} image restante…', 'Envoi en cours, {n} images restantes…') }}
       </p>
     </div>
 
@@ -161,34 +161,34 @@ const sizeLabel = (bytes?: number) =>
 
           <form v-if="editing === media.id" class="mt-3 space-y-3" @submit.prevent="saveAlt(media)">
             <div>
-              <label :for="`alt-fr-${media.id}`" class="block text-sm font-medium">Description en français</label>
+              <label :for="`alt-fr-${media.id}`" class="block text-sm font-medium">{{ tr('Description en français') }}</label>
               <input :id="`alt-fr-${media.id}`" v-model="altForm.fr" required maxlength="300" class="champ mt-1" />
             </div>
             <div>
-              <label :for="`alt-en-${media.id}`" class="block text-sm font-medium">En anglais, facultatif</label>
+              <label :for="`alt-en-${media.id}`" class="block text-sm font-medium">{{ tr('En anglais, facultatif') }}</label>
               <input :id="`alt-en-${media.id}`" v-model="altForm.en" maxlength="300" lang="en" class="champ mt-1" />
             </div>
             <div class="flex gap-3">
-              <AppButton type="submit">Enregistrer</AppButton>
-              <AppButton variant="contour" @click="editing = null">Annuler</AppButton>
+              <AppButton type="submit">{{ tr('Enregistrer') }}</AppButton>
+              <AppButton variant="contour" @click="editing = null">{{ tr('Annuler') }}</AppButton>
             </div>
           </form>
           <template v-else>
             <p class="mt-3 flex-1 text-[0.9375rem]" :class="media.alt?.fr ? '' : 'text-ardoise'">
-              {{ media.alt?.fr || 'Pas encore de description.' }}
+              {{ media.alt?.fr || tr('Pas encore de description.') }}
             </p>
             <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
               <button type="button" class="text-[0.9375rem] font-medium underline underline-offset-4" @click="startEdit(media)">
-                {{ media.alt?.fr ? 'Modifier la description' : 'Décrire l’image' }}
+                {{ media.alt?.fr ? tr('Modifier la description') : tr('Décrire l’image') }}
               </button>
               <span class="flex-1" />
               <template v-if="confirmDelete === media.id">
-                <span class="w-full text-sm text-ardoise">Les contenus qui l’utilisent n’auront plus cette image.</span>
+                <span class="w-full text-sm text-ardoise">{{ tr('Les contenus qui l’utilisent n’auront plus cette image.') }}</span>
                 <button type="button" class="font-medium text-erreur underline underline-offset-4" @click="remove(media)">
-                  Supprimer
+                  {{ tr('Supprimer') }}
                 </button>
                 <button type="button" class="font-medium underline underline-offset-4" @click="confirmDelete = null">
-                  Annuler
+                  {{ tr('Annuler') }}
                 </button>
               </template>
               <button
@@ -197,7 +197,7 @@ const sizeLabel = (bytes?: number) =>
                 class="text-[0.9375rem] font-medium text-ardoise underline underline-offset-4 hover:text-nuit"
                 @click="confirmDelete = media.id"
               >
-                Supprimer<span class="sr-only"> l’image {{ media.originalName }}</span>
+                {{ tr('Supprimer') }}<span class="sr-only">{{ ' ' + tr('l’image {name}', { name: media.originalName }) }}</span>
               </button>
             </div>
           </template>
@@ -207,14 +207,14 @@ const sizeLabel = (bytes?: number) =>
     <AdminEmptyState
       v-else-if="loaded && !loadFailed"
       :icon="Images"
-      title="Aucune image pour le moment."
-      text="Envoyez vos images avec le bouton ci-dessus : elles pourront ensuite servir sur toutes les pages du site."
+      :title="tr('Aucune image pour le moment.')"
+      :text="tr('Envoyez vos images avec le bouton ci-dessus : elles pourront ensuite servir sur toutes les pages du site.')"
       class="rounded-2xl bg-surface"
     />
-    <p v-else-if="!loaded" class="text-ardoise" role="status">Chargement…</p>
+    <p v-else-if="!loaded" class="text-ardoise" role="status">{{ tr('Chargement…') }}</p>
 
     <div v-if="hasMore" class="mt-6 text-center">
-      <AppButton variant="contour" @click="load(true)">Afficher plus d’images</AppButton>
+      <AppButton variant="contour" @click="load(true)">{{ tr('Afficher plus d’images') }}</AppButton>
     </div>
   </div>
 </template>

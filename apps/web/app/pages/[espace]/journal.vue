@@ -4,7 +4,7 @@ import { ScrollText } from '@lucide/vue';
 
 /** Journal d'activité : qui a fait quoi dans le back office. Réservé au propriétaire. */
 definePageMeta({ layout: 'admin' });
-useHead({ title: 'Journal d’activité' });
+useHead({ title: () => tr('Journal d’activité') });
 
 const api = useAdminApi();
 const toast = useToast();
@@ -28,7 +28,7 @@ async function load(more = false) {
     total.value = result.total;
     page.value = next;
   } catch (e) {
-    toast.error(apiErrorMessage(e, 'Le journal n’a pas pu être chargé.'));
+    toast.error(apiErrorMessage(e, tr('Le journal n’a pas pu être chargé.')));
   } finally {
     loading.value = false;
   }
@@ -51,24 +51,24 @@ const days = computed(() => {
   }
   return groups;
 });
-const who = (row: AuditLogEntry) => row.admin?.name?.trim() || row.admin?.email || 'Quelqu’un';
+const who = (row: AuditLogEntry) => row.admin?.name?.trim() || row.admin?.email || tr('Quelqu’un');
 </script>
 
 <template>
   <div>
-    <AdminPageHeader title="Journal d’activité" description="Qui a fait quoi dans le back office, et quand. Visible par vous seul.">
+    <AdminPageHeader :title="tr('Journal d’activité')" :description="tr('Qui a fait quoi dans le back office, et quand. Visible par vous seul.')">
       <template #actions>
-        <label for="journal-admin" class="text-[0.9375rem] text-ardoise">Administrateur</label>
+        <label for="journal-admin" class="text-[0.9375rem] text-ardoise">{{ tr('Administrateur') }}</label>
         <select id="journal-admin" v-model="adminId" class="champ w-auto min-w-48">
-          <option value="">Tout le monde</option>
+          <option value="">{{ tr('Tout le monde') }}</option>
           <option v-for="a in accounts" :key="a.id" :value="a.id">{{ a.name?.trim() || a.email }}</option>
         </select>
       </template>
     </AdminPageHeader>
 
-    <p v-if="loading && !items.length" class="text-ardoise" role="status">Chargement…</p>
+    <p v-if="loading && !items.length" class="text-ardoise" role="status">{{ tr('Chargement…') }}</p>
     <div v-else-if="!items.length" class="rounded-2xl bg-surface">
-      <AdminEmptyState :icon="ScrollText" title="Rien pour l’instant" text="Les actions faites dans le back office s’afficheront ici." />
+      <AdminEmptyState :icon="ScrollText" :title="tr('Rien pour l’instant')" :text="tr('Les actions faites dans le back office s’afficheront ici.')" />
     </div>
     <div v-else class="space-y-6">
       <section v-for="group in days" :key="group.day" class="rounded-2xl bg-surface p-5 sm:p-6">
@@ -89,9 +89,9 @@ const who = (row: AuditLogEntry) => row.admin?.name?.trim() || row.admin?.email 
 
       <div class="flex flex-wrap items-center gap-4">
         <AppButton v-if="items.length < total" variant="contour" :disabled="loading" @click="load(true)">
-          {{ loading ? 'Chargement…' : 'Voir plus' }}
+          {{ loading ? tr('Chargement…') : tr('Voir plus') }}
         </AppButton>
-        <p class="text-[0.9375rem] text-ardoise">{{ items.length }} sur {{ total }} actions</p>
+        <p class="text-[0.9375rem] text-ardoise">{{ tr('{shown} sur {total} actions', { shown: items.length, total }) }}</p>
       </div>
     </div>
   </div>

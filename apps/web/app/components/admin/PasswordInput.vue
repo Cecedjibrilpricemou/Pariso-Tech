@@ -26,7 +26,7 @@ const visible = ref(false);
     <button
       type="button"
       class="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-md text-ardoise hover:text-nuit"
-      :aria-label="visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+      :aria-label="visible ? tr('Masquer le mot de passe') : tr('Afficher le mot de passe')"
       :aria-pressed="visible"
       :aria-controls="props.id"
       @click="visible = !visible"

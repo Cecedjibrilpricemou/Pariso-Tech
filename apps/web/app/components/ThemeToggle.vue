@@ -10,7 +10,8 @@ import { Moon, Sun } from '@lucide/vue';
  * l'interrupteur suivent la classe « dark » en CSS (aucun clignotement) ;
  * l'état lu par les lecteurs d'écran est mis à jour au montage.
  */
-const props = withDefaults(defineProps<{ compact?: boolean }>(), { compact: false });
+/** label : texte de l'interrupteur (le back office passe le sien, dans sa langue). */
+const props = withDefaults(defineProps<{ compact?: boolean; label?: string }>(), { compact: false, label: undefined });
 const { t } = useI18n();
 const { theme, toggle } = useTheme();
 const mounted = ref(false);
@@ -38,13 +39,13 @@ const label = computed(() => (isDark.value ? t('theme.toLight') : t('theme.toDar
     type="button"
     role="switch"
     :aria-checked="isDark"
-    :title="label"
+    :title="props.label ?? label"
     data-theme-toggle
     class="inline-flex items-center gap-3 font-medium transition-colors"
     @click="toggle"
   >
     <Moon class="size-[1.15em] shrink-0" :stroke-width="1.75" aria-hidden="true" />
-    <span data-texte class="flex-1 text-left">{{ t('theme.dark') }}</span>
+    <span data-texte class="flex-1 text-left">{{ props.label ?? t('theme.dark') }}</span>
     <!-- Interrupteur : bouton à gauche en mode clair, à droite en mode sombre. -->
     <span
       class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-current/25 transition-colors dark:bg-action"

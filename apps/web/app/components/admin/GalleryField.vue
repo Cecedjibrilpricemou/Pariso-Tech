@@ -15,8 +15,8 @@ function add(list: AdminMedia[]) {
   model.value = [...model.value, ...fresh.slice(0, room)];
   status.value =
     fresh.length > room
-      ? `${room} image${room > 1 ? 's' : ''} ajoutée${room > 1 ? 's' : ''} : ${props.max} au plus.`
-      : `${fresh.length} image${fresh.length > 1 ? 's' : ''} ajoutée${fresh.length > 1 ? 's' : ''}.`;
+      ? trn(room, '{n} image ajoutée : {max} au plus.', '{n} images ajoutées : {max} au plus.', { max: props.max })
+      : trn(fresh.length, '{n} image ajoutée.', '{n} images ajoutées.');
 }
 
 function move(index: number, step: -1 | 1) {
@@ -24,12 +24,12 @@ function move(index: number, step: -1 | 1) {
   const [item] = list.splice(index, 1);
   list.splice(index + step, 0, item!);
   model.value = list;
-  status.value = `Image déplacée en position ${index + step + 1}.`;
+  status.value = tr('Image déplacée en position {n}.', { n: index + step + 1 });
 }
 
 function remove(index: number) {
   model.value = model.value.filter((_, i) => i !== index);
-  status.value = 'Image retirée.';
+  status.value = tr('Image retirée.');
 }
 </script>
 
@@ -55,7 +55,7 @@ function remove(index: number) {
               @click="move(index, -1)"
             >
               <ChevronLeft class="size-5" aria-hidden="true" />
-              <span class="sr-only">Avancer l’image {{ index + 1 }}</span>
+              <span class="sr-only">{{ tr('Avancer l’image {n}', { n: index + 1 }) }}</span>
             </button>
             <button
               type="button"
@@ -64,7 +64,7 @@ function remove(index: number) {
               @click="move(index, 1)"
             >
               <ChevronRight class="size-5" aria-hidden="true" />
-              <span class="sr-only">Reculer l’image {{ index + 1 }}</span>
+              <span class="sr-only">{{ tr('Reculer l’image {n}', { n: index + 1 }) }}</span>
             </button>
           </span>
           <button
@@ -73,7 +73,7 @@ function remove(index: number) {
             @click="remove(index)"
           >
             <X class="size-5" aria-hidden="true" />
-            <span class="sr-only">Retirer l’image {{ index + 1 }}</span>
+            <span class="sr-only">{{ tr('Retirer l’image {n}', { n: index + 1 }) }}</span>
           </button>
         </div>
       </li>
@@ -81,9 +81,9 @@ function remove(index: number) {
 
     <div class="mt-3 flex flex-wrap items-center gap-3">
       <AppButton variant="contour" :disabled="model.length >= max" class="disabled:opacity-40" @click="picking = true">
-        Ajouter des images
+        {{ tr('Ajouter des images') }}
       </AppButton>
-      <span class="text-sm text-ardoise">{{ model.length }} sur {{ max }}</span>
+      <span class="text-sm text-ardoise">{{ tr('{n} sur {max}', { n: model.length, max }) }}</span>
       <span class="sr-only" role="status">{{ status }}</span>
     </div>
     <AdminMediaPicker v-model:open="picking" multiple :title="label" @pick="add" />

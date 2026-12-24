@@ -5,7 +5,7 @@ const props = defineProps<{ id: string; label: string }>();
 const model = defineModel<string>({ required: true });
 
 const choices = computed(() => [
-  { key: '', label: 'Aucune', icon: null },
+  { key: '', label: tr('Aucune'), icon: null },
   ...(Object.keys(ICONS) as IconName[]).map((key) => ({ key, label: ICON_LABELS[key], icon: ICONS[key] })),
 ]);
 </script>
@@ -13,7 +13,7 @@ const choices = computed(() => [
 <template>
   <fieldset class="min-w-0">
     <legend class="font-medium">{{ props.label }}</legend>
-    <p class="mt-1 text-sm text-ardoise">Affichée à côté du titre.</p>
+    <p class="mt-1 text-sm text-ardoise">{{ tr('Affichée à côté du titre.') }}</p>
     <div class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-8">
       <label
         v-for="choice in choices"

@@ -16,7 +16,7 @@ const request = ref<AdminRequestDetail | null>(null);
 const error = ref('');
 const notFound = ref(false);
 
-useHead({ title: () => (request.value ? `Demande de ${request.value.fullName}` : 'Demande') });
+useHead({ title: () => (request.value ? tr('Demande de {name}', { name: request.value.fullName }) : tr('Demande')) });
 
 async function load() {
   try {
@@ -25,7 +25,7 @@ async function load() {
     if ((e as { statusCode?: number }).statusCode === 404 || (e as { statusCode?: number }).statusCode === 400) {
       notFound.value = true;
     } else {
-      error.value = apiErrorMessage(e, 'La demande n’a pas pu être chargée.');
+      error.value = apiErrorMessage(e, tr('La demande n’a pas pu être chargée.'));
     }
   }
 }
@@ -38,7 +38,7 @@ async function changeStatus(status: RequestStatus) {
   request.value.status = status;
   try {
     await api(`/admin/requests/${id.value}/status`, { method: 'PATCH', body: { status } });
-    toast.success(`Statut enregistré : ${STATUS_LABELS[status]}.`);
+    toast.success(tr('Statut enregistré : {status}.', { status: STATUS_LABELS[status] }));
     admin.refreshCounts();
   } catch (e) {
     request.value.status = previous;
@@ -66,8 +66,8 @@ const emailLink = computed(() => {
 });
 const replies = computed(() => {
   const list = [
-    whatsappLink.value && { channel: 'WHATSAPP', href: whatsappLink.value, label: 'Répondre sur WhatsApp', icon: MessageCircle },
-    emailLink.value && { channel: 'EMAIL', href: emailLink.value, label: 'Répondre par e-mail', icon: Mail },
+    whatsappLink.value && { channel: 'WHATSAPP', href: whatsappLink.value, label: tr('Répondre sur WhatsApp'), icon: MessageCircle },
+    emailLink.value && { channel: 'EMAIL', href: emailLink.value, label: tr('Répondre par e-mail'), icon: Mail },
   ].filter(Boolean) as { channel: string; href: string; label: string; icon: typeof Mail }[];
   // Le canal choisi par le visiteur en premier.
   return list.sort((a) => (a.channel === request.value?.channel ? -1 : 1));
@@ -93,7 +93,7 @@ async function updateAppointment(status: 'DONE' | 'CANCELLED') {
   try {
     await api(`/admin/requests/${id.value}/appointment`, { method: 'PATCH', body: { status } });
     confirmCancel.value = false;
-    toast.success(status === 'DONE' ? 'Démo marquée comme faite.' : 'Démo annulée : le créneau est de nouveau libre sur le site.');
+    toast.success(status === 'DONE' ? tr('Démo marquée comme faite.') : tr('Démo annulée : le créneau est de nouveau libre sur le site.'));
     await load();
   } catch (e) {
     toast.error(apiErrorMessage(e));
@@ -137,10 +137,10 @@ async function deleteNote(noteId: string) {
 const subject = computed(() => {
   const r = request.value;
   if (!r) return null;
-  if (r.jobOffer) return { label: 'Poste visé', value: r.jobOffer.title?.fr ?? '' };
-  if (r.type === 'APPLICATION') return { label: 'Poste visé', value: 'Candidature spontanée' };
-  if (r.product) return { label: r.type === 'SUPPORT' ? 'Application concernée' : 'Plateforme', value: r.product.name };
-  if (r.service) return { label: 'Service', value: r.service.title?.fr ?? '' };
+  if (r.jobOffer) return { label: tr('Poste visé'), value: r.jobOffer.title?.fr ?? '' };
+  if (r.type === 'APPLICATION') return { label: tr('Poste visé'), value: tr('Candidature spontanée') };
+  if (r.product) return { label: r.type === 'SUPPORT' ? tr('Application concernée') : tr('Plateforme'), value: r.product.name };
+  if (r.service) return { label: tr('Service'), value: r.service.title?.fr ?? '' };
   return null;
 });
 </script>
@@ -148,27 +148,27 @@ const subject = computed(() => {
 <template>
   <div>
     <NuxtLink :to="`${base}/demandes`" class="mb-4 inline-flex items-center gap-1 text-[0.9375rem] font-medium text-ardoise hover:text-nuit">
-      <ChevronLeft class="size-4" aria-hidden="true" /> Demandes
+      <ChevronLeft class="size-4" aria-hidden="true" /> {{ tr('Demandes') }}
     </NuxtLink>
 
     <div v-if="notFound" class="rounded-2xl bg-surface p-8">
-      <h1 class="text-2xl">Demande introuvable</h1>
-      <p class="mt-2 text-ardoise">Elle a peut-être été supprimée, ou l’adresse est incomplète.</p>
+      <h1 class="text-2xl">{{ tr('Demande introuvable') }}</h1>
+      <p class="mt-2 text-ardoise">{{ tr('Elle a peut-être été supprimée, ou l’adresse est incomplète.') }}</p>
     </div>
     <p v-else-if="error" role="alert" class="rounded-md bg-surface px-4 py-3 font-medium text-erreur">{{ error }}</p>
-    <p v-else-if="!request" class="text-ardoise" role="status">Chargement…</p>
+    <p v-else-if="!request" class="text-ardoise" role="status">{{ tr('Chargement…') }}</p>
 
     <template v-else>
       <AdminPageHeader :title="request.fullName" :description="request.companyName ?? undefined">
         <template #before>
           <p class="mb-2 text-[0.9375rem] text-ardoise">
-            {{ TYPE_LABELS[request.type] }}, reçue le
+            {{ TYPE_LABELS[request.type] }}{{ tr(', reçue le') }}
             <time :datetime="request.createdAt">{{ formatDateTime(request.createdAt) }}</time>
           </p>
         </template>
         <template #actions>
           <span class="rounded-md bg-surface px-3 py-2 text-[0.9375rem]">
-            Référence <strong class="font-display tracking-wide">{{ request.reference }}</strong>
+            {{ tr('Référence') }} <strong class="font-display tracking-wide">{{ request.reference }}</strong>
           </span>
         </template>
       </AdminPageHeader>
@@ -179,8 +179,8 @@ const subject = computed(() => {
       -->
       <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
         <section class="rounded-2xl bg-surface p-6 xl:col-start-2 xl:row-start-1" aria-labelledby="titre-suivi">
-          <h2 id="titre-suivi" class="text-xl">Suivi</h2>
-          <label for="statut" class="mt-4 block font-medium">Statut</label>
+          <h2 id="titre-suivi" class="text-xl">{{ tr('Suivi') }}</h2>
+          <label for="statut" class="mt-4 block font-medium">{{ tr('Statut') }}</label>
           <select
             id="statut"
             class="champ mt-2"
@@ -205,14 +205,14 @@ const subject = computed(() => {
             </AppButton>
           </div>
           <p class="mt-3 text-sm text-ardoise">
-            Le visiteur a demandé une réponse {{ CHANNEL_PHRASES[request.channel] }}<template v-if="request.locale === 'en'">, en anglais</template>.
+            {{ tr('Le visiteur a demandé une réponse {channel}', { channel: CHANNEL_PHRASES[request.channel] }) }}<template v-if="request.locale === 'en'">{{ tr(', en anglais') }}</template>.
           </p>
         </section>
 
         <!-- Colonne principale -->
         <div class="space-y-6 xl:col-start-1 xl:row-span-2 xl:row-start-1">
           <section class="rounded-2xl bg-surface p-6" aria-labelledby="titre-besoin">
-            <h2 id="titre-besoin" class="text-xl">Besoin</h2>
+            <h2 id="titre-besoin" class="text-xl">{{ tr('Besoin') }}</h2>
             <dl class="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
               <div v-if="subject">
                 <dt class="text-sm text-ardoise">{{ subject.label }}</dt>
@@ -229,10 +229,10 @@ const subject = computed(() => {
               </div>
             </dl>
             <div v-if="request.message" class="mt-6">
-              <h3 class="text-sm font-normal text-ardoise">Message</h3>
+              <h3 class="text-sm font-normal text-ardoise">{{ tr('Message') }}</h3>
               <p class="mt-1 max-w-[70ch] whitespace-pre-line">{{ request.message }}</p>
             </div>
-            <p v-else-if="!subject && !answers.length" class="mt-3 text-ardoise">Pas de précision ni de message.</p>
+            <p v-else-if="!subject && !answers.length" class="mt-3 text-ardoise">{{ tr('Pas de précision ni de message.') }}</p>
 
             <a
               v-if="request.attachment"
@@ -241,44 +241,44 @@ const subject = computed(() => {
             >
               <Download class="size-5" aria-hidden="true" />
               <span>
-                <span class="block font-medium">Télécharger le CV</span>
+                <span class="block font-medium">{{ tr('Télécharger le CV') }}</span>
                 <span class="block text-sm text-ardoise">{{ request.attachment.originalName }}, {{ fileSize(request.attachment.sizeBytes) }}</span>
               </span>
             </a>
           </section>
 
           <section class="rounded-2xl bg-surface p-6" aria-labelledby="titre-notes">
-            <h2 id="titre-notes" class="text-xl">Notes internes</h2>
-            <p class="mt-1 text-[0.9375rem] text-ardoise">Visibles seulement dans le back office.</p>
+            <h2 id="titre-notes" class="text-xl">{{ tr('Notes internes') }}</h2>
+            <p class="mt-1 text-[0.9375rem] text-ardoise">{{ tr('Visibles seulement dans le back office.') }}</p>
             <ol v-if="request.notes.length" class="mt-5 space-y-4">
               <li v-for="n in request.notes" :key="n.id" class="rounded-xl bg-brume p-4">
                 <div class="flex flex-wrap items-baseline justify-between gap-2 text-sm text-ardoise">
-                  <span>{{ n.admin?.email ?? 'Compte supprimé' }}, <time :datetime="n.createdAt">{{ formatDateTime(n.createdAt) }}</time></span>
+                  <span>{{ n.admin?.email ?? tr('Compte supprimé') }}, <time :datetime="n.createdAt">{{ formatDateTime(n.createdAt) }}</time></span>
                   <span v-if="deleting === n.id" class="flex gap-3">
                     <button type="button" class="font-medium text-erreur underline underline-offset-4" @click="deleteNote(n.id)">
-                      Confirmer la suppression
+                      {{ tr('Confirmer la suppression') }}
                     </button>
-                    <button type="button" class="font-medium underline underline-offset-4" @click="deleting = null">Garder</button>
+                    <button type="button" class="font-medium underline underline-offset-4" @click="deleting = null">{{ tr('Garder') }}</button>
                   </span>
                   <button v-else type="button" class="inline-flex items-center gap-1 hover:text-nuit" @click="deleting = n.id">
-                    <Trash2 class="size-4" aria-hidden="true" /> Supprimer
+                    <Trash2 class="size-4" aria-hidden="true" /> {{ tr('Supprimer') }}
                   </button>
                 </div>
                 <p class="mt-2 whitespace-pre-line">{{ n.content }}</p>
               </li>
             </ol>
             <form class="mt-5 space-y-3" @submit.prevent="addNote">
-              <label for="nouvelle-note" class="block font-medium">Ajouter une note</label>
+              <label for="nouvelle-note" class="block font-medium">{{ tr('Ajouter une note') }}</label>
               <textarea
                 id="nouvelle-note"
                 v-model="note"
                 rows="3"
                 maxlength="5000"
                 class="champ"
-                placeholder="Appel passé, devis envoyé, prochaine étape…"
+                :placeholder="tr('Appel passé, devis envoyé, prochaine étape…')"
               />
               <AppButton type="submit" variant="contour" :disabled="savingNote || !note.trim()" class="disabled:opacity-40">
-                {{ savingNote ? 'Enregistrement…' : 'Ajouter la note' }}
+                {{ savingNote ? tr('Enregistrement…') : tr('Ajouter la note') }}
               </AppButton>
             </form>
           </section>
@@ -288,41 +288,41 @@ const subject = computed(() => {
         <div class="space-y-6 xl:col-start-2 xl:row-start-2">
 
           <section v-if="request.appointment" class="rounded-2xl bg-surface p-6" aria-labelledby="titre-demo">
-            <h2 id="titre-demo" class="text-xl">Démo réservée</h2>
+            <h2 id="titre-demo" class="text-xl">{{ tr('Démo réservée') }}</h2>
             <p class="mt-3 text-lg font-medium first-letter:uppercase">{{ formatDay(request.appointment.slot.startsAt) }}</p>
             <p class="text-ardoise">
-              {{ formatTime(request.appointment.slot.startsAt) }} à {{ formatTime(request.appointment.slot.endsAt) }}, heure de Conakry
+              {{ tr('{start} à {end}, heure de Conakry', { start: formatTime(request.appointment.slot.startsAt), end: formatTime(request.appointment.slot.endsAt) }) }}
             </p>
-            <p v-if="request.appointment.status === 'DONE'" class="mt-4 font-medium">Démo faite.</p>
+            <p v-if="request.appointment.status === 'DONE'" class="mt-4 font-medium">{{ tr('Démo faite.') }}</p>
             <div v-else class="mt-5 flex flex-wrap gap-3">
-              <AppButton variant="contour" @click="updateAppointment('DONE')">Marquer comme faite</AppButton>
+              <AppButton variant="contour" @click="updateAppointment('DONE')">{{ tr('Marquer comme faite') }}</AppButton>
               <template v-if="confirmCancel">
                 <button type="button" class="font-medium text-erreur underline underline-offset-4" @click="updateAppointment('CANCELLED')">
-                  Confirmer l’annulation
+                  {{ tr('Confirmer l’annulation') }}
                 </button>
-                <button type="button" class="font-medium underline underline-offset-4" @click="confirmCancel = false">Garder la démo</button>
+                <button type="button" class="font-medium underline underline-offset-4" @click="confirmCancel = false">{{ tr('Garder la démo') }}</button>
               </template>
               <button v-else type="button" class="font-medium underline underline-offset-4" @click="confirmCancel = true">
-                Annuler la démo
+                {{ tr('Annuler la démo') }}
               </button>
             </div>
-            <p v-if="confirmCancel" class="mt-3 text-sm text-ardoise">Le créneau redeviendra libre sur le site. Prévenez le visiteur.</p>
+            <p v-if="confirmCancel" class="mt-3 text-sm text-ardoise">{{ tr('Le créneau redeviendra libre sur le site. Prévenez le visiteur.') }}</p>
           </section>
 
           <section class="rounded-2xl bg-surface p-6" aria-labelledby="titre-contact">
-            <h2 id="titre-contact" class="text-xl">Coordonnées</h2>
+            <h2 id="titre-contact" class="text-xl">{{ tr('Coordonnées') }}</h2>
             <dl class="mt-4 space-y-3">
               <div v-if="request.phone">
                 <dt class="text-sm text-ardoise">WhatsApp</dt>
                 <dd class="font-medium"><a :href="`tel:${request.phone}`" class="hover:underline">{{ request.phone }}</a></dd>
               </div>
               <div v-if="request.email">
-                <dt class="text-sm text-ardoise">E-mail</dt>
+                <dt class="text-sm text-ardoise">{{ tr('E-mail') }}</dt>
                 <dd class="font-medium break-all"><a :href="`mailto:${request.email}`" class="hover:underline">{{ request.email }}</a></dd>
               </div>
               <div>
-                <dt class="text-sm text-ardoise">Langue du site</dt>
-                <dd class="font-medium">{{ request.locale === 'en' ? 'Anglais' : 'Français' }}</dd>
+                <dt class="text-sm text-ardoise">{{ tr('Langue du site') }}</dt>
+                <dd class="font-medium">{{ request.locale === 'en' ? tr('Anglais') : tr('Français') }}</dd>
               </div>
             </dl>
           </section>

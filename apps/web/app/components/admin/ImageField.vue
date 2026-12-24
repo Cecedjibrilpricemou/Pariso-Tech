@@ -28,7 +28,7 @@ const picking = ref(false);
       </div>
       <div class="flex flex-wrap items-center gap-3">
         <AppButton variant="contour" @click="picking = true">
-          {{ model ? 'Changer' : 'Choisir une image' }}<span v-if="model" class="sr-only"> : {{ label }}</span>
+          {{ model ? tr('Changer') : tr('Choisir une image') }}<span v-if="model" class="sr-only"> : {{ label }}</span>
         </AppButton>
         <button
           v-if="model"
@@ -36,9 +36,9 @@ const picking = ref(false);
           class="text-[0.9375rem] font-medium text-ardoise underline underline-offset-4 hover:text-nuit"
           @click="model = null"
         >
-          Retirer<span class="sr-only"> : {{ label }}</span>
+          {{ tr('Retirer') }}<span class="sr-only"> : {{ label }}</span>
         </button>
-        <span v-else class="text-sm text-ardoise">{{ fallback ? 'Photo par défaut du site.' : 'Aucune image.' }}</span>
+        <span v-else class="text-sm text-ardoise">{{ fallback ? tr('Photo par défaut du site.') : tr('Aucune image.') }}</span>
       </div>
     </div>
     <AdminMediaPicker v-model:open="picking" :title="label" @pick="(list) => (model = list[0] ?? model)" />
