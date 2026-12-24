@@ -23,6 +23,15 @@ datasource db {
 model Admin {
   id                String    @id @default(uuid(7)) @db.Uuid
   email             String    @unique
+  /// Nom affiché dans le back office.
+  name              String?   @db.VarChar(80)
+  /// Photo de profil : fichier WebP carré dans les images publiques.
+  avatarFile        String?
+  /// Changement d'e-mail en attente : appliqué au clic sur le lien
+  /// envoyé à la nouvelle adresse (empreinte SHA-256 du jeton).
+  pendingEmail      String?
+  emailTokenHash    String?   @unique
+  emailTokenExpires DateTime?
   passwordHash      String
   passwordChangedAt DateTime  @default(now())
   /// Clé TOTP de la vérification en deux étapes, chiffrée (AES-256-GCM).

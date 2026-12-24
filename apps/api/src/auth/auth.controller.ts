@@ -95,7 +95,7 @@ export class AuthController {
     );
     this.cookies.clearChallenge(res);
     this.cookies.setSession(res, token, session.absoluteExpiresAt);
-    return admin;
+    return this.auth.identity(admin.id);
   }
 
   /** Première connexion : QR code à scanner dans l'appli d'authentification. */
@@ -135,13 +135,13 @@ export class AuthController {
     );
     this.cookies.clearChallenge(res);
     this.cookies.setSession(res, token, session.absoluteExpiresAt);
-    return admin;
+    return this.auth.identity(admin.id);
   }
 
   /** Administrateur connecté (sert au back office pour savoir si la session est active). */
   @Get('me')
   me(@CurrentAdmin() admin: AuthenticatedAdmin) {
-    return { id: admin.id, email: admin.email };
+    return this.auth.identity(admin.id);
   }
 
   @Post('logout')

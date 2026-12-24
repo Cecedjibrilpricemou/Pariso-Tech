@@ -138,4 +138,5 @@ export interface AdminSettings {
   whatsapp?: { number?: string };
   socials?: Partial<Record<'facebook' | 'linkedin' | 'instagram' | 'x' | 'youtube' | 'tiktok', string>>;
   legal?: { notice?: Localized; privacy?: Localized };
+  notifications?: { alertEmail?: string; replyTo?: string };
 }

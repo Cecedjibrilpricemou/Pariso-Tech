@@ -9,6 +9,7 @@ import { JwtService } from '@nestjs/jwt';
 import argon2 from 'argon2';
 import { AuditService } from '../audit/audit.service.js';
 import type { Admin } from '../generated/prisma/client.js';
+import { UPLOADS_URL_PREFIX } from '../media/media.constants.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
   LOCK_DURATION_MS,
@@ -172,6 +173,22 @@ export class AuthService {
    * Vérifie un code pour une action sensible (changement de mot de passe…).
    * Un code accepté ne peut plus resservir.
    */
+  /** Ce que le back office affiche de la personne connectée. */
+  async identity(adminId: string) {
+    const admin = await this.prisma.admin.findUniqueOrThrow({
+      where: { id: adminId },
+      select: { id: true, email: true, name: true, avatarFile: true },
+    });
+    return {
+      id: admin.id,
+      email: admin.email,
+      name: admin.name,
+      avatarUrl: admin.avatarFile
+        ? `${UPLOADS_URL_PREFIX}/${admin.avatarFile}`
+        : null,
+    };
+  }
+
   async assertValidTotp(admin: Admin, code: string, meta: RequestMeta) {
     this.assertNotLocked(admin);
     if (!admin.totpEnabled || !admin.totpSecret) {

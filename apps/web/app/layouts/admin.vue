@@ -3,21 +3,16 @@ import type { Component } from 'vue';
 import {
   BriefcaseBusiness,
   CalendarClock,
-  ExternalLink,
   Home,
   Images,
   Inbox,
   LayoutDashboard,
   LayoutGrid,
-  LogOut,
   Menu,
   Newspaper,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Phone,
   Search,
+  Settings,
   Star,
-  UserRound,
   X,
 } from '@lucide/vue';
 
@@ -72,8 +67,11 @@ const groups = computed<{ label: string; links: NavLink[] }[]>(() => {
         { to: `${b}/contenus/actualites`, label: 'Actualités', icon: Newspaper },
         { to: `${b}/contenus/offres`, label: 'Offres d’emploi', icon: BriefcaseBusiness },
         { to: `${b}/images`, label: 'Images', icon: Images },
-        { to: `${b}/coordonnees`, label: 'Coordonnées', icon: Phone },
       ],
+    },
+    {
+      label: 'Réglages',
+      links: [{ to: `${b}/parametres`, label: 'Paramètres', icon: Settings }],
     },
   ];
 });
@@ -83,8 +81,8 @@ const isActive = (link: NavLink) =>
   link.exact
     ? route.path === link.to
     : within(route.path, link.to) && !(link.except ?? []).some((prefix) => within(route.path, prefix));
-const accountPath = computed(() => `${base.value}/compte`);
-const accountActive = computed(() => within(route.path, accountPath.value));
+/** Sous le nom du site : la personne connectée. */
+const whoAmI = computed(() => admin.me?.name?.trim() || admin.me?.email || 'Back office');
 
 // Pastilles à jour à chaque changement de page ; menu mobile refermé.
 watch(
@@ -164,10 +162,10 @@ async function logout() {
       <!-- Barre du haut (téléphone) -->
       <div class="sur-fond-sombre flex h-16 items-center justify-between bg-nuit px-5 text-white lg:hidden">
         <AppLogo tone="light" :with-name="false" />
-        <span class="font-display font-semibold">Back office</span>
+        <span class="ml-auto"><AdminUserMenu /></span>
         <button
           type="button"
-          class="grid size-11 place-items-center rounded-md"
+          class="ml-2 grid size-11 place-items-center rounded-md"
           :aria-expanded="menuOpen"
           aria-controls="menu-admin"
           @click="menuOpen = !menuOpen"
@@ -185,10 +183,20 @@ async function logout() {
       >
         <div class="lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
           <div class="hidden h-16 shrink-0 items-center gap-3 lg:flex" :class="collapsed ? 'justify-center' : 'px-6'">
-            <AppLogo tone="light" :with-name="false" />
-            <span class="leading-tight" :class="whenCollapsed('sr-only')">
+            <button
+              type="button"
+              class="shrink-0 rounded-lg transition-transform duration-150 hover:scale-105"
+              :aria-expanded="!collapsed"
+              aria-controls="menu-admin"
+              :aria-label="collapsed ? 'Agrandir le menu' : 'Réduire le menu'"
+              :title="collapsed ? 'Agrandir le menu' : 'Réduire le menu'"
+              @click="toggleCollapsed"
+            >
+              <AppLogo tone="light" :with-name="false" />
+            </button>
+            <span class="min-w-0 leading-tight" :class="whenCollapsed('sr-only')">
               <span class="block font-display font-semibold">Pariso Tech</span>
-              <span class="block text-sm text-ardoise-clair">Back office</span>
+              <span class="block truncate text-sm text-ardoise-clair" :title="whoAmI">{{ whoAmI }}</span>
             </span>
           </div>
 
@@ -269,65 +277,18 @@ async function logout() {
             </div>
           </nav>
 
-          <div class="shrink-0 border-t border-white/10 px-3 py-2">
-            <button
-              type="button"
-              class="hidden h-9 w-full items-center gap-3 rounded-md px-3 text-ardoise-clair hover:bg-white/5 hover:text-white lg:flex"
-              :class="whenCollapsed('lg:justify-center lg:px-0')"
-              :aria-expanded="!collapsed"
-              aria-controls="menu-admin"
-              :title="collapsed ? 'Agrandir le menu' : undefined"
-              @click="toggleCollapsed"
-            >
-              <component :is="collapsed ? PanelLeftOpen : PanelLeftClose" class="size-5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
-              <span :class="whenCollapsed('sr-only')">{{ collapsed ? 'Agrandir le menu' : 'Réduire le menu' }}</span>
-            </button>
-            <NuxtLink
-              :to="accountPath"
-              class="relative flex h-12 items-center gap-3 rounded-md px-3 transition-colors duration-150"
-              :class="[
-                accountActive ? 'bg-white/10 text-white' : 'text-ardoise-clair hover:bg-white/5 hover:text-white',
-                whenCollapsed('lg:justify-center lg:px-0'),
-              ]"
-              :title="collapsed ? 'Mon compte' : undefined"
-              :aria-current="accountActive ? 'page' : undefined"
-            >
-              <UserRound class="size-5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
-              <span class="min-w-0 leading-tight" :class="whenCollapsed('lg:sr-only')">
-                <span class="block font-medium">Mon compte</span>
-                <span v-if="admin.me" class="block truncate text-sm" :title="admin.me.email">{{ admin.me.email }}</span>
-              </span>
-            </NuxtLink>
-            <div class="mt-1">
-              <a
-                href="/"
-                target="_blank"
-                rel="noopener"
-                class="flex h-9 w-full items-center gap-3 rounded-md px-3 text-ardoise-clair hover:bg-white/5 hover:text-white"
-                :class="whenCollapsed('lg:justify-center lg:px-0')"
-                :title="collapsed ? 'Voir le site' : undefined"
-              >
-                <ExternalLink class="size-5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
-                <span :class="whenCollapsed('lg:sr-only')">Voir le site</span><span class="sr-only"> (nouvel onglet)</span>
-              </a>
-              <button
-                type="button"
-                class="flex h-9 w-full items-center gap-3 rounded-md px-3 text-ardoise-clair hover:bg-white/5 hover:text-white"
-                :class="whenCollapsed('lg:justify-center lg:px-0')"
-                :title="collapsed ? 'Se déconnecter' : undefined"
-                @click="logout"
-              >
-                <LogOut class="size-5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
-                <span :class="whenCollapsed('lg:sr-only')">Se déconnecter</span>
-              </button>
-            </div>
-          </div>
         </div>
       </aside>
 
-      <main id="contenu-admin" tabindex="-1" class="min-w-0 px-5 py-8 outline-none sm:px-8 lg:px-10 lg:py-10">
-        <slot />
-      </main>
+      <div class="min-w-0">
+        <!-- Barre du haut : la personne connectée, à droite -->
+        <header class="hidden h-16 items-center justify-end px-10 lg:flex">
+          <AdminUserMenu />
+        </header>
+        <main id="contenu-admin" tabindex="-1" class="min-w-0 px-5 py-8 outline-none sm:px-8 lg:px-10 lg:pt-0 lg:pb-10">
+          <slot />
+        </main>
+      </div>
     </div>
 
     <template #fallback>

@@ -21,13 +21,19 @@ test.describe('Mentions légales et confidentialité', () => {
   });
 });
 
-test.describe('Coordonnées dans le back office', () => {
+test.describe('Page légale dans le back office', () => {
   test('le texte enregistré remplace le texte par défaut sur le site', async ({ page, mock }) => {
     await mock.login();
+    // L'ancienne adresse mène à « Paramètres ».
     await page.goto(`/${ADMIN_PATH}/coordonnees`);
-    await expect(page.getByRole('heading', { name: 'Coordonnées', level: 1 })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/${ADMIN_PATH}/parametres$`));
+    await expect(page.getByRole('heading', { name: 'Paramètres', level: 1 })).toBeVisible();
 
     await page.getByLabel('Téléphone').fill('+224 620 00 00 00');
+    await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Enregistré' })).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Page légale' }).click();
     await page.locator('#legal-privacy-fr').fill('### Nos engagements\n\nVos données restent en Guinée.');
     await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Enregistré' })).toBeVisible();
@@ -45,7 +51,7 @@ test.describe('Coordonnées dans le back office', () => {
 
   test('le français est obligatoire quand l’anglais est rempli', async ({ page, mock }) => {
     await mock.login();
-    await page.goto(`/${ADMIN_PATH}/coordonnees`);
+    await page.goto(`/${ADMIN_PATH}/parametres?onglet=legal`);
     await page.locator('#legal-notice-en').fill('English only');
     await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
 

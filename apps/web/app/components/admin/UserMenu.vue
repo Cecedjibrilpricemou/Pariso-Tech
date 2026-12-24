@@ -1,0 +1,96 @@
+<script setup lang="ts">
+import { ChevronDown, ExternalLink, LogOut, Settings, UserRound } from '@lucide/vue';
+
+/** Menu de la personne connectée, en haut à droite du back office. */
+const admin = useAdminStore();
+const base = useAdminBase();
+const open = ref(false);
+const root = ref<HTMLElement | null>(null);
+const trigger = ref<HTMLButtonElement | null>(null);
+/** Le menu existe deux fois (barre du téléphone et barre de l'ordinateur) : un identifiant chacun. */
+const menuId = `menu-profil-${useId()}`;
+
+const displayName = computed(() => admin.me?.name?.trim() || admin.me?.email || '');
+
+function close(focusTrigger = false) {
+  open.value = false;
+  if (focusTrigger) trigger.value?.focus();
+}
+
+function onDocumentClick(event: MouseEvent) {
+  if (open.value && root.value && !root.value.contains(event.target as Node)) close();
+}
+function onKeydown(event: KeyboardEvent) {
+  if (open.value && event.key === 'Escape') close(true);
+}
+onMounted(() => {
+  document.addEventListener('click', onDocumentClick);
+  document.addEventListener('keydown', onKeydown);
+});
+onBeforeUnmount(() => {
+  document.removeEventListener('click', onDocumentClick);
+  document.removeEventListener('keydown', onKeydown);
+});
+
+const route = useRoute();
+watch(() => route.path, () => close());
+
+async function logout() {
+  close();
+  await admin.logout();
+  await navigateTo(`${base.value}/connexion`);
+}
+</script>
+
+<template>
+  <div v-if="admin.me" ref="root" class="relative">
+    <button
+      ref="trigger"
+      type="button"
+      class="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 hover:bg-white/10 lg:hover:bg-white/80"
+      :aria-expanded="open"
+      aria-haspopup="true"
+      :aria-controls="menuId"
+      @click="open = !open"
+    >
+      <AdminAvatar :name="admin.me.name" :email="admin.me.email" :src="admin.me.avatarUrl" :size="36" class="ring-2 ring-white/40 lg:ring-0" />
+      <span class="hidden max-w-48 truncate font-medium sm:block">{{ displayName }}</span>
+      <ChevronDown class="size-4 text-ardoise-clair lg:text-ardoise" :stroke-width="2" aria-hidden="true" />
+      <span class="sr-only">Menu du profil</span>
+    </button>
+
+    <div
+      v-show="open"
+      :id="menuId"
+      data-menu-profil
+      class="absolute top-full right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-xl border border-trait bg-white text-nuit shadow-[0_12px_32px_-12px_rgb(10_26_51/0.25)]"
+    >
+      <div class="flex items-center gap-3 border-b border-trait p-4">
+        <AdminAvatar :name="admin.me.name" :email="admin.me.email" :src="admin.me.avatarUrl" :size="44" />
+        <span class="min-w-0 leading-tight">
+          <span v-if="admin.me.name" class="block truncate font-semibold">{{ admin.me.name }}</span>
+          <span class="block truncate text-sm text-ardoise">{{ admin.me.email }}</span>
+        </span>
+      </div>
+      <nav aria-label="Profil" class="p-1.5">
+        <NuxtLink :to="`${base}/compte`" class="flex h-10 items-center gap-3 rounded-md px-3 font-medium hover:bg-brume">
+          <UserRound class="size-5 text-ardoise" :stroke-width="1.75" aria-hidden="true" />
+          Mon profil
+        </NuxtLink>
+        <NuxtLink :to="`${base}/parametres`" class="flex h-10 items-center gap-3 rounded-md px-3 font-medium hover:bg-brume">
+          <Settings class="size-5 text-ardoise" :stroke-width="1.75" aria-hidden="true" />
+          Paramètres
+        </NuxtLink>
+        <a href="/" target="_blank" rel="noopener" class="flex h-10 items-center gap-3 rounded-md px-3 font-medium hover:bg-brume">
+          <ExternalLink class="size-5 text-ardoise" :stroke-width="1.75" aria-hidden="true" />
+          Voir le site<span class="sr-only"> (nouvel onglet)</span>
+        </a>
+        <div class="my-1 border-t border-trait" />
+        <button type="button" class="flex h-10 w-full items-center gap-3 rounded-md px-3 font-medium text-erreur hover:bg-brume" @click="logout">
+          <LogOut class="size-5" :stroke-width="1.75" aria-hidden="true" />
+          Se déconnecter
+        </button>
+      </nav>
+    </div>
+  </div>
+</template>

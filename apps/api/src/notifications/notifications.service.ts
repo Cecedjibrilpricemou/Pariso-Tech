@@ -7,6 +7,7 @@ import {
 } from '../common/i18n/localize.js';
 import type { EnvironmentVariables } from '../config/env.validation.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { MailerService } from './mailer.service.js';
 import { requestReference } from '../requests/reference.js';
 import {
@@ -65,7 +66,20 @@ export class NotificationsService {
   constructor(
     private readonly mailer: MailerService,
     private readonly config: ConfigService<EnvironmentVariables, true>,
+    private readonly prisma: PrismaService,
   ) {}
+
+  /** Réglages « Notifications » du back office (vides si jamais enregistrés). */
+  private async settings() {
+    const row = await this.prisma.setting
+      .findUnique({ where: { key: 'notifications' } })
+      .catch(() => null);
+    const value = (row?.value ?? {}) as { alertEmail?: string; replyTo?: string };
+    return {
+      alertEmail: value.alertEmail?.trim() || undefined,
+      replyTo: value.replyTo?.trim() || undefined,
+    };
+  }
 
   async notifyNewRequest(request: NotifiedRequest) {
     const tasks = [this.sendAlert(request)];
@@ -81,7 +95,9 @@ export class NotificationsService {
   }
 
   private async sendAlert(request: NotifiedRequest) {
-    const to = this.config.get('ALERT_EMAIL', { infer: true });
+    const to =
+      (await this.settings()).alertEmail ??
+      this.config.get('ALERT_EMAIL', { infer: true });
     if (!to) return;
 
     const type = REQUEST_TYPE_LABELS.fr[request.type];
@@ -132,8 +148,10 @@ export class NotificationsService {
       `${t.reference} : ${requestReference(request.id)}`,
     ].filter(Boolean) as string[];
 
+    const { replyTo } = await this.settings();
     await this.mailer.send({
       to: request.email!,
+      replyTo,
       subject: t.subject(type),
       html: layout(
         t.title,

@@ -15,6 +15,16 @@ const CODE = '123456';
 const fresh = () => ({
   loggedIn: false,
   settings: { contact: { email: 'contact@exemple.test' } },
+  profile: {
+    id: 'a1',
+    email: 'admin@exemple.test',
+    name: null,
+    avatarUrl: null,
+    pendingEmail: null,
+    totpEnabled: true,
+    lastLoginAt: null,
+    passwordChangedAt: '2026-12-01T10:00:00.000Z',
+  },
   /** Corps reçus, par « MÉTHODE /chemin ». */
   received: {},
 });
@@ -25,6 +35,11 @@ const EMPTY_PAGE = { items: [], total: 0, page: 1, limit: 20 };
 
 /** Texte dans la langue demandée, repli sur le français (comme l'API). */
 const localize = (value, locale) => (value ? value[locale] || value.fr : null);
+/** Ce que /auth/me renvoie : la personne connectée. */
+const identity = () => {
+  const { id, email, name, avatarUrl } = state.profile;
+  return { id, email, name, avatarUrl };
+};
 
 function route(method, path, query, body) {
   const key = `${method} ${path}`;
@@ -65,18 +80,29 @@ function route(method, path, query, body) {
 
   // Connexion au back office
   if (key === 'GET /api/auth/me')
-    return state.loggedIn ? [200, { id: 'a1', email: 'admin@exemple.test', totpEnabled: true }] : [401, { message: 'Connectez-vous.' }];
+    return state.loggedIn ? [200, identity()] : [401, { message: 'Connectez-vous.' }];
   if (key === 'POST /api/auth/login') return [200, { next: 'totp' }];
   if (key === 'POST /api/auth/totp') {
     if (body?.code !== CODE) return [401, { statusCode: 401, message: 'Code incorrect ou expiré.' }];
     state.loggedIn = true;
-    return [200, { id: 'a1', email: 'admin@exemple.test', totpEnabled: true }];
+    return [200, identity()];
   }
   if (key === 'POST /api/auth/logout') return [204, (state.loggedIn = false, null)];
 
   // Back office
   if (path.startsWith('/api/admin/') && !state.loggedIn) return [401, { message: 'Connectez-vous.' }];
   if (key === 'GET /api/admin/settings') return [200, state.settings];
+  if (key === 'GET /api/admin/profile') return [200, state.profile];
+  if (key === 'PATCH /api/admin/profile') return [200, Object.assign(state.profile, { name: body?.name?.trim() || null })];
+  if (key === 'POST /api/admin/profile/avatar') return [201, Object.assign(state.profile, { avatarUrl: '/favicon.ico' })];
+  if (key === 'DELETE /api/admin/profile/avatar') return [200, Object.assign(state.profile, { avatarUrl: null })];
+  if (key === 'POST /api/admin/profile/email') {
+    if (body?.code !== CODE) return [401, { statusCode: 401, message: 'Code incorrect ou expiré.' }];
+    return [201, Object.assign(state.profile, { pendingEmail: body.newEmail })];
+  }
+  if (key === 'DELETE /api/admin/profile/email') return [200, Object.assign(state.profile, { pendingEmail: null })];
+  if (key === 'GET /api/admin/sessions')
+    return [200, [{ id: 's1', current: true, userAgent: 'Mozilla/5.0 (Windows NT 10.0) Chrome/130', ipAddress: null, lastUsedAt: new Date().toISOString() }]];
   const setting = path.match(/^\/api\/admin\/settings\/([a-z_]+)$/);
   if (method === 'PUT' && setting) return [200, (state.settings[setting[1]] = body)];
   if (key === 'GET /api/admin/analytics/summary')

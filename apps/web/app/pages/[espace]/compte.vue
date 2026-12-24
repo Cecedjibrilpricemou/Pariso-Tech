@@ -3,12 +3,17 @@ import type { AdminSession } from '#shared/types/admin';
 import { Monitor, Smartphone } from '@lucide/vue';
 
 definePageMeta({ layout: 'admin' });
-useHead({ title: 'Mon compte' });
+useHead({ title: 'Mon profil' });
 
 const api = useAdminApi();
+const admin = useAdminStore();
 
 interface Profile {
+  id: string;
   email: string;
+  name: string | null;
+  avatarUrl: string | null;
+  pendingEmail: string | null;
   totpEnabled: boolean;
   lastLoginAt: string | null;
   passwordChangedAt: string;
@@ -20,13 +25,111 @@ const sessionsMessage = ref('');
 async function loadSessions() {
   sessions.value = await api<AdminSession[]>('/admin/sessions');
 }
+/** Le menu en haut à droite affiche le même nom et la même photo. */
+function applyProfile(next: Profile) {
+  profile.value = next;
+  identity.name = next.name ?? '';
+  if (admin.me) admin.me = { ...admin.me, email: next.email, name: next.name, avatarUrl: next.avatarUrl };
+}
 onMounted(async () => {
   try {
-    [profile.value] = await Promise.all([api<Profile>('/admin/profile'), loadSessions()]);
+    const [loaded] = await Promise.all([api<Profile>('/admin/profile'), loadSessions()]);
+    applyProfile(loaded);
   } catch (e) {
-    sessionsMessage.value = apiErrorMessage(e, 'Le compte n’a pas pu être chargé.');
+    sessionsMessage.value = apiErrorMessage(e, 'Le profil n’a pas pu être chargé.');
   }
 });
+
+// ─── Nom et photo ───
+const identity = reactive({ name: '' });
+const identityError = ref('');
+const identityMessage = ref('');
+const identitySaving = ref(false);
+const photoInput = ref<HTMLInputElement | null>(null);
+
+async function saveName() {
+  identityError.value = '';
+  identityMessage.value = '';
+  identitySaving.value = true;
+  try {
+    applyProfile(await api<Profile>('/admin/profile', { method: 'PATCH', body: { name: identity.name } }));
+    identityMessage.value = 'Nom enregistré.';
+  } catch (e) {
+    identityError.value = apiErrorMessage(e);
+  } finally {
+    identitySaving.value = false;
+  }
+}
+
+async function uploadPhoto(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  identityError.value = '';
+  identityMessage.value = '';
+  if (file.size > 5 * 1024 * 1024) {
+    identityError.value = 'La photo dépasse 5 Mo.';
+    return;
+  }
+  const body = new FormData();
+  body.append('file', file);
+  identitySaving.value = true;
+  try {
+    applyProfile(await api<Profile>('/admin/profile/avatar', { method: 'POST', body }));
+    identityMessage.value = 'Photo enregistrée.';
+  } catch (e) {
+    identityError.value = apiErrorMessage(e);
+  } finally {
+    identitySaving.value = false;
+  }
+}
+
+async function removePhoto() {
+  identityError.value = '';
+  identityMessage.value = '';
+  try {
+    applyProfile(await api<Profile>('/admin/profile/avatar', { method: 'DELETE' }));
+    identityMessage.value = 'Photo retirée.';
+  } catch (e) {
+    identityError.value = apiErrorMessage(e);
+  }
+}
+
+// ─── Adresse e-mail ───
+const mail = reactive({ newEmail: '', currentPassword: '', code: '' });
+const mailError = ref('');
+const mailMessage = ref('');
+const mailSaving = ref(false);
+
+async function requestEmailChange() {
+  mailError.value = '';
+  mailMessage.value = '';
+  if (mail.code.length !== 6) {
+    mailError.value = 'Saisissez le code à 6 chiffres.';
+    return;
+  }
+  mailSaving.value = true;
+  try {
+    applyProfile(await api<Profile>('/admin/profile/email', { method: 'POST', body: { ...mail } }));
+    Object.assign(mail, { newEmail: '', currentPassword: '', code: '' });
+    mailMessage.value = 'Lien envoyé. Ouvrez-le depuis la nouvelle adresse dans l’heure.';
+  } catch (e) {
+    mailError.value = apiErrorMessage(e);
+  } finally {
+    mailSaving.value = false;
+  }
+}
+
+async function cancelEmailChange() {
+  mailError.value = '';
+  try {
+    applyProfile(await api<Profile>('/admin/profile/email', { method: 'DELETE' }));
+    mailMessage.value = 'Changement annulé. Le lien envoyé ne fonctionne plus.';
+  } catch (e) {
+    mailError.value = apiErrorMessage(e);
+  }
+}
 
 // ─── Mot de passe ───
 const pw = reactive({ currentPassword: '', newPassword: '', confirm: '', code: '' });
@@ -42,6 +145,10 @@ async function changePassword() {
     pwError.value = `Le nouveau mot de passe doit contenir au moins ${MIN} caractères.`;
     return;
   }
+  if (pw.code.length !== 6) {
+    pwError.value = 'Saisissez le code à 6 chiffres.';
+    return;
+  }
   if (pw.newPassword !== pw.confirm) {
     pwError.value = 'Les deux nouveaux mots de passe ne sont pas identiques.';
     return;
@@ -50,7 +157,7 @@ async function changePassword() {
   try {
     await api('/admin/password', {
       method: 'PATCH',
-      body: { currentPassword: pw.currentPassword, newPassword: pw.newPassword, code: pw.code.replace(/\s/g, '') },
+      body: { currentPassword: pw.currentPassword, newPassword: pw.newPassword, code: pw.code },
     });
     Object.assign(pw, { currentPassword: '', newPassword: '', confirm: '', code: '' });
     pwMessage.value = 'Mot de passe changé. Les autres appareils ont été déconnectés.';
@@ -117,9 +224,79 @@ async function revokeOthers() {
 
 <template>
   <div>
-    <AdminPageHeader title="Mon compte" :description="profile?.email" />
+    <AdminPageHeader title="Mon profil" description="Votre nom, votre photo et la sécurité de votre compte." />
+
+    <!-- Carte d'identité -->
+    <section v-if="profile" class="mb-6 flex flex-wrap items-center gap-5 rounded-2xl bg-nuit p-6 text-white sm:p-8" aria-label="Compte connecté">
+      <AdminAvatar :name="profile.name" :email="profile.email" :src="profile.avatarUrl" :size="80" class="ring-4 ring-white/15" />
+      <div class="min-w-0">
+        <p class="truncate font-display text-2xl font-semibold">{{ profile.name || profile.email }}</p>
+        <p v-if="profile.name" class="truncate text-ardoise-clair">{{ profile.email }}</p>
+        <p class="mt-1 text-sm text-ardoise-clair">
+          <template v-if="profile.lastLoginAt">Dernière connexion {{ formatAgo(profile.lastLoginAt) }}</template>
+          <template v-else>Première connexion</template>
+          <template v-if="profile.totpEnabled">, validation en deux étapes active</template>
+        </p>
+      </div>
+    </section>
 
     <div class="grid gap-6 xl:grid-cols-2">
+      <section class="rounded-2xl bg-white p-6" aria-labelledby="titre-identite">
+        <h2 id="titre-identite" class="text-xl">Nom et photo</h2>
+        <p class="mt-1 text-[0.9375rem] text-ardoise">Visibles seulement dans le back office.</p>
+        <div class="mt-5 flex flex-wrap items-center gap-4">
+          <AdminAvatar :name="profile?.name" :email="profile?.email" :src="profile?.avatarUrl" :size="64" />
+          <input ref="photoInput" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" aria-label="Choisir une photo" @change="uploadPhoto" />
+          <AppButton variant="contour" :disabled="identitySaving" @click="photoInput?.click()">
+            {{ profile?.avatarUrl ? 'Changer la photo' : 'Ajouter une photo' }}
+          </AppButton>
+          <button v-if="profile?.avatarUrl" type="button" class="font-medium underline underline-offset-4" @click="removePhoto">
+            Retirer la photo
+          </button>
+        </div>
+        <p class="mt-2 text-sm text-ardoise">JPEG, PNG ou WebP, 5 Mo au plus. Recadrée en carré.</p>
+        <form class="mt-5 space-y-4" @submit.prevent="saveName">
+          <div>
+            <label for="profil-nom" class="block font-medium">Nom affiché</label>
+            <input id="profil-nom" v-model="identity.name" type="text" autocomplete="name" maxlength="80" class="champ mt-2" />
+          </div>
+          <p v-if="identityError" role="alert" class="font-medium text-erreur">{{ identityError }}</p>
+          <p v-else class="text-[0.9375rem]" role="status">{{ identityMessage }}</p>
+          <AppButton type="submit" :disabled="identitySaving" class="disabled:opacity-40">Enregistrer le nom</AppButton>
+        </form>
+      </section>
+
+      <section class="rounded-2xl bg-white p-6" aria-labelledby="titre-email">
+        <h2 id="titre-email" class="text-xl">Adresse e-mail</h2>
+        <p class="mt-1 text-[0.9375rem] text-ardoise">
+          Elle sert à vous connecter. Un lien de confirmation part vers la nouvelle adresse, et l’ancienne est prévenue.
+        </p>
+        <div v-if="profile?.pendingEmail" class="mt-5 rounded-xl bg-brume p-4">
+          <p>
+            En attente de confirmation : <strong class="break-all">{{ profile.pendingEmail }}</strong>
+          </p>
+          <button type="button" class="mt-2 font-medium underline underline-offset-4" @click="cancelEmailChange">
+            Annuler le changement
+          </button>
+        </div>
+        <form class="mt-5 space-y-4" @submit.prevent="requestEmailChange">
+          <div>
+            <label for="email-nouveau" class="block font-medium">Nouvelle adresse e-mail</label>
+            <input id="email-nouveau" v-model.trim="mail.newEmail" type="email" autocomplete="email" maxlength="254" required class="champ mt-2" />
+          </div>
+          <div>
+            <label for="email-mdp" class="block font-medium">Mot de passe actuel</label>
+            <AdminPasswordInput id="email-mdp" v-model="mail.currentPassword" class="mt-2" />
+          </div>
+          <AdminCodeInput v-model="mail.code" :invalid="!!mailError" />
+          <p v-if="mailError" role="alert" class="font-medium text-erreur">{{ mailError }}</p>
+          <p v-else class="text-[0.9375rem]" role="status">{{ mailMessage }}</p>
+          <AppButton type="submit" :disabled="mailSaving" class="disabled:opacity-40">
+            {{ mailSaving ? 'Envoi…' : 'Envoyer le lien de confirmation' }}
+          </AppButton>
+        </form>
+      </section>
+
       <section class="rounded-2xl bg-white p-6" aria-labelledby="titre-mdp">
         <h2 id="titre-mdp" class="text-xl">Changer le mot de passe</h2>
         <p v-if="profile" class="mt-1 text-[0.9375rem] text-ardoise">
@@ -128,41 +305,25 @@ async function revokeOthers() {
         <form class="mt-5 space-y-4" @submit.prevent="changePassword">
           <div>
             <label for="mdp-actuel" class="block font-medium">Mot de passe actuel</label>
-            <input id="mdp-actuel" v-model="pw.currentPassword" type="password" autocomplete="current-password" required class="champ mt-2" />
+            <AdminPasswordInput id="mdp-actuel" v-model="pw.currentPassword" class="mt-2" />
           </div>
           <div>
             <label for="mdp-nouveau" class="block font-medium">Nouveau mot de passe</label>
             <p id="mdp-nouveau-aide" class="mt-1 text-sm text-ardoise">Au moins {{ MIN }} caractères. Une phrase facile à retenir convient bien.</p>
-            <input
+            <AdminPasswordInput
               id="mdp-nouveau"
               v-model="pw.newPassword"
-              type="password"
               autocomplete="new-password"
-              required
               :minlength="MIN"
-              maxlength="128"
-              aria-describedby="mdp-nouveau-aide"
-              class="champ mt-2"
+              describedby="mdp-nouveau-aide"
+              class="mt-2"
             />
           </div>
           <div>
-            <label for="mdp-confirmation" class="block font-medium">Nouveau mot de passe, encore une fois</label>
-            <input id="mdp-confirmation" v-model="pw.confirm" type="password" autocomplete="new-password" required class="champ mt-2" />
+            <label for="mdp-confirmation" class="block font-medium">Confirmer le nouveau mot de passe</label>
+            <AdminPasswordInput id="mdp-confirmation" v-model="pw.confirm" autocomplete="new-password" class="mt-2" />
           </div>
-          <div>
-            <label for="mdp-code" class="block font-medium">Code à 6 chiffres</label>
-            <p id="mdp-code-aide" class="mt-1 text-sm text-ardoise">Affiché par votre application d’authentification.</p>
-            <input
-              id="mdp-code"
-              v-model="pw.code"
-              inputmode="numeric"
-              autocomplete="one-time-code"
-              maxlength="7"
-              required
-              aria-describedby="mdp-code-aide"
-              class="champ mt-2 max-w-48 tracking-[0.2em]"
-            />
-          </div>
+          <AdminCodeInput v-model="pw.code" :invalid="!!pwError" />
           <p v-if="pwError" role="alert" class="font-medium text-erreur">{{ pwError }}</p>
           <p v-else class="text-[0.9375rem]" role="status">{{ pwMessage }}</p>
           <AppButton type="submit" :disabled="pwSaving" class="disabled:opacity-40">
