@@ -26,28 +26,28 @@ const describedBy = computed(() => (props.help ? `${props.id}-aide` : undefined)
 <template>
   <fieldset class="min-w-0">
     <legend class="font-medium">
-      {{ label }}<span v-if="required" class="text-ardoise"> (obligatoire)</span>
+      {{ label }}<span v-if="required" class="text-ardoise">{{ ' ' + tr('(obligatoire)') }}</span>
     </legend>
     <p v-if="help" :id="`${id}-aide`" class="mt-1 text-sm text-ardoise">{{ help }}</p>
 
     <div v-if="markdown" class="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-ardoise">
       <p>
-        Mise en forme : <code>## Intertitre</code>, <code>**gras**</code>, <code>- liste</code>,
-        <code>[texte du lien](https://…)</code>
+        {{ tr('Mise en forme :') }} <code>{{ tr('## Intertitre') }}</code>, <code>{{ tr('**gras**') }}</code>, <code>{{ tr('- liste') }}</code>,
+        <code>{{ tr('[texte du lien](https://…)') }}</code>
       </p>
-      <AdminToggle v-model="preview" label="Afficher l’aperçu" on="Aperçu affiché" off="Aperçu" />
+      <AdminToggle v-model="preview" :label="tr('Afficher l’aperçu')" :on="tr('Aperçu affiché')" :off="tr('Aperçu')" />
     </div>
 
     <div class="mt-3 grid gap-4" :class="stacked ? '' : 'sm:grid-cols-2'">
       <div v-for="lang in (['fr', 'en'] as const)" :key="lang" class="min-w-0">
         <label :for="`${id}-${lang}`" class="mb-1.5 flex items-center gap-2 text-sm text-ardoise">
           <span class="rounded bg-brume px-1.5 py-0.5 text-xs font-semibold text-nuit">{{ lang.toUpperCase() }}</span>
-          {{ lang === 'fr' ? 'Français' : 'Anglais, facultatif' }}
+          {{ lang === 'fr' ? tr('Français') : tr('Anglais, facultatif') }}
         </label>
         <div v-if="markdown && preview" class="prose min-h-32 rounded-lg border border-trait bg-surface p-4">
           <!-- eslint-disable-next-line vue/no-v-html : HTML produit par markdown-it, HTML brut désactivé -->
           <div v-if="model[lang].trim()" v-html="renderMarkdown(model[lang])" />
-          <p v-else class="text-ardoise">Rien à afficher.</p>
+          <p v-else class="text-ardoise">{{ tr('Rien à afficher.') }}</p>
         </div>
         <textarea
           v-else-if="long"

@@ -47,14 +47,14 @@ export function useToast() {
   function show(kind: ToastKind, message: string, title?: string, action?: ToastAction) {
     if (!message) return;
     // Erreur réseau : même texte que apiErrorMessage, titre et icône dédiés.
-    const resolved: ToastKind = kind === 'error' && message === NETWORK_ERROR ? 'network' : kind;
+    const resolved: ToastKind = kind === 'error' && (message === NETWORK_ERROR || message === tr(NETWORK_ERROR)) ? 'network' : kind;
     // Le même message déjà affiché : on ne l'empile pas.
     const same = toasts.value.find((t) => t.message === message && t.kind === resolved);
     if (same) dismiss(same.id);
     const toast: Toast = {
       id: nextId++,
       kind: resolved,
-      title: title ?? TITLES[resolved],
+      title: title ?? tr(TITLES[resolved]),
       message,
       duration: action ? DURATIONS[resolved] + 3000 : DURATIONS[resolved],
       action,

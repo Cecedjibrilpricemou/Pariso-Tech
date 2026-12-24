@@ -14,8 +14,8 @@ const top = computed(() => {
   return [1, 2, 5, 10].map((k) => k * step).find((v) => v >= m) ?? m;
 });
 
-const dayFormat = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
-const shortFormat = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+const dayFormat = new Intl.DateTimeFormat(boLocale(), { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
+const shortFormat = new Intl.DateTimeFormat(boLocale(), { timeZone: 'UTC', day: 'numeric', month: 'short' });
 const label = (day: string) => dayFormat.format(new Date(`${day}T00:00:00Z`));
 const short = (day: string) => shortFormat.format(new Date(`${day}T00:00:00Z`));
 
@@ -43,7 +43,7 @@ const ticks = computed(() => {
     <div
       class="relative rounded-md focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-nuit"
       tabindex="0"
-      aria-label="Visites par jour. Flèches gauche et droite pour lire chaque jour."
+      :aria-label="tr('Visites par jour. Flèches gauche et droite pour lire chaque jour.')"
       @mouseleave="hovered = null"
       @focus="hovered = days.length ? days.length - 1 : null"
       @blur="hovered = null"
@@ -75,7 +75,7 @@ const ticks = computed(() => {
             :class="i < 3 ? 'left-0' : i > days.length - 4 ? 'right-0' : 'left-1/2 -translate-x-1/2'"
           >
             <span class="first-letter:uppercase">{{ label(d.day) }}</span> :
-            <strong class="font-semibold">{{ d.views }}</strong> visite{{ d.views > 1 ? 's' : '' }}
+            <strong class="font-semibold">{{ d.views }}</strong> {{ d.views > 1 ? tr('visites') : tr('visite') }}
           </div>
         </div>
       </div>
@@ -96,9 +96,9 @@ const ticks = computed(() => {
     <!-- Conteneur masqué : une table seule ignore la hauteur de 1 px et allongerait la page. -->
     <div class="sr-only">
       <table>
-        <caption>Visites par jour</caption>
+        <caption>{{ tr('Visites par jour') }}</caption>
         <thead>
-          <tr><th scope="col">Jour</th><th scope="col">Visites</th></tr>
+          <tr><th scope="col">{{ tr('Jour') }}</th><th scope="col">{{ tr('Visites') }}</th></tr>
         </thead>
         <tbody>
           <tr v-for="d in days" :key="d.day">

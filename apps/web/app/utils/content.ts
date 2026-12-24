@@ -122,7 +122,7 @@ export const COLLECTIONS: Collection[] = [
     ],
     label: (item) => String(item.name ?? ''),
     detail: (item) =>
-      `${item.kind === 'PLATFORM' ? 'Plateforme' : 'Application'}${fr(item.tagline) ? ` : ${fr(item.tagline)}` : ''}`,
+      `${item.kind === 'PLATFORM' ? tr('Plateforme') : tr('Application')}${fr(item.tagline) ? ` : ${fr(item.tagline)}` : ''}`,
     thumbnail: (item) => (item.logo as AdminMedia | null) ?? null,
   },
   {
@@ -308,8 +308,8 @@ export const COLLECTIONS: Collection[] = [
     label: (item) => fr(item.title),
     detail: (item) =>
       item.status === 'PUBLISHED' && item.publishedAt
-        ? `Publié le ${formatDateTime(String(item.publishedAt), { dateStyle: 'long' })}`
-        : `Brouillon modifié le ${formatDateTime(String(item.updatedAt), { dateStyle: 'long' })}`,
+        ? tr('Publié le {date}', { date: formatDateTime(String(item.publishedAt), { dateStyle: 'long' }) })
+        : tr('Brouillon modifié le {date}', { date: formatDateTime(String(item.updatedAt), { dateStyle: 'long' }) }),
     thumbnail: (item) => (item.cover as AdminMedia | null) ?? null,
   },
   {
@@ -347,7 +347,11 @@ export const COLLECTIONS: Collection[] = [
   },
 ];
 
-export const collectionFor = (segment: unknown) => COLLECTIONS.find((c) => c.segment === segment);
+/** Rubrique avec ses textes dans la langue du back office. */
+export const collectionFor = (segment: unknown) => {
+  const collection = COLLECTIONS.find((c) => c.segment === segment);
+  return collection && trDeep(collection);
+};
 
 /** Rubriques regroupées sous « Contenus » (les autres ont leur entrée de menu). */
 export const PAGE_CONTENT_SEGMENTS = [
@@ -376,7 +380,7 @@ export function mediaUrl(media: AdminMedia | null | undefined, size: 'small' | '
 }
 
 /** Noms des icônes proposées, en français. */
-export const ICON_LABELS: Record<IconName, string> = {
+export const ICON_LABELS: Record<IconName, string> = trRecord({
   code: 'Code',
   mobile: 'Mobile',
   web: 'Web',
@@ -399,4 +403,4 @@ export const ICON_LABELS: Record<IconName, string> = {
   health: 'Santé',
   privacy: 'Confidentialité',
   quality: 'Qualité',
-};
+});

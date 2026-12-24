@@ -7,7 +7,7 @@ import { ArrowLeft, Eye, EyeOff, ShieldCheck } from '@lucide/vue';
  * l'application d'authentification (QR code à scanner la première fois).
  */
 definePageMeta({ layout: 'admin' });
-useHead({ title: 'Connexion' });
+useHead({ title: () => tr('Connexion') });
 
 const route = useRoute();
 const base = useAdminBase();
@@ -25,7 +25,7 @@ const pending = ref(false);
 const heading = ref<HTMLElement | null>(null);
 const codeInput = ref<{ clear: () => void; focus: () => void } | null>(null);
 
-const notice = computed(() => (route.query.expiree ? 'Votre session a expiré. Reconnectez-vous.' : ''));
+const notice = computed(() => (route.query.expiree ? tr('Votre session a expiré. Reconnectez-vous.') : ''));
 
 /** Retour à la page demandée, seulement si elle est dans le back office. */
 const destination = computed(() => {
@@ -54,7 +54,7 @@ async function run(action: () => Promise<void>) {
   try {
     await action();
   } catch (e) {
-    error.value = apiErrorMessage(e, 'La connexion n’a pas abouti. Vérifiez votre réseau et réessayez.');
+    error.value = apiErrorMessage(e, tr('La connexion n’a pas abouti. Vérifiez votre réseau et réessayez.'));
   } finally {
     pending.value = false;
   }
@@ -100,7 +100,7 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
         <AppLogo tone="light" :with-name="false" />
         <span class="leading-tight">
           <span class="block font-display font-semibold">Pariso Tech</span>
-          <span class="block text-sm text-ardoise-clair">Back office</span>
+          <span class="block text-sm text-ardoise-clair">{{ tr('Back office') }}</span>
         </span>
       </div>
 
@@ -117,24 +117,27 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
         <div class="absolute inset-0 bg-linear-to-t from-nuit via-nuit/40 to-transparent" aria-hidden="true" />
         <figcaption class="absolute inset-x-0 bottom-0 p-7 xl:p-9">
           <p class="max-w-md font-display text-2xl leading-tight font-semibold xl:text-[2rem]">
-            Les demandes, les contenus et les photos du site, au même endroit.
+            {{ tr('Les demandes, les contenus et les photos du site, au même endroit.') }}
           </p>
         </figcaption>
       </figure>
 
       <p class="flex items-center gap-3 text-[0.9375rem] text-ardoise-clair">
         <ShieldCheck class="size-5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
-        Connexion protégée par un code à 6 chiffres, à chaque fois.
+        {{ tr('Connexion protégée par un code à 6 chiffres, à chaque fois.') }}
       </p>
     </div>
 
     <div class="grid place-items-center px-5 py-10 lg:overflow-y-auto">
       <div class="w-full max-w-md">
+        <div class="mb-4 flex justify-end">
+          <AdminLanguageToggle class="h-10 rounded-md px-3 text-[0.9375rem] text-ardoise hover:bg-surface hover:text-nuit" />
+        </div>
         <div class="mb-8 flex items-center justify-center gap-3 lg:hidden">
           <AppLogo :with-name="false" />
           <span class="leading-tight">
             <span class="block font-display font-semibold">Pariso Tech</span>
-            <span class="block text-sm text-ardoise">Back office</span>
+            <span class="block text-sm text-ardoise">{{ tr('Back office') }}</span>
           </span>
         </div>
 
@@ -146,11 +149,11 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
           <!-- Étape 1 -->
           <form v-if="step === 'password'" class="space-y-5" @submit.prevent="submitPassword">
             <div>
-              <h1 ref="heading" tabindex="-1" class="text-2xl outline-none">Connexion</h1>
-              <p class="mt-2 text-ardoise">Accédez à l’espace d’administration du site.</p>
+              <h1 ref="heading" tabindex="-1" class="text-2xl outline-none">{{ tr('Connexion') }}</h1>
+              <p class="mt-2 text-ardoise">{{ tr('Accédez à l’espace d’administration du site.') }}</p>
             </div>
             <div>
-              <label for="admin-email" class="block font-medium">Adresse e-mail</label>
+              <label for="admin-email" class="block font-medium">{{ tr('Adresse e-mail') }}</label>
               <input
                 id="admin-email"
                 v-model="email"
@@ -162,7 +165,7 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
               />
             </div>
             <div>
-              <label for="admin-password" class="block font-medium">Mot de passe</label>
+              <label for="admin-password" class="block font-medium">{{ tr('Mot de passe') }}</label>
               <div class="relative mt-2">
                 <input
                   id="admin-password"
@@ -176,7 +179,7 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
                 <button
                   type="button"
                   class="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-md text-ardoise hover:text-nuit"
-                  :aria-label="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                  :aria-label="showPassword ? tr('Masquer le mot de passe') : tr('Afficher le mot de passe')"
                   :aria-pressed="showPassword"
                   aria-controls="admin-password"
                   @click="showPassword = !showPassword"
@@ -188,31 +191,31 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
             </div>
             <p v-if="error" role="alert" class="font-medium text-erreur">{{ error }}</p>
             <AppButton type="submit" class="w-full" :disabled="pending || !email || !password">
-              {{ pending ? 'Vérification…' : 'Continuer' }}
+              {{ pending ? tr('Vérification…') : tr('Continuer') }}
             </AppButton>
           </form>
 
           <!-- Étape 2 : code -->
           <form v-else class="space-y-5" @submit.prevent="submitCode">
             <h1 ref="heading" tabindex="-1" class="text-2xl outline-none">
-              {{ step === 'totp_setup' ? 'Activez la vérification en deux étapes' : 'Code de vérification' }}
+              {{ step === 'totp_setup' ? tr('Activez la vérification en deux étapes') : tr('Code de vérification') }}
             </h1>
 
             <template v-if="step === 'totp_setup'">
               <ol class="list-decimal space-y-2 pl-5 text-[0.9375rem]">
-                <li>Ouvrez votre application d’authentification (Google Authenticator, Microsoft Authenticator…).</li>
-                <li>Ajoutez un compte en scannant ce QR code.</li>
-                <li>Saisissez le code à 6 chiffres qu’elle affiche.</li>
+                <li>{{ tr('Ouvrez votre application d’authentification (Google Authenticator, Microsoft Authenticator…).') }}</li>
+                <li>{{ tr('Ajoutez un compte en scannant ce QR code.') }}</li>
+                <li>{{ tr('Saisissez le code à 6 chiffres qu’elle affiche.') }}</li>
               </ol>
               <div v-if="setup" class="flex flex-col items-center gap-3 rounded-xl bg-brume p-5">
-                <img :src="setup.qrCode" width="200" height="200" alt="QR code à scanner avec l’application" class="rounded-md bg-white" />
+                <img :src="setup.qrCode" width="200" height="200" :alt="tr('QR code à scanner avec l’application')" class="rounded-md bg-white" />
                 <p class="text-center text-sm text-ardoise">
-                  Pas d’appareil photo ? Saisissez cette clé :
+                  {{ tr('Pas d’appareil photo ? Saisissez cette clé :') }}
                   <span class="mt-1 block font-mono text-[0.9375rem] tracking-wide break-all text-nuit select-all">{{ secretGroups }}</span>
                 </p>
               </div>
             </template>
-            <p v-else class="text-ardoise">Saisissez le code à 6 chiffres affiché par votre application d’authentification.</p>
+            <p v-else class="text-ardoise">{{ tr('Saisissez le code à 6 chiffres affiché par votre application d’authentification.') }}</p>
 
             <AdminCodeInput
               ref="codeInput"
@@ -224,17 +227,17 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
             />
             <p v-if="error" role="alert" class="font-medium text-erreur">{{ error }}</p>
             <AppButton type="submit" class="w-full" :disabled="pending || code.length !== 6">
-              {{ pending ? 'Vérification…' : 'Se connecter' }}
+              {{ pending ? tr('Vérification…') : tr('Se connecter') }}
             </AppButton>
             <button type="button" class="w-full text-center text-[0.9375rem] font-medium underline underline-offset-4" @click="restart">
-              Recommencer avec le mot de passe
+              {{ tr('Recommencer avec le mot de passe') }}
             </button>
           </form>
         </div>
 
         <NuxtLink to="/" class="mt-6 flex items-center justify-center gap-2 text-[0.9375rem] font-medium text-ardoise hover:text-nuit">
           <ArrowLeft class="size-4" :stroke-width="1.75" aria-hidden="true" />
-          Retour au site
+          {{ tr('Retour au site') }}
         </NuxtLink>
       </div>
     </div>

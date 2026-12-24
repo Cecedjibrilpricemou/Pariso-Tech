@@ -12,7 +12,7 @@
  */
 const props = withDefaults(
   defineProps<{ length?: number; label?: string; disabled?: boolean; invalid?: boolean }>(),
-  { length: 6, label: 'Code à 6 chiffres', disabled: false, invalid: false },
+  { length: 6, label: tr('Code à 6 chiffres'), disabled: false, invalid: false },
 );
 const emit = defineEmits<{ complete: [code: string]; input: [] }>();
 const model = defineModel<string>({ default: '' });
@@ -104,7 +104,7 @@ defineExpose({ clear, focus: () => focusBox(0) });
         :maxlength="length"
         :autocomplete="i === 0 ? 'one-time-code' : 'off'"
         :value="digit"
-        :aria-label="`Chiffre ${i + 1} sur ${length}`"
+        :aria-label="tr('Chiffre {n} sur {total}', { n: i + 1, total: length })"
         :aria-invalid="invalid ? 'true' : undefined"
         class="case-code"
         :class="{ 'case-code--remplie': digit !== '', 'case-code--erreur': invalid }"

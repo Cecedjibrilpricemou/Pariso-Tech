@@ -67,7 +67,7 @@ onBeforeUnmount(() => timers.forEach((t) => clearTimeout(t.handle)));
 
 <template>
   <div class="pointer-events-none fixed inset-x-0 top-0 z-[60] flex flex-col items-center gap-3 px-4 pt-20 sm:items-end sm:px-6">
-    <div v-for="zone in [{ list: polite, live: 'polite' }, { list: urgent, live: 'assertive' }]" :key="zone.live" :aria-live="zone.live as 'polite' | 'assertive'" role="region" :aria-label="zone.live === 'polite' ? 'Notifications' : 'Erreurs'" class="contents">
+    <div v-for="zone in [{ list: polite, live: 'polite' }, { list: urgent, live: 'assertive' }]" :key="zone.live" :aria-live="zone.live as 'polite' | 'assertive'" role="region" :aria-label="zone.live === 'polite' ? tr('Notifications') : tr('Erreurs')" class="contents">
       <TransitionGroup name="toast">
         <div
           v-for="toast in zone.list"
@@ -95,7 +95,7 @@ onBeforeUnmount(() => timers.forEach((t) => clearTimeout(t.handle)));
           <button
             type="button"
             class="-mt-1 grid size-9 shrink-0 place-items-center rounded-md text-white/60 hover:bg-white/10 hover:text-white"
-            aria-label="Fermer la notification"
+            :aria-label="tr('Fermer la notification')"
             @click="dismiss(toast.id)"
           >
             <X class="size-4" :stroke-width="2" aria-hidden="true" />

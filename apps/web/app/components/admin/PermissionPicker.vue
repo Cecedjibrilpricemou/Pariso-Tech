@@ -20,8 +20,8 @@ const isPreset = (permissions: Permission[]) =>
 
 <template>
   <div>
-    <div class="flex flex-wrap items-center gap-2" role="group" :aria-label="'Choix rapide'">
-      <span class="mr-1 text-[0.9375rem] text-ardoise">Choix rapide</span>
+    <div class="flex flex-wrap items-center gap-2" role="group" :aria-label="tr('Choix rapide')">
+      <span class="mr-1 text-[0.9375rem] text-ardoise">{{ tr('Choix rapide') }}</span>
       <button
         v-for="preset in PERMISSION_PRESETS"
         :key="preset.label"
@@ -32,13 +32,13 @@ const isPreset = (permissions: Permission[]) =>
         @click="applyPreset(preset.permissions)"
       >
         <Check v-if="isPreset(preset.permissions)" class="size-4" aria-hidden="true" />
-        {{ preset.label }}
+        {{ tr(preset.label) }}
       </button>
     </div>
 
     <div class="mt-5 grid gap-5 md:grid-cols-3">
       <fieldset v-for="group in PERMISSION_GROUPS" :key="group.label" class="min-w-0">
-        <legend class="mb-2 text-sm font-semibold text-ardoise">{{ group.label }}</legend>
+        <legend class="mb-2 text-sm font-semibold text-ardoise">{{ tr(group.label) }}</legend>
         <ul class="space-y-2">
           <li v-for="item in group.items" :key="item.key">
             <label
@@ -54,8 +54,8 @@ const isPreset = (permissions: Permission[]) =>
                 @change="toggle(item.key, ($event.target as HTMLInputElement).checked)"
               />
               <span class="min-w-0">
-                <span class="block font-medium">{{ item.label }}</span>
-                <span class="block text-sm text-ardoise">{{ item.hint }}</span>
+                <span class="block font-medium">{{ tr(item.label) }}</span>
+                <span class="block text-sm text-ardoise">{{ tr(item.hint) }}</span>
               </span>
             </label>
           </li>
@@ -63,7 +63,7 @@ const isPreset = (permissions: Permission[]) =>
       </fieldset>
     </div>
     <p class="mt-4 text-sm text-ardoise">
-      Le tableau de bord et « Mon profil » sont toujours ouverts. La page Administrateurs et le journal restent à vous seul.
+      {{ tr('Le tableau de bord et « Mon profil » sont toujours ouverts. La page Administrateurs et le journal restent à vous seul.') }}
     </p>
   </div>
 </template>

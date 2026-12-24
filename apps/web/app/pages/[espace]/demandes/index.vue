@@ -3,7 +3,7 @@ import type { AdminRequestSummary, Page } from '#shared/types/admin';
 import { CalendarCheck, Inbox, MessageSquareText, Search, SearchX } from '@lucide/vue';
 
 definePageMeta({ layout: 'admin' });
-useHead({ title: 'Demandes' });
+useHead({ title: () => tr('Demandes') });
 
 const api = useAdminApi();
 const base = useAdminBase();
@@ -58,7 +58,7 @@ async function load() {
       },
     });
   } catch (e) {
-    error.value = apiErrorMessage(e, 'Les demandes n’ont pas pu être chargées.');
+    error.value = apiErrorMessage(e, tr('Les demandes n’ont pas pu être chargées.'));
   } finally {
     pending.value = false;
   }
@@ -73,43 +73,43 @@ const filtered = computed(() => Boolean(route.query.q || status.value || type.va
 <template>
   <div>
     <AdminPageHeader
-      title="Demandes"
-      description="Démonstrations, devis, partenariats, support et candidatures reçus par le formulaire du site."
+      :title="tr('Demandes')"
+      :description="tr('Démonstrations, devis, partenariats, support et candidatures reçus par le formulaire du site.')"
     />
 
     <div class="mb-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_12rem]">
       <div class="relative">
-        <label for="recherche" class="sr-only">Rechercher</label>
+        <label for="recherche" class="sr-only">{{ tr('Rechercher') }}</label>
         <Search class="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ardoise" aria-hidden="true" />
         <input
           id="recherche"
           v-model="q"
           type="search"
-          placeholder="Nom, entreprise, e-mail, téléphone ou référence"
+          :placeholder="tr('Nom, entreprise, e-mail, téléphone ou référence')"
           class="champ pl-11"
         />
       </div>
       <div>
-        <label for="filtre-statut" class="sr-only">Statut</label>
+        <label for="filtre-statut" class="sr-only">{{ tr('Statut') }}</label>
         <select
           id="filtre-statut"
           class="champ"
           :value="status"
           @change="setQuery({ statut: ($event.target as HTMLSelectElement).value || undefined })"
         >
-          <option value="">Tous les statuts</option>
+          <option value="">{{ tr('Tous les statuts') }}</option>
           <option v-for="s in REQUEST_STATUSES" :key="s" :value="s">{{ STATUS_LABELS[s] }}</option>
         </select>
       </div>
       <div>
-        <label for="filtre-type" class="sr-only">Type</label>
+        <label for="filtre-type" class="sr-only">{{ tr('Type') }}</label>
         <select
           id="filtre-type"
           class="champ"
           :value="type"
           @change="setQuery({ type: ($event.target as HTMLSelectElement).value || undefined })"
         >
-          <option value="">Tous les types</option>
+          <option value="">{{ tr('Tous les types') }}</option>
           <option v-for="(label, key) in TYPE_LABELS" :key="key" :value="key">{{ label }}</option>
         </select>
       </div>
@@ -120,9 +120,9 @@ const filtered = computed(() => Boolean(route.query.q || status.value || type.va
     <div class="overflow-hidden rounded-2xl bg-surface" :aria-busy="pending">
       <p class="border-b border-trait px-5 py-3 text-[0.9375rem] text-ardoise" role="status">
         <template v-if="result">
-          {{ result.total }} demande{{ result.total > 1 ? 's' : '' }}{{ filtered ? ' trouvée' + (result.total > 1 ? 's' : '') : '' }}
+          {{ filtered ? trn(result.total, '{n} demande trouvée', '{n} demandes trouvées') : trn(result.total, '{n} demande', '{n} demandes') }}
         </template>
-        <template v-else>Chargement…</template>
+        <template v-else>{{ tr('Chargement…') }}</template>
       </p>
 
       <ul v-if="result?.items.length" class="divide-y divide-trait">
@@ -136,14 +136,14 @@ const filtered = computed(() => Boolean(route.query.q || status.value || type.va
                 {{ r.fullName }}<template v-if="r.companyName">, {{ r.companyName }}</template>
               </span>
               <span class="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-ardoise">
-                <span>Réf. {{ r.reference }}</span>
+                <span>{{ tr('Réf. {ref}', { ref: r.reference }) }}</span>
                 <span v-if="r.product">{{ r.product.name }}</span>
                 <span v-else-if="r.service">{{ r.service.title?.fr }}</span>
                 <span v-if="r.appointment" class="inline-flex items-center gap-1">
                   <CalendarCheck class="size-4" aria-hidden="true" />{{ formatDateTime(r.appointment.slot.startsAt) }}
                 </span>
                 <span v-if="r._count.notes" class="inline-flex items-center gap-1">
-                  <MessageSquareText class="size-4" aria-hidden="true" />{{ r._count.notes }} note{{ r._count.notes > 1 ? 's' : '' }}
+                  <MessageSquareText class="size-4" aria-hidden="true" />{{ trn(r._count.notes, '{n} note', '{n} notes') }}
                 </span>
               </span>
             </span>
@@ -158,18 +158,18 @@ const filtered = computed(() => Boolean(route.query.q || status.value || type.va
       <AdminEmptyState
         v-else-if="result"
         :icon="filtered ? SearchX : Inbox"
-        :title="filtered ? 'Aucune demande ne correspond.' : 'Aucune demande pour le moment.'"
-        :text="filtered ? 'Modifiez la recherche ou les filtres.' : 'Les demandes envoyées depuis le site apparaîtront ici.'"
+        :title="filtered ? tr('Aucune demande ne correspond.') : tr('Aucune demande pour le moment.')"
+        :text="filtered ? tr('Modifiez la recherche ou les filtres.') : tr('Les demandes envoyées depuis le site apparaîtront ici.')"
       />
     </div>
 
-    <nav v-if="pages > 1" class="mt-5 flex items-center justify-between gap-4" aria-label="Pages">
+    <nav v-if="pages > 1" class="mt-5 flex items-center justify-between gap-4" :aria-label="tr('Pages')">
       <AppButton variant="contour" :disabled="page <= 1" class="disabled:opacity-40" @click="setQuery({ page: String(page - 1) })">
-        Précédentes
+        {{ tr('Précédentes') }}
       </AppButton>
-      <span class="text-[0.9375rem] text-ardoise">Page {{ page }} sur {{ pages }}</span>
+      <span class="text-[0.9375rem] text-ardoise">{{ tr('Page {page} sur {pages}', { page, pages }) }}</span>
       <AppButton variant="contour" :disabled="page >= pages" class="disabled:opacity-40" @click="setQuery({ page: String(page + 1) })">
-        Suivantes
+        {{ tr('Suivantes') }}
       </AppButton>
     </nav>
   </div>

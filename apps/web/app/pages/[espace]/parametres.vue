@@ -2,7 +2,7 @@
 import type { AdminSettings } from '#shared/types/admin';
 
 definePageMeta({ layout: 'admin' });
-useHead({ title: 'Paramètres' });
+useHead({ title: () => tr('Paramètres') });
 
 const api = useAdminApi();
 const toast = useToast();
@@ -25,10 +25,10 @@ const form = reactive({
 });
 
 const TABS = [
-  { key: 'coordonnees', label: 'Coordonnées' },
-  { key: 'reseaux', label: 'Réseaux sociaux' },
-  { key: 'legal', label: 'Page légale' },
-  { key: 'notifications', label: 'Notifications' },
+  { key: 'coordonnees', label: tr('Coordonnées') },
+  { key: 'reseaux', label: tr('Réseaux sociaux') },
+  { key: 'legal', label: tr('Page légale') },
+  { key: 'notifications', label: tr('Notifications') },
 ] as const;
 type Tab = (typeof TABS)[number]['key'];
 const route = useRoute();
@@ -61,8 +61,8 @@ const legalDefaults = computed(() => {
   };
 });
 const LEGAL_PARTS = [
-  { key: 'notice', label: 'Mentions légales' },
-  { key: 'privacy', label: 'Confidentialité' },
+  { key: 'notice', label: tr('Mentions légales') },
+  { key: 'privacy', label: tr('Confidentialité') },
 ] as const;
 
 /** Copie le texte par défaut dans le champ, pour le compléter. */
@@ -76,7 +76,7 @@ function legalBody() {
   for (const { key, label } of LEGAL_PARTS) {
     const fr = form.legal[key].fr.trim();
     const en = form.legal[key].en.trim();
-    if (!fr && en) throw new Error(`${label} : le texte en français est obligatoire.`);
+    if (!fr && en) throw new Error(tr('{label} : le texte en français est obligatoire.', { label }));
     if (fr) body[key] = en ? { fr, en } : { fr };
   }
   return body;
@@ -96,7 +96,7 @@ onMounted(async () => {
       form.legal[key] = { fr: settings.legal?.[key]?.fr ?? '', en: settings.legal?.[key]?.en ?? '' };
     }
   } catch (e) {
-    toast.error(apiErrorMessage(e, 'Les paramètres n’ont pas pu être chargés.'));
+    toast.error(apiErrorMessage(e, tr('Les paramètres n’ont pas pu être chargés.')));
   } finally {
     loaded.value = true;
   }
@@ -120,35 +120,35 @@ async function save() {
   saving.value = true;
   if (tab.value === 'coordonnees') {
     await Promise.all([
-      put('contact', filled(form.contact), 'Contact'),
+      put('contact', filled(form.contact), tr('Contact')),
       put('whatsapp', filled(form.whatsapp), 'WhatsApp'),
     ]);
   } else if (tab.value === 'reseaux') {
-    await put('socials', filled(form.socials), 'Réseaux sociaux');
+    await put('socials', filled(form.socials), tr('Réseaux sociaux'));
   } else if (tab.value === 'legal') {
     try {
-      await put('legal', legalBody(), 'Page légale');
+      await put('legal', legalBody(), tr('Page légale'));
     } catch (e) {
       errors.push((e as Error).message);
     }
   } else {
-    await put('notifications', filled(form.notifications), 'Notifications');
+    await put('notifications', filled(form.notifications), tr('Notifications'));
   }
   saving.value = false;
   if (errors.length) errors.forEach((error) => toast.error(error));
-  else toast.success(tab.value === 'notifications' ? 'Réglages enregistrés.' : 'Enregistré. Le site est à jour d’ici une minute.');
+  else toast.success(tab.value === 'notifications' ? tr('Réglages enregistrés.') : tr('Enregistré. Le site est à jour d’ici une minute.'));
 }
 </script>
 
 <template>
   <div>
-    <AdminPageHeader title="Paramètres" description="Coordonnées, réseaux sociaux, page légale et e-mails du site.">
+    <AdminPageHeader :title="tr('Paramètres')" :description="tr('Coordonnées, réseaux sociaux, page légale et e-mails du site.')">
       <template #actions>
-        <AppButton to="/" target="_blank" variant="contour">Voir le site</AppButton>
+        <AppButton to="/" target="_blank" variant="contour">{{ tr('Voir le site') }}</AppButton>
       </template>
     </AdminPageHeader>
 
-    <div role="tablist" aria-label="Rubriques des paramètres" class="mb-6 flex gap-1 overflow-x-auto rounded-2xl bg-surface p-1.5">
+    <div role="tablist" :aria-label="tr('Rubriques des paramètres')" class="mb-6 flex gap-1 overflow-x-auto rounded-2xl bg-surface p-1.5">
       <button
         v-for="(t, i) in TABS"
         :id="`onglet-${t.key}`"
@@ -168,19 +168,19 @@ async function save() {
       </button>
     </div>
 
-    <p v-if="!loaded" class="text-ardoise" role="status">Chargement…</p>
+    <p v-if="!loaded" class="text-ardoise" role="status">{{ tr('Chargement…') }}</p>
 
     <form v-else class="space-y-6" @submit.prevent="save">
       <div v-if="tab === 'coordonnees'" id="panneau-coordonnees" role="tabpanel" aria-labelledby="onglet-coordonnees" class="space-y-6">
         <section class="rounded-2xl bg-surface p-6 sm:p-8" aria-labelledby="titre-contact">
-          <h2 id="titre-contact" class="text-xl">Contact</h2>
+          <h2 id="titre-contact" class="text-xl">{{ tr('Contact') }}</h2>
           <div class="mt-5 grid max-w-3xl gap-5 sm:grid-cols-2">
             <div>
-              <label for="contact-email" class="block font-medium">E-mail</label>
+              <label for="contact-email" class="block font-medium">{{ tr('E-mail') }}</label>
               <input id="contact-email" v-model.trim="form.contact.email" type="email" autocomplete="off" maxlength="200" class="champ mt-2" />
             </div>
             <div>
-              <label for="contact-tel" class="block font-medium">Téléphone</label>
+              <label for="contact-tel" class="block font-medium">{{ tr('Téléphone') }}</label>
               <input
                 id="contact-tel"
                 v-model.trim="form.contact.phone"
@@ -192,7 +192,7 @@ async function save() {
               />
             </div>
             <div class="sm:col-span-2">
-              <label for="contact-adresse" class="block font-medium">Adresse</label>
+              <label for="contact-adresse" class="block font-medium">{{ tr('Adresse') }}</label>
               <textarea id="contact-adresse" v-model="form.contact.address" rows="2" maxlength="300" class="champ mt-2 py-3" />
             </div>
           </div>
@@ -201,9 +201,9 @@ async function save() {
         <section class="rounded-2xl bg-surface p-6 sm:p-8" aria-labelledby="titre-whatsapp">
           <h2 id="titre-whatsapp" class="text-xl">WhatsApp</h2>
           <div class="mt-5 max-w-sm">
-            <label for="whatsapp-numero" class="block font-medium">Numéro</label>
+            <label for="whatsapp-numero" class="block font-medium">{{ tr('Numéro') }}</label>
             <p id="whatsapp-aide" class="mt-1 text-sm text-ardoise">
-              Au format international, sans espaces. Utilisé pour le bouton WhatsApp du site.
+              {{ tr('Au format international, sans espaces. Utilisé pour le bouton WhatsApp du site.') }}
             </p>
             <input
               id="whatsapp-numero"
@@ -221,8 +221,8 @@ async function save() {
       </div>
       <div v-if="tab === 'reseaux'" id="panneau-reseaux" role="tabpanel" aria-labelledby="onglet-reseaux" class="space-y-6">
         <section class="rounded-2xl bg-surface p-6 sm:p-8" aria-labelledby="titre-reseaux">
-          <h2 id="titre-reseaux" class="text-xl">Réseaux sociaux</h2>
-          <p class="mt-1 text-[0.9375rem] text-ardoise">L’adresse complète de chaque page, en https.</p>
+          <h2 id="titre-reseaux" class="text-xl">{{ tr('Réseaux sociaux') }}</h2>
+          <p class="mt-1 text-[0.9375rem] text-ardoise">{{ tr('L’adresse complète de chaque page, en https.') }}</p>
           <div class="mt-5 grid max-w-3xl gap-5 sm:grid-cols-2">
             <div v-for="social in SOCIALS" :key="social.key">
               <label :for="`reseau-${social.key}`" class="block font-medium">{{ social.label }}</label>
@@ -241,11 +241,9 @@ async function save() {
       </div>
       <div v-if="tab === 'legal'" id="panneau-legal" role="tabpanel" aria-labelledby="onglet-legal" class="space-y-6">
         <section class="rounded-2xl bg-surface p-6 sm:p-8" aria-labelledby="titre-legal">
-          <h2 id="titre-legal" class="text-xl">Mentions légales et confidentialité</h2>
+          <h2 id="titre-legal" class="text-xl">{{ tr('Mentions légales et confidentialité') }}</h2>
           <p class="mt-1 max-w-3xl text-[0.9375rem] text-ardoise">
-            Affichées sur la page « Mentions légales et confidentialité », liée depuis le pied de page et les formulaires.
-            Tant qu’un champ est vide, le site affiche le texte grisé, rédigé à partir de ce que le site fait vraiment.
-            Complétez-le avec les informations de votre entreprise (raison sociale, numéro d’immatriculation, hébergeur).
+            {{ tr('Affichées sur la page « Mentions légales et confidentialité », liée depuis le pied de page et les formulaires. Tant qu’un champ est vide, le site affiche le texte grisé, rédigé à partir de ce que le site fait vraiment. Complétez-le avec les informations de votre entreprise (raison sociale, numéro d’immatriculation, hébergeur).') }}
           </p>
           <div class="mt-6 space-y-10">
             <div v-for="part in LEGAL_PARTS" :key="part.key">
@@ -264,7 +262,7 @@ async function save() {
                 class="mt-3 text-[0.9375rem] font-medium underline underline-offset-4"
                 @click="startFromDefault(part.key)"
               >
-                Partir du texte par défaut pour le compléter
+                {{ tr('Partir du texte par défaut pour le compléter') }}
               </button>
             </div>
           </div>
@@ -273,15 +271,15 @@ async function save() {
       </div>
       <div v-if="tab === 'notifications'" id="panneau-notifications" role="tabpanel" aria-labelledby="onglet-notifications" class="space-y-6">
         <section class="rounded-2xl bg-surface p-6 sm:p-8" aria-labelledby="titre-notifications">
-          <h2 id="titre-notifications" class="text-xl">E-mails envoyés par le site</h2>
+          <h2 id="titre-notifications" class="text-xl">{{ tr('E-mails envoyés par le site') }}</h2>
           <p class="mt-1 max-w-3xl text-[0.9375rem] text-ardoise">
-            Ces adresses ne sont jamais affichées sur le site.
+            {{ tr('Ces adresses ne sont jamais affichées sur le site.') }}
           </p>
           <div class="mt-5 grid max-w-3xl gap-5 sm:grid-cols-2">
             <div>
-              <label for="notif-alerte" class="block font-medium">Recevoir les nouvelles demandes</label>
+              <label for="notif-alerte" class="block font-medium">{{ tr('Recevoir les nouvelles demandes') }}</label>
               <p id="notif-alerte-aide" class="mt-1 text-sm text-ardoise">
-                Un e-mail part ici à chaque demande de devis ou de rendez-vous. Vide : l’adresse prévue à l’installation.
+                {{ tr('Un e-mail part ici à chaque demande de devis ou de rendez-vous. Vide : l’adresse prévue à l’installation.') }}
               </p>
               <input
                 id="notif-alerte"
@@ -294,9 +292,9 @@ async function save() {
               />
             </div>
             <div>
-              <label for="notif-reponse" class="block font-medium">Adresse de réponse des clients</label>
+              <label for="notif-reponse" class="block font-medium">{{ tr('Adresse de réponse des clients') }}</label>
               <p id="notif-reponse-aide" class="mt-1 text-sm text-ardoise">
-                Quand un client répond à l’accusé de réception, sa réponse arrive ici. Vide : elle part vers l’expéditeur.
+                {{ tr('Quand un client répond à l’accusé de réception, sa réponse arrive ici. Vide : elle part vers l’expéditeur.') }}
               </p>
               <input
                 id="notif-reponse"
@@ -314,9 +312,9 @@ async function save() {
 
       <div class="flex flex-wrap items-center gap-4">
         <AppButton type="submit" :disabled="saving" class="disabled:opacity-40">
-          {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
+          {{ saving ? tr('Enregistrement…') : tr('Enregistrer') }}
         </AppButton>
-        <AppButton v-if="tab === 'legal'" to="/confidentialite" target="_blank" variant="contour">Voir la page légale</AppButton>
+        <AppButton v-if="tab === 'legal'" to="/confidentialite" target="_blank" variant="contour">{{ tr('Voir la page légale') }}</AppButton>
       </div>
     </form>
   </div>

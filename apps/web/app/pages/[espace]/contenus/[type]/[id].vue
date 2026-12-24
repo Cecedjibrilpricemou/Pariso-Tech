@@ -29,9 +29,9 @@ const formEl = ref<HTMLFormElement | null>(null);
 
 const title = computed(() => {
   const c = collection.value;
-  if (!c) return 'Rubrique introuvable';
-  if (isNew.value) return `Ajouter ${c.one}`;
-  return (item.value && c.label(item.value)) || 'Sans titre';
+  if (!c) return tr('Rubrique introuvable');
+  if (isNew.value) return tr('Ajouter {one}', { one: c.one });
+  return (item.value && c.label(item.value)) || tr('Sans titre');
 });
 useHead({ title });
 
@@ -66,20 +66,20 @@ async function save() {
   const c = collection.value!;
   const body = payloadFor(c, state.value, initial.value);
   if (!isNew.value && Object.keys(body).length === 0) {
-    toast.info('Aucune modification à enregistrer.');
+    toast.info(tr('Aucune modification à enregistrer.'));
     return;
   }
   saving.value = true;
   try {
     if (isNew.value) {
       const saved = await api<ContentItem>(`/admin/${c.endpoint}`, { method: 'POST', body });
-      const label = c.label(saved) || 'Élément';
+      const label = c.label(saved) || tr('Élément');
       added.value = [{ id: saved.id, label }, ...added.value];
       // Formulaire vidé pour publier le suivant.
       fill(null);
       formKey.value++;
-      toast.success(`« ${label} » est ajouté. Le formulaire est vide pour ajouter le suivant.`, 'Ajouté', {
-        label: 'Modifier ce que je viens d’ajouter',
+      toast.success(tr('« {name} » est ajouté. Le formulaire est vide pour ajouter le suivant.', { name: label }), tr('Ajouté'), {
+        label: tr('Modifier ce que je viens d’ajouter'),
         to: `${listPath.value}/${saved.id}`,
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -87,14 +87,14 @@ async function save() {
       formEl.value?.querySelector<HTMLElement>('input, textarea, select')?.focus({ preventScroll: true });
     } else {
       fill(await api<ContentItem>(`/admin/${c.endpoint}/${item.value!.id}`, { method: 'PATCH', body }));
-      toast.success('Modifications enregistrées. Le site est à jour d’ici une minute.');
+      toast.success(tr('Modifications enregistrées. Le site est à jour d’ici une minute.'));
     }
   } catch (e) {
     const status = (e as { statusCode?: number }).statusCode;
     toast.error(
       status === 409
-        ? 'Cette adresse de page est déjà utilisée par un autre élément : choisissez-en une autre.'
-        : apiErrorMessage(e, 'L’enregistrement a échoué. Réessayez.'),
+        ? tr('Cette adresse de page est déjà utilisée par un autre élément : choisissez-en une autre.')
+        : apiErrorMessage(e, tr('L’enregistrement a échoué. Réessayez.')),
     );
   } finally {
     saving.value = false;
@@ -106,7 +106,7 @@ async function remove() {
   try {
     await api(`/admin/${c.endpoint}/${item.value!.id}`, { method: 'DELETE' });
     snapshot.value = JSON.stringify(state.value);
-    await navigateTo({ path: listPath.value, query: { supprime: c.label(item.value!) || 'Élément' } });
+    await navigateTo({ path: listPath.value, query: { supprime: c.label(item.value!) || tr('Élément') } });
   } catch (e) {
     toast.error(apiErrorMessage(e));
     confirmDelete.value = false;
@@ -116,7 +116,7 @@ async function remove() {
 // Modifications non enregistrées : on prévient avant de quitter.
 onBeforeRouteLeave(() => {
   if (dirty.value && !saving.value) {
-    return window.confirm('Quitter sans enregistrer ? Les modifications seront perdues.');
+    return window.confirm(tr('Quitter sans enregistrer ? Les modifications seront perdues.'));
   }
 });
 const warnUnload = (event: BeforeUnloadEvent) => {
@@ -140,14 +140,14 @@ const set = (key: string) => (value: unknown) => {
 
 <template>
   <div v-if="!collection" class="rounded-2xl bg-surface px-5 py-12 text-center">
-    <h1 class="text-2xl">Rubrique introuvable</h1>
-    <AppButton class="mt-6" variant="contour" :to="`${base}/contenus`">Voir les contenus</AppButton>
+    <h1 class="text-2xl">{{ tr('Rubrique introuvable') }}</h1>
+    <AppButton class="mt-6" variant="contour" :to="`${base}/contenus`">{{ tr('Voir les contenus') }}</AppButton>
   </div>
 
   <div v-else-if="status === 'missing'" class="rounded-2xl bg-surface px-5 py-12 text-center">
-    <h1 class="text-2xl">Élément introuvable</h1>
-    <p class="mt-2 text-ardoise">Il a peut-être été supprimé.</p>
-    <AppButton class="mt-6" variant="contour" :to="listPath">Retour à la liste</AppButton>
+    <h1 class="text-2xl">{{ tr('Élément introuvable') }}</h1>
+    <p class="mt-2 text-ardoise">{{ tr('Il a peut-être été supprimé.') }}</p>
+    <AppButton class="mt-6" variant="contour" :to="listPath">{{ tr('Retour à la liste') }}</AppButton>
   </div>
 
   <div v-else>
@@ -165,7 +165,7 @@ const set = (key: string) => (value: unknown) => {
           class="inline-flex h-11 items-center gap-2 font-medium underline underline-offset-4"
         >
           <ExternalLink class="size-5" aria-hidden="true" />
-          Voir sur le site<span class="sr-only"> (nouvel onglet)</span>
+          {{ tr('Voir sur le site') }}<span class="sr-only">{{ ' ' + tr('(nouvel onglet)') }}</span>
         </a>
       </template>
     </AdminPageHeader>
@@ -176,8 +176,8 @@ const set = (key: string) => (value: unknown) => {
       aria-labelledby="titre-ajoutes"
     >
       <div class="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="titre-ajoutes" class="text-lg">Ajoutés à l’instant ({{ added.length }})</h2>
-        <NuxtLink :to="listPath" class="text-[0.9375rem] font-medium underline underline-offset-4">Voir toute la liste</NuxtLink>
+        <h2 id="titre-ajoutes" class="text-lg">{{ tr('Ajoutés à l’instant ({n})', { n: added.length }) }}</h2>
+        <NuxtLink :to="listPath" class="text-[0.9375rem] font-medium underline underline-offset-4">{{ tr('Voir toute la liste') }}</NuxtLink>
       </div>
       <ul class="mt-3 flex flex-wrap gap-2">
         <li v-for="entry in added" :key="entry.id">
@@ -185,13 +185,13 @@ const set = (key: string) => (value: unknown) => {
             :to="`${listPath}/${entry.id}`"
             class="inline-flex h-9 items-center rounded-full bg-brume px-4 text-[0.9375rem] font-medium hover:bg-trait"
           >
-            {{ entry.label }}<span class="sr-only">, modifier</span>
+            {{ entry.label }}<span class="sr-only">{{ tr(', modifier') }}</span>
           </NuxtLink>
         </li>
       </ul>
     </section>
 
-    <p v-if="status === 'loading'" class="text-ardoise" role="status">Chargement…</p>
+    <p v-if="status === 'loading'" class="text-ardoise" role="status">{{ tr('Chargement…') }}</p>
 
     <form v-else ref="formEl" :key="formKey" class="space-y-6" @submit.prevent="save">
       <div class="space-y-8 rounded-2xl bg-surface p-6 sm:p-8">
@@ -252,7 +252,7 @@ const set = (key: string) => (value: unknown) => {
 
           <div v-else class="max-w-xl">
             <label :for="fieldId(field.key)" class="block font-medium">
-              {{ field.label }}<span v-if="field.required" class="text-ardoise"> (obligatoire)</span>
+              {{ field.label }}<span v-if="field.required" class="text-ardoise">{{ ' ' + tr('(obligatoire)') }}</span>
             </label>
             <p v-if="field.help" :id="`${fieldId(field.key)}-aide`" class="mt-1 text-sm text-ardoise">{{ field.help }}</p>
             <select
@@ -288,10 +288,10 @@ const set = (key: string) => (value: unknown) => {
         </template>
 
         <div v-if="collection.publicPrefix" class="max-w-xl">
-          <label :for="fieldId('slug')" class="block font-medium">Adresse de la page</label>
+          <label :for="fieldId('slug')" class="block font-medium">{{ tr('Adresse de la page') }}</label>
           <p :id="`${fieldId('slug')}-aide`" class="mt-1 text-sm text-ardoise">
-            <template v-if="isNew">Facultatif : laissée vide, elle est créée à partir du titre.</template>
-            <template v-else>Minuscules, chiffres et tirets. La changer rend les anciens liens partagés invalides.</template>
+            <template v-if="isNew">{{ tr('Facultatif : laissée vide, elle est créée à partir du titre.') }}</template>
+            <template v-else>{{ tr('Minuscules, chiffres et tirets. La changer rend les anciens liens partagés invalides.') }}</template>
           </p>
           <div class="mt-2 flex items-stretch">
             <span class="flex items-center rounded-l-md border border-r-0 border-trait bg-brume px-3 text-[0.9375rem] text-ardoise">
@@ -314,17 +314,17 @@ const set = (key: string) => (value: unknown) => {
       <div class="sticky bottom-0 z-10 -mx-5 border-t border-trait bg-brume/95 px-5 py-4 backdrop-blur sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10">
         <div class="flex flex-wrap items-center gap-3">
           <AppButton type="submit" :disabled="saving" class="disabled:opacity-40">
-            {{ saving ? 'Enregistrement…' : isNew ? 'Ajouter' : 'Enregistrer' }}
+            {{ saving ? tr('Enregistrement…') : isNew ? tr('Ajouter') : tr('Enregistrer') }}
           </AppButton>
           <p class="text-[0.9375rem]" role="status">
-            {{ dirty ? 'Modifications non enregistrées.' : '' }}
+            {{ dirty ? tr('Modifications non enregistrées.') : '' }}
           </p>
           <span class="flex-1" />
           <template v-if="!isNew">
             <template v-if="confirmDelete">
-              <span class="text-sm text-ardoise">Supprimer définitivement ?</span>
-              <button type="button" class="font-medium text-erreur underline underline-offset-4" @click="remove">Supprimer</button>
-              <button type="button" class="font-medium underline underline-offset-4" @click="confirmDelete = false">Annuler</button>
+              <span class="text-sm text-ardoise">{{ tr('Supprimer définitivement ?') }}</span>
+              <button type="button" class="font-medium text-erreur underline underline-offset-4" @click="remove">{{ tr('Supprimer') }}</button>
+              <button type="button" class="font-medium underline underline-offset-4" @click="confirmDelete = false">{{ tr('Annuler') }}</button>
             </template>
             <button
               v-else
@@ -332,7 +332,7 @@ const set = (key: string) => (value: unknown) => {
               class="text-[0.9375rem] font-medium text-ardoise underline underline-offset-4 hover:text-nuit"
               @click="confirmDelete = true"
             >
-              Supprimer
+              {{ tr('Supprimer') }}
             </button>
           </template>
         </div>

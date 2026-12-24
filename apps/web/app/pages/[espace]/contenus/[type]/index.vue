@@ -14,7 +14,7 @@ const collection = computed(() => collectionFor(route.params.type));
 const emptyIcon = computed(() =>
   collection.value?.segment === 'actualites' ? Newspaper : collection.value?.segment === 'offres' ? BriefcaseBusiness : LayoutGrid,
 );
-useHead({ title: () => collection.value?.title ?? 'Rubrique introuvable' });
+useHead({ title: () => collection.value?.title ?? tr('Rubrique introuvable') });
 
 const items = ref<ContentItem[]>([]);
 const loaded = ref(false);
@@ -30,7 +30,7 @@ async function load() {
     loadFailed.value = false;
   } catch (e) {
     loadFailed.value = true;
-    toast.error(apiErrorMessage(e, 'La liste n’a pas pu être chargée.'));
+    toast.error(apiErrorMessage(e, tr('La liste n’a pas pu être chargée.')));
   } finally {
     loaded.value = true;
   }
@@ -38,7 +38,7 @@ async function load() {
 onMounted(load);
 
 /** Retour du formulaire après une suppression (?supprime=<nom>). */
-const flash = route.query.supprime ? `« ${route.query.supprime} » supprimé.` : '';
+const flash = route.query.supprime ? tr('« {name} » supprimé.', { name: String(route.query.supprime) }) : '';
 onMounted(() => flash && toast.success(flash));
 
 const editPath = (item: ContentItem | 'nouveau') =>
@@ -75,10 +75,10 @@ async function move(index: number, step: -1 | 1) {
   busy.value = true;
   try {
     await api(`/admin/${c.endpoint}/order`, { method: 'PUT', body: { ids: list.map((i) => i.id) } });
-    say(`« ${c.label(item!)} » placé en position ${index + step + 1} sur ${list.length}.`);
+    say(tr('« {name} » placé en position {position} sur {total}.', { name: c.label(item!), position: index + step + 1, total: list.length }));
   } catch (e) {
     items.value = previous;
-    say(apiErrorMessage(e, 'L’ordre n’a pas pu être enregistré.'), true);
+    say(apiErrorMessage(e, tr('L’ordre n’a pas pu être enregistré.')), true);
   } finally {
     busy.value = false;
   }
@@ -89,7 +89,7 @@ async function remove(item: ContentItem) {
   try {
     await api(`/admin/${c.endpoint}/${item.id}`, { method: 'DELETE' });
     items.value = items.value.filter((i) => i.id !== item.id);
-    say(`« ${c.label(item)} » supprimé.`);
+    say(tr('« {name} » supprimé.', { name: c.label(item) }));
   } catch (e) {
     say(apiErrorMessage(e), true);
   } finally {
@@ -103,26 +103,26 @@ const summary = computed(() => {
   const n = items.value.length;
   if (!n) return '';
   const hidden = n - shownCount.value;
-  return `${n} élément${n > 1 ? 's' : ''}${hidden ? `, dont ${hidden} ${c.visibility.off.toLowerCase()}${hidden > 1 ? 's' : ''}` : ''}`;
+  return trn(n, '{n} élément', '{n} éléments') + (hidden ? tr(', dont {n} {state}', { n: hidden, state: tr(c.visibility.off).toLowerCase() }) : '');
 });
 </script>
 
 <template>
   <div v-if="!collection" class="rounded-2xl bg-surface px-5 py-12 text-center">
-    <h1 class="text-2xl">Rubrique introuvable</h1>
-    <p class="mt-2 text-ardoise">Cette adresse ne correspond à aucun contenu du site.</p>
-    <AppButton class="mt-6" variant="contour" :to="`${base}/contenus`">Voir les contenus</AppButton>
+    <h1 class="text-2xl">{{ tr('Rubrique introuvable') }}</h1>
+    <p class="mt-2 text-ardoise">{{ tr('Cette adresse ne correspond à aucun contenu du site.') }}</p>
+    <AppButton class="mt-6" variant="contour" :to="`${base}/contenus`">{{ tr('Voir les contenus') }}</AppButton>
   </div>
 
   <div v-else>
-    <AdminPageHeader :title="collection.title" :description="`Sur le site : ${collection.where}`">
+    <AdminPageHeader :title="collection.title" :description="tr('Sur le site : {where}', { where: collection.where })">
       <template v-if="!['actualites', 'offres'].includes(collection.segment)" #before>
         <NuxtLink :to="`${base}/contenus`" class="mb-2 inline-block text-[0.9375rem] text-ardoise underline underline-offset-4 hover:text-nuit">
-          Contenus
+          {{ tr('Contenus') }}
         </NuxtLink>
       </template>
       <template #actions>
-        <AppButton :to="editPath('nouveau')">Ajouter {{ collection.one }}</AppButton>
+        <AppButton :to="editPath('nouveau')">{{ tr('Ajouter {one}', { one: collection.one }) }}</AppButton>
       </template>
     </AdminPageHeader>
 
@@ -130,7 +130,7 @@ const summary = computed(() => {
     <div v-if="items.length" class="rounded-2xl bg-surface">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-trait px-5 py-3 text-[0.9375rem] text-ardoise">
         <span>{{ summary }}</span>
-        <span>{{ collection.reorderable ? 'Dans l’ordre d’affichage sur le site' : 'Du plus récent au plus ancien' }}</span>
+        <span>{{ collection.reorderable ? tr('Dans l’ordre d’affichage sur le site') : tr('Du plus récent au plus ancien') }}</span>
       </div>
       <ul class="divide-y divide-trait">
         <li v-for="(item, index) in items" :key="item.id" class="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4">
@@ -150,7 +150,7 @@ const summary = computed(() => {
 
           <div class="min-w-0 flex-1 basis-60">
             <NuxtLink :to="editPath(item)" class="font-semibold underline-offset-4 hover:underline">
-              {{ collection.label(item) || 'Sans titre' }}
+              {{ collection.label(item) || tr('Sans titre') }}
             </NuxtLink>
             <p v-if="collection.detail?.(item)" class="mt-0.5 line-clamp-1 text-[0.9375rem] text-ardoise">
               {{ collection.detail(item) }}
@@ -175,7 +175,7 @@ const summary = computed(() => {
                 @click="move(index, -1)"
               >
                 <ArrowUp class="size-5" aria-hidden="true" />
-                <span class="sr-only">Monter « {{ collection.label(item) }} »</span>
+                <span class="sr-only">{{ tr('Monter « {name} »', { name: collection.label(item) }) }}</span>
               </button>
               <button
                 type="button"
@@ -184,7 +184,7 @@ const summary = computed(() => {
                 @click="move(index, 1)"
               >
                 <ArrowDown class="size-5" aria-hidden="true" />
-                <span class="sr-only">Descendre « {{ collection.label(item) }} »</span>
+                <span class="sr-only">{{ tr('Descendre « {name} »', { name: collection.label(item) }) }}</span>
               </button>
             </span>
 
@@ -196,16 +196,16 @@ const summary = computed(() => {
               class="grid size-10 place-items-center rounded-md text-ardoise hover:bg-brume hover:text-nuit"
             >
               <ExternalLink class="size-5" aria-hidden="true" />
-              <span class="sr-only">Voir « {{ collection.label(item) }} » sur le site (nouvel onglet)</span>
+              <span class="sr-only">{{ tr('Voir « {name} » sur le site (nouvel onglet)', { name: collection.label(item) }) }}</span>
             </a>
 
             <template v-if="confirmDelete === item.id">
-              <span class="text-sm text-ardoise">Supprimer définitivement ?</span>
+              <span class="text-sm text-ardoise">{{ tr('Supprimer définitivement ?') }}</span>
               <button type="button" class="font-medium text-erreur underline underline-offset-4" @click="remove(item)">
-                Supprimer
+                {{ tr('Supprimer') }}
               </button>
               <button type="button" class="font-medium underline underline-offset-4" @click="confirmDelete = null">
-                Annuler
+                {{ tr('Annuler') }}
               </button>
             </template>
             <button
@@ -214,7 +214,7 @@ const summary = computed(() => {
               class="text-[0.9375rem] font-medium text-ardoise underline underline-offset-4 hover:text-nuit"
               @click="confirmDelete = item.id"
             >
-              Supprimer<span class="sr-only"> « {{ collection.label(item) }} »</span>
+              {{ tr('Supprimer') }}<span class="sr-only"> « {{ collection.label(item) }} »</span>
             </button>
           </div>
         </li>
@@ -224,12 +224,12 @@ const summary = computed(() => {
     <AdminEmptyState
       v-else-if="loaded && !loadFailed"
       :icon="emptyIcon"
-      title="Rien pour le moment."
-      :text="`Ce qui sera ajouté ici apparaîtra sur le site : ${collection.where.toLowerCase()}`"
+      :title="tr('Rien pour le moment.')"
+      :text="tr('Ce qui sera ajouté ici apparaîtra sur le site : {where}', { where: collection.where.toLowerCase() })"
       class="rounded-2xl bg-surface"
     >
-      <AppButton :to="editPath('nouveau')">Ajouter {{ collection.one }}</AppButton>
+      <AppButton :to="editPath('nouveau')">{{ tr('Ajouter {one}', { one: collection.one }) }}</AppButton>
     </AdminEmptyState>
-    <p v-else-if="!loaded" class="text-ardoise" role="status">Chargement…</p>
+    <p v-else-if="!loaded" class="text-ardoise" role="status">{{ tr('Chargement…') }}</p>
   </div>
 </template>

@@ -4,7 +4,7 @@ import type { HomeSectionKey } from '#shared/types/site';
 import { ArrowDown, ArrowUp, ExternalLink } from '@lucide/vue';
 
 definePageMeta({ layout: 'admin' });
-useHead({ title: 'Page d’accueil' });
+useHead({ title: () => tr('Page d’accueil') });
 
 const api = useAdminApi();
 const toast = useToast();
@@ -16,32 +16,34 @@ type BlockKey = Exclude<HomeSectionKey, 'hero'>;
 
 /** Ce que montre chaque bloc, et où le modifier. */
 const BLOCKS: Record<BlockKey, { shows: string; manage: string; path: string }> = {
-  key_figures: { shows: 'Les chiffres clés.', manage: 'Modifier les chiffres clés', path: 'contenus/chiffres-cles' },
-  products: { shows: 'Les plateformes et applications.', manage: 'Modifier les plateformes', path: 'contenus/plateformes' },
-  services: { shows: 'Les services.', manage: 'Modifier les services', path: 'contenus/services' },
+  key_figures: { shows: tr('Les chiffres clés.'), manage: tr('Modifier les chiffres clés'), path: 'contenus/chiffres-cles' },
+  products: { shows: tr('Les plateformes et applications.'), manage: tr('Modifier les plateformes'), path: 'contenus/plateformes' },
+  services: { shows: tr('Les services.'), manage: tr('Modifier les services'), path: 'contenus/services' },
   process: {
-    shows: 'Les quatre étapes de travail (textes fixes) et une photo.',
-    manage: 'Changer la photo',
+    shows: tr('Les quatre étapes de travail (textes fixes) et une photo.'),
+    manage: tr('Changer la photo'),
     path: '#titre-photos',
   },
-  projects: { shows: 'Les réalisations.', manage: 'Modifier les réalisations', path: 'contenus/realisations' },
+  projects: { shows: tr('Les réalisations.'), manage: tr('Modifier les réalisations'), path: 'contenus/realisations' },
   team: {
-    shows: 'Une photo de l’équipe et trois engagements. Le titre et la phrase se changent ici.',
-    manage: 'Changer la photo',
+    shows: tr('Une photo de l’équipe et trois engagements. Le titre et la phrase se changent ici.'),
+    manage: tr('Changer la photo'),
     path: '#titre-photos',
   },
-  testimonials: { shows: 'Les témoignages.', manage: 'Modifier les témoignages', path: 'contenus/temoignages' },
+  testimonials: { shows: tr('Les témoignages.'), manage: tr('Modifier les témoignages'), path: 'contenus/temoignages' },
   reviews: {
-    shows: 'Les avis publiés et le formulaire pour en laisser un. Toujours affiché, même sans avis.',
-    manage: 'Modérer les avis',
+    shows: tr('Les avis publiés et le formulaire pour en laisser un. Toujours affiché, même sans avis.'),
+    manage: tr('Modérer les avis'),
     path: 'avis',
   },
-  partners: { shows: 'Les logos des partenaires.', manage: 'Modifier les partenaires', path: 'contenus/partenaires' },
-  values: { shows: 'Les valeurs.', manage: 'Modifier les valeurs', path: 'contenus/valeurs' },
-  posts: { shows: 'Les trois derniers articles publiés.', manage: 'Modifier les actualités', path: 'contenus/actualites' },
-  faq: { shows: 'Les questions fréquentes.', manage: 'Modifier les questions', path: 'contenus/faq' },
+  partners: { shows: tr('Les logos des partenaires.'), manage: tr('Modifier les partenaires'), path: 'contenus/partenaires' },
+  values: { shows: tr('Les valeurs.'), manage: tr('Modifier les valeurs'), path: 'contenus/valeurs' },
+  posts: { shows: tr('Les trois derniers articles publiés.'), manage: tr('Modifier les actualités'), path: 'contenus/actualites' },
+  faq: { shows: tr('Les questions fréquentes.'), manage: tr('Modifier les questions'), path: 'contenus/faq' },
 };
 
+/** Noms des blocs dans la langue du back office. */
+const blockLang = computed(() => boLang.value);
 const defaultTitle = (key: BlockKey, locale: 'fr' | 'en') => t(`sections.${key}`, {}, { locale });
 const toForm = (value: Localized | null | undefined) => ({ fr: value?.fr ?? '', en: value?.en ?? '' });
 const fromForm = (value: { fr: string; en: string }) =>
@@ -53,9 +55,9 @@ const heroSaving = ref(false);
 
 // ── Photos ──
 const PHOTO_SLOTS = [
-  { slot: 'hero', label: 'Photo du bandeau', help: 'À droite du grand titre. Recadrée automatiquement : gardez le sujet au centre.' },
-  { slot: 'process', label: 'Photo « Comment nous travaillons »', help: 'À côté des quatre étapes. Format portrait conseillé.' },
-  { slot: 'team', label: 'Photo de l’équipe', help: 'Dans le bloc équipe. Format paysage conseillé.' },
+  { slot: 'hero', label: tr('Photo du bandeau'), help: tr('À droite du grand titre. Recadrée automatiquement : gardez le sujet au centre.') },
+  { slot: 'process', label: tr('Photo « Comment nous travaillons »'), help: tr('À côté des quatre étapes. Format portrait conseillé.') },
+  { slot: 'team', label: tr('Photo de l’équipe'), help: tr('Dans le bloc équipe. Format paysage conseillé.') },
 ] as const;
 /** Lien « Modifier » d'un bloc : une page du back office, ou un endroit de cette page. */
 const manageLink = (path: string) => (path.startsWith('#') ? { hash: path } : `${base.value}/${path}`);
@@ -88,7 +90,7 @@ async function load() {
       en: t('home.heroSubheadline', {}, { locale: 'en' }),
     });
   } catch (e) {
-    toast.error(apiErrorMessage(e, 'La page d’accueil n’a pas pu être chargée.'));
+    toast.error(apiErrorMessage(e, tr('La page d’accueil n’a pas pu être chargée.')));
   } finally {
     loaded.value = true;
   }
@@ -103,7 +105,7 @@ async function saveHero() {
       method: 'PUT',
       body: { headline: fromForm(hero.headline), ...(subheadline ? { subheadline } : {}) },
     });
-    toast.success('Bandeau enregistré. Le site est à jour d’ici une minute.');
+    toast.success(tr('Bandeau enregistré. Le site est à jour d’ici une minute.'));
   } catch (e) {
     toast.error(apiErrorMessage(e));
   } finally {
@@ -120,7 +122,8 @@ async function setVisible(section: AdminHomeSection & { key: BlockKey }, visible
   section.isVisible = visible;
   try {
     await api(`/admin/home-sections/${section.key}`, { method: 'PATCH', body: { isVisible: visible } });
-    sayBlock(`Bloc « ${defaultTitle(section.key, 'fr')} » ${visible ? 'affiché' : 'masqué'}.`);
+    const name = defaultTitle(section.key, boLang.value);
+    sayBlock(visible ? tr('Bloc « {name} » affiché.', { name }) : tr('Bloc « {name} » masqué.', { name }));
   } catch (e) {
     section.isVisible = !visible;
     sayBlock(apiErrorMessage(e), true);
@@ -138,10 +141,10 @@ async function move(index: number, step: -1 | 1) {
   busy.value = true;
   try {
     await api('/admin/home-sections/order', { method: 'PUT', body: { keys } });
-    sayBlock(`« ${defaultTitle(key as BlockKey, 'fr')} » placé en position ${index + step + 1} sur ${order.length}.`);
+    sayBlock(tr('« {name} » placé en position {position} sur {total}.', { name: defaultTitle(key as BlockKey, boLang.value), position: index + step + 1, total: order.length }));
   } catch (e) {
     sections.value = previous;
-    sayBlock(apiErrorMessage(e, 'L’ordre n’a pas pu être enregistré.'), true);
+    sayBlock(apiErrorMessage(e, tr('L’ordre n’a pas pu être enregistré.')), true);
   } finally {
     busy.value = false;
   }
@@ -156,7 +159,7 @@ async function saveTitles(section: AdminHomeSection & { key: BlockKey }) {
     });
     Object.assign(section, saved);
     editing.value = null;
-    sayBlock(`Titre du bloc « ${defaultTitle(section.key, 'fr')} » enregistré.`);
+    sayBlock(tr('Titre du bloc « {name} » enregistré.', { name: defaultTitle(section.key, boLang.value) }));
   } catch (e) {
     sayBlock(apiErrorMessage(e), true);
   }
@@ -171,29 +174,29 @@ function cancelTitles(section: AdminHomeSection) {
 <template>
   <div>
     <AdminPageHeader
-      title="Page d’accueil"
-      description="Le texte du bandeau, les photos, puis l’ordre et l’affichage des blocs. Le site est à jour d’ici une minute."
+      :title="tr('Page d’accueil')"
+      :description="tr('Le texte du bandeau, les photos, puis l’ordre et l’affichage des blocs. Le site est à jour d’ici une minute.')"
     >
       <template #actions>
         <a href="/" target="_blank" rel="noopener" class="inline-flex h-11 items-center gap-2 font-medium underline underline-offset-4">
           <ExternalLink class="size-5" aria-hidden="true" />
-          Voir l’accueil<span class="sr-only"> (nouvel onglet)</span>
+          {{ tr('Voir l’accueil') }}<span class="sr-only">{{ ' ' + tr('(nouvel onglet)') }}</span>
         </a>
       </template>
     </AdminPageHeader>
 
-    <p v-if="!loaded" class="text-ardoise" role="status">Chargement…</p>
+    <p v-if="!loaded" class="text-ardoise" role="status">{{ tr('Chargement…') }}</p>
 
     <template v-else>
       <section class="mb-10 rounded-2xl bg-surface p-6 sm:p-8" aria-labelledby="titre-bandeau">
-        <h2 id="titre-bandeau" class="text-xl">Bandeau</h2>
-        <p class="mt-1 text-[0.9375rem] text-ardoise">Le grand titre en haut de l’accueil, et la phrase dessous.</p>
+        <h2 id="titre-bandeau" class="text-xl">{{ tr('Bandeau') }}</h2>
+        <p class="mt-1 text-[0.9375rem] text-ardoise">{{ tr('Le grand titre en haut de l’accueil, et la phrase dessous.') }}</p>
         <form class="mt-6 space-y-6" @submit.prevent="saveHero">
-          <AdminLocalizedInput id="bandeau-titre" v-model="hero.headline" label="Titre" required :max="160" />
-          <AdminLocalizedInput id="bandeau-phrase" v-model="hero.subheadline" label="Phrase d’accompagnement" :max="300" long />
+          <AdminLocalizedInput id="bandeau-titre" v-model="hero.headline" :label="tr('Titre')" required :max="160" />
+          <AdminLocalizedInput id="bandeau-phrase" v-model="hero.subheadline" :label="tr('Phrase d’accompagnement')" :max="300" long />
           <div class="flex flex-wrap items-center gap-4">
             <AppButton type="submit" :disabled="heroSaving" class="disabled:opacity-40">
-              {{ heroSaving ? 'Enregistrement…' : 'Enregistrer le bandeau' }}
+              {{ heroSaving ? tr('Enregistrement…') : tr('Enregistrer le bandeau') }}
             </AppButton>
           </div>
         </form>
@@ -202,15 +205,15 @@ function cancelTitles(section: AdminHomeSection) {
       <AdminPhotoSlots
         id="titre-photos"
         class="mb-10"
-        title="Photos de l’accueil"
+        :title="tr('Photos de l’accueil')"
         setting="home_images"
         source="/admin/home-images"
         :slots="PHOTO_SLOTS"
       />
 
       <section aria-labelledby="titre-blocs">
-        <h2 id="titre-blocs" class="text-2xl">Blocs, dans l’ordre de la page</h2>
-        <p class="mt-1 text-[0.9375rem] text-ardoise">Un bloc affiché mais vide n’apparaît pas sur le site.</p>
+        <h2 id="titre-blocs" class="text-2xl">{{ tr('Blocs, dans l’ordre de la page') }}</h2>
+        <p class="mt-1 text-[0.9375rem] text-ardoise">{{ tr('Un bloc affiché mais vide n’apparaît pas sur le site.') }}</p>
 
         <ol class="mt-3 divide-y divide-trait rounded-2xl bg-surface">
           <li v-for="(section, index) in blocks" :key="section.key" class="px-5 py-4">
@@ -219,7 +222,7 @@ function cancelTitles(section: AdminHomeSection) {
                 {{ index + 1 }}
               </span>
               <div class="min-w-0 flex-1 basis-60">
-                <p class="font-semibold">{{ section.title?.fr || defaultTitle(section.key, 'fr') }}</p>
+                <p class="font-semibold">{{ section.title?.fr || defaultTitle(section.key, blockLang) }}</p>
                 <p class="mt-0.5 text-[0.9375rem] text-ardoise">
                   {{ BLOCKS[section.key].shows }}
                   <NuxtLink :to="manageLink(BLOCKS[section.key].path)" class="font-medium text-nuit underline underline-offset-4">
@@ -230,9 +233,9 @@ function cancelTitles(section: AdminHomeSection) {
               <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <AdminToggle
                   :model-value="section.isVisible"
-                  :label="`Afficher le bloc ${defaultTitle(section.key, 'fr')}`"
-                  on="Affiché"
-                  off="Masqué"
+                  :label="tr('Afficher le bloc {name}', { name: defaultTitle(section.key, blockLang) })"
+                  :on="tr('Affiché')"
+                  :off="tr('Masqué')"
                   class="w-28"
                   @update:model-value="(v) => setVisible(section, v)"
                 />
@@ -244,7 +247,7 @@ function cancelTitles(section: AdminHomeSection) {
                     @click="move(index, -1)"
                   >
                     <ArrowUp class="size-5" aria-hidden="true" />
-                    <span class="sr-only">Monter le bloc {{ defaultTitle(section.key, 'fr') }}</span>
+                    <span class="sr-only">{{ tr('Monter le bloc {name}', { name: defaultTitle(section.key, blockLang) }) }}</span>
                   </button>
                   <button
                     type="button"
@@ -253,7 +256,7 @@ function cancelTitles(section: AdminHomeSection) {
                     @click="move(index, 1)"
                   >
                     <ArrowDown class="size-5" aria-hidden="true" />
-                    <span class="sr-only">Descendre le bloc {{ defaultTitle(section.key, 'fr') }}</span>
+                    <span class="sr-only">{{ tr('Descendre le bloc {name}', { name: defaultTitle(section.key, blockLang) }) }}</span>
                   </button>
                 </span>
                 <button
@@ -263,7 +266,7 @@ function cancelTitles(section: AdminHomeSection) {
                   :aria-controls="`titres-${section.key}`"
                   @click="editing === section.key ? cancelTitles(section) : (editing = section.key)"
                 >
-                  Titre<span class="sr-only"> du bloc {{ defaultTitle(section.key, 'fr') }}</span>
+                  {{ tr('Titre') }}<span class="sr-only">{{ ' ' + tr('du bloc {name}', { name: defaultTitle(section.key, blockLang) }) }}</span>
                 </button>
               </div>
             </div>
@@ -277,21 +280,21 @@ function cancelTitles(section: AdminHomeSection) {
               <AdminLocalizedInput
                 :id="`bloc-${section.key}-titre`"
                 v-model="titles[section.key]!.title"
-                label="Titre du bloc"
-                help="Laissé vide : le titre par défaut, affiché en gris. Un titre français sans traduction s’affiche aussi sur le site anglais."
+                :label="tr('Titre du bloc')"
+                :help="tr('Laissé vide : le titre par défaut, affiché en gris. Un titre français sans traduction s’affiche aussi sur le site anglais.')"
                 :max="120"
                 :placeholders="{ fr: defaultTitle(section.key, 'fr'), en: defaultTitle(section.key, 'en') }"
               />
               <AdminLocalizedInput
                 :id="`bloc-${section.key}-sous-titre`"
                 v-model="titles[section.key]!.subtitle"
-                label="Phrase sous le titre"
-                help="Facultative."
+                :label="tr('Phrase sous le titre')"
+                :help="tr('Facultative.')"
                 :max="300"
               />
               <div class="flex flex-wrap gap-3">
-                <AppButton type="submit">Enregistrer le titre</AppButton>
-                <AppButton variant="contour" @click="cancelTitles(section)">Annuler</AppButton>
+                <AppButton type="submit">{{ tr('Enregistrer le titre') }}</AppButton>
+                <AppButton variant="contour" @click="cancelTitles(section)">{{ tr('Annuler') }}</AppButton>
               </div>
             </form>
           </li>

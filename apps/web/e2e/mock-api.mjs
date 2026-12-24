@@ -217,6 +217,7 @@ function route(method, path, query, body) {
       },
     ];
   if (key === 'GET /api/admin/demo-slots') return [200, []];
+  if (key === 'GET /api/admin/home-sections') return [200, [{ key: 'services', isVisible: true, title: null, subtitle: null }, { key: 'faq', isVisible: false, title: null, subtitle: null }]];
   // Ajout d'un contenu : renvoyé avec un identifiant, comme l'API.
   if (method === 'POST' && /^\/api\/admin\/(services|projects|products|posts|faqs|partners|testimonials|values|jobs|key-figures)$/.test(path)) {
     state.created = (state.created ?? 0) + 1;

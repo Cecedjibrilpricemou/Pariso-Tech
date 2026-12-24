@@ -7,7 +7,7 @@ import { ShieldCheck, UserPlus, Users, X } from '@lucide/vue';
  * Inviter une personne, choisir ses rubriques, la bloquer ou la supprimer.
  */
 definePageMeta({ layout: 'admin' });
-useHead({ title: 'Administrateurs' });
+useHead({ title: () => tr('Administrateurs') });
 
 const api = useAdminApi();
 const base = useAdminBase();
@@ -24,7 +24,7 @@ async function load() {
     loadFailed.value = false;
   } catch (e) {
     loadFailed.value = true;
-    toast.error(apiErrorMessage(e, 'La liste des administrateurs n’a pas pu être chargée.'));
+    toast.error(apiErrorMessage(e, tr('La liste des administrateurs n’a pas pu être chargée.')));
   } finally {
     loaded.value = true;
   }
@@ -54,11 +54,11 @@ function resetInvite() {
 
 async function sendInvite() {
   if (!invite.permissions.length) {
-    toast.error('Cochez au moins une rubrique.', 'Formulaire incomplet');
+    toast.error(tr('Cochez au moins une rubrique.'), tr('Formulaire incomplet'));
     return;
   }
   if (!/^\d{6}$/.test(invite.code)) {
-    toast.error('Saisissez le code à 6 chiffres de votre application.', 'Formulaire incomplet');
+    toast.error(tr('Saisissez le code à 6 chiffres de votre application.'), tr('Formulaire incomplet'));
     return;
   }
   inviteSaving.value = true;
@@ -76,12 +76,12 @@ async function sendInvite() {
       },
     });
     accounts.value = [...accounts.value, created];
-    toast.success(`Invitation envoyée à ${created.email}. Le lien est valable 48 heures.`, 'Invitation envoyée');
+    toast.success(tr('Invitation envoyée à {email}. Le lien est valable 48 heures.', { email: created.email }), tr('Invitation envoyée'));
     resetInvite();
     inviting.value = false;
   } catch (e) {
     invite.code = '';
-    toast.error(apiErrorMessage(e, 'L’invitation n’a pas pu être envoyée.'));
+    toast.error(apiErrorMessage(e, tr('L’invitation n’a pas pu être envoyée.')));
   } finally {
     inviteSaving.value = false;
   }
@@ -106,9 +106,9 @@ async function saveEdit(a: AdminAccount) {
       }),
     );
     editingId.value = null;
-    toast.success(`Droits de ${who(a)} enregistrés. Ils comptent tout de suite.`);
+    toast.success(tr('Droits de {name} enregistrés. Ils comptent tout de suite.', { name: who(a) }));
   } catch (e) {
-    toast.error(apiErrorMessage(e, 'Les droits n’ont pas pu être enregistrés.'));
+    toast.error(apiErrorMessage(e, tr('Les droits n’ont pas pu être enregistrés.')));
   } finally {
     editSaving.value = false;
   }
@@ -130,45 +130,45 @@ async function act(a: AdminAccount, run: () => Promise<void>) {
 const resend = (a: AdminAccount) =>
   act(a, async () => {
     replace(await api<AdminAccount>(`/admin/accounts/${a.id}/invitation`, { method: 'POST' }));
-    toast.success(`Nouvelle invitation envoyée à ${a.email}. L’ancien lien ne marche plus.`, 'Invitation renvoyée');
+    toast.success(tr('Nouvelle invitation envoyée à {email}. L’ancien lien ne marche plus.', { email: a.email }), tr('Invitation renvoyée'));
   });
 
 async function disable(a: AdminAccount) {
   const ok = await confirm({
     title: `Bloquer ${who(a)} ?`,
-    message: 'La personne est déconnectée de tous ses appareils et ne peut plus se connecter. Vous pourrez la débloquer.',
-    confirmLabel: 'Bloquer',
+    message: tr('La personne est déconnectée de tous ses appareils et ne peut plus se connecter. Vous pourrez la débloquer.'),
+    confirmLabel: tr('Bloquer'),
     danger: true,
   });
   if (!ok) return;
   await act(a, async () => {
     replace(await api<AdminAccount>(`/admin/accounts/${a.id}/disable`, { method: 'POST' }));
-    toast.success(`${who(a)} est bloqué et déconnecté.`, 'Compte bloqué');
+    toast.success(tr('{name} est bloqué et déconnecté.', { name: who(a) }), tr('Compte bloqué'));
   });
 }
 
 const enable = (a: AdminAccount) =>
   act(a, async () => {
     replace(await api<AdminAccount>(`/admin/accounts/${a.id}/enable`, { method: 'POST' }));
-    toast.success(`${who(a)} peut de nouveau se connecter.`, 'Compte débloqué');
+    toast.success(tr('{name} peut de nouveau se connecter.', { name: who(a) }), tr('Compte débloqué'));
   });
 
 async function remove(a: AdminAccount) {
   const invited = a.status === 'INVITED';
   const ok = await confirm({
-    title: invited ? `Annuler l’invitation de ${a.email} ?` : `Supprimer le compte de ${who(a)} ?`,
+    title: invited ? tr('Annuler l’invitation de {email} ?', { email: a.email }) : tr('Supprimer le compte de {name} ?', { name: who(a) }),
     message: invited
-      ? 'Le lien envoyé ne marchera plus.'
-      : 'Le compte est supprimé pour de bon. Ses actions restent dans le journal d’activité.',
-    confirmLabel: invited ? 'Annuler l’invitation' : 'Supprimer',
-    cancelLabel: 'Garder',
+      ? tr('Le lien envoyé ne marchera plus.')
+      : tr('Le compte est supprimé pour de bon. Ses actions restent dans le journal d’activité.'),
+    confirmLabel: invited ? tr('Annuler l’invitation') : tr('Supprimer'),
+    cancelLabel: tr('Garder'),
     danger: true,
   });
   if (!ok) return;
   await act(a, async () => {
     await api(`/admin/accounts/${a.id}`, { method: 'DELETE' });
     accounts.value = accounts.value.filter((x) => x.id !== a.id);
-    toast.success(invited ? 'Invitation annulée.' : `Compte de ${who(a)} supprimé.`);
+    toast.success(invited ? tr('Invitation annulée.') : tr('Compte de {name} supprimé.', { name: who(a) }));
   });
 }
 
@@ -178,19 +178,19 @@ const small =
 const danger = `${small} text-erreur hover:border-erreur`;
 
 const STATUS: Record<AdminAccount['status'], { label: string; class: string }> = {
-  ACTIVE: { label: 'Actif', class: 'bg-brume text-nuit' },
-  INVITED: { label: 'Invitation envoyée', class: 'bg-action/20 text-nuit' },
-  DISABLED: { label: 'Bloqué', class: 'border border-trait text-ardoise' },
+  ACTIVE: { label: tr('Actif'), class: 'bg-brume text-nuit' },
+  INVITED: { label: tr('Invitation envoyée'), class: 'bg-action/20 text-nuit' },
+  DISABLED: { label: tr('Bloqué'), class: 'border border-trait text-ardoise' },
 };
 
 function detail(a: AdminAccount) {
   if (a.status === 'INVITED') {
-    if (!a.invitationExpires) return 'Invitation envoyée';
+    if (!a.invitationExpires) return tr('Invitation envoyée');
     return new Date(a.invitationExpires).getTime() < Date.now()
-      ? 'Lien expiré : renvoyez l’invitation'
-      : `Lien valable jusqu’au ${formatDateTime(a.invitationExpires)}`;
+      ? tr('Lien expiré : renvoyez l’invitation')
+      : tr('Lien valable jusqu’au {date}', { date: formatDateTime(a.invitationExpires) });
   }
-  return a.lastLoginAt ? `Dernière connexion ${formatAgo(a.lastLoginAt)}` : 'Jamais connecté';
+  return a.lastLoginAt ? tr('Dernière connexion {ago}', { ago: formatAgo(a.lastLoginAt) }) : tr('Jamais connecté');
 }
 const ordered = computed(() =>
   [...accounts.value].sort((x, y) => (x.role === 'OWNER' ? -1 : y.role === 'OWNER' ? 1 : x.createdAt.localeCompare(y.createdAt))),
@@ -200,13 +200,13 @@ const ordered = computed(() =>
 <template>
   <div>
     <AdminPageHeader
-      title="Administrateurs"
-      description="Invitez des personnes et choisissez les rubriques qu’elles voient. Vous seul créez, bloquez et supprimez les comptes."
+      :title="tr('Administrateurs')"
+      :description="tr('Invitez des personnes et choisissez les rubriques qu’elles voient. Vous seul créez, bloquez et supprimez les comptes.')"
     >
       <template v-if="!inviting" #actions>
         <AppButton class="gap-2" @click="openInvite">
           <UserPlus class="size-5" :stroke-width="1.75" aria-hidden="true" />
-          Inviter un administrateur
+          {{ tr('Inviter un administrateur') }}
         </AppButton>
       </template>
     </AdminPageHeader>
@@ -215,15 +215,15 @@ const ordered = computed(() =>
     <section v-if="inviting" aria-labelledby="titre-invitation" class="mb-8 rounded-2xl bg-surface p-6 sm:p-8">
       <div class="flex items-start justify-between gap-4">
         <div>
-          <h2 id="titre-invitation" class="text-xl">Inviter un administrateur</h2>
+          <h2 id="titre-invitation" class="text-xl">{{ tr('Inviter un administrateur') }}</h2>
           <p class="mt-1 text-ardoise">
-            La personne reçoit un lien par e-mail, valable 48 heures, pour choisir son mot de passe.
+            {{ tr('La personne reçoit un lien par e-mail, valable 48 heures, pour choisir son mot de passe.') }}
           </p>
         </div>
         <button
           type="button"
           class="grid size-10 shrink-0 place-items-center rounded-md text-ardoise hover:bg-brume hover:text-nuit"
-          aria-label="Fermer l’invitation"
+          :aria-label="tr('Fermer l’invitation')"
           @click="inviting = false"
         >
           <X class="size-5" aria-hidden="true" />
@@ -233,7 +233,7 @@ const ordered = computed(() =>
       <form class="mt-6 space-y-8" @submit.prevent="sendInvite">
         <div class="grid gap-5 sm:grid-cols-2">
           <div>
-            <label for="invitation-email" class="block font-medium">Adresse e-mail</label>
+            <label for="invitation-email" class="block font-medium">{{ tr('Adresse e-mail') }}</label>
             <input
               id="invitation-email"
               ref="emailInput"
@@ -246,50 +246,50 @@ const ordered = computed(() =>
             />
           </div>
           <div>
-            <label for="invitation-nom" class="block font-medium">Nom <span class="font-normal text-ardoise">(facultatif)</span></label>
+            <label for="invitation-nom" class="block font-medium">{{ tr('Nom') }} <span class="font-normal text-ardoise">{{ tr('(facultatif)') }}</span></label>
             <input id="invitation-nom" v-model="invite.name" type="text" autocomplete="off" maxlength="80" class="champ mt-2" />
           </div>
         </div>
 
         <div>
-          <h3 class="mb-3 text-lg">Rubriques ouvertes</h3>
+          <h3 class="mb-3 text-lg">{{ tr('Rubriques ouvertes') }}</h3>
           <AdminPermissionPicker id="invitation-droit" v-model="invite.permissions" />
         </div>
 
         <div class="rounded-xl border border-trait p-5">
           <h3 class="flex items-center gap-2 text-lg">
             <ShieldCheck class="size-5" :stroke-width="1.75" aria-hidden="true" />
-            Confirmez que c’est bien vous
+            {{ tr('Confirmez que c’est bien vous') }}
           </h3>
           <div class="mt-4 grid gap-5 lg:grid-cols-2 lg:items-end">
             <div>
-              <label for="invitation-mdp" class="block font-medium">Votre mot de passe</label>
+              <label for="invitation-mdp" class="block font-medium">{{ tr('Votre mot de passe') }}</label>
               <AdminPasswordInput id="invitation-mdp" v-model="invite.currentPassword" class="mt-2" />
             </div>
-            <AdminCodeInput v-model="invite.code" label="Code de votre application" />
+            <AdminCodeInput v-model="invite.code" :label="tr('Code de votre application')" />
           </div>
         </div>
 
         <div class="flex flex-wrap gap-3">
           <AppButton type="submit" :disabled="inviteSaving" class="disabled:opacity-40">
-            {{ inviteSaving ? 'Envoi…' : 'Envoyer l’invitation' }}
+            {{ inviteSaving ? tr('Envoi…') : tr('Envoyer l’invitation') }}
           </AppButton>
-          <AppButton variant="contour" @click="inviting = false">Annuler</AppButton>
+          <AppButton variant="contour" @click="inviting = false">{{ tr('Annuler') }}</AppButton>
         </div>
       </form>
     </section>
 
     <!-- Liste -->
-    <p v-if="!loaded" class="text-ardoise" role="status">Chargement…</p>
+    <p v-if="!loaded" class="text-ardoise" role="status">{{ tr('Chargement…') }}</p>
     <AdminEmptyState
       v-else-if="loadFailed"
       :icon="Users"
-      title="Liste indisponible"
-      text="Vérifiez votre connexion, puis réessayez."
+      :title="tr('Liste indisponible')"
+      :text="tr('Vérifiez votre connexion, puis réessayez.')"
     >
-      <AppButton variant="contour" @click="load">Réessayer</AppButton>
+      <AppButton variant="contour" @click="load">{{ tr('Réessayer') }}</AppButton>
     </AdminEmptyState>
-    <ul v-else class="space-y-3" aria-label="Comptes du back office">
+    <ul v-else class="space-y-3" :aria-label="tr('Comptes du back office')">
       <li v-for="a in ordered" :key="a.id" class="rounded-2xl bg-surface p-5 sm:p-6" :data-compte="a.email">
         <div class="flex flex-wrap items-start gap-4">
           <AdminAvatar :name="a.name" :email="a.email" :src="a.avatarUrl" :size="44" class="shrink-0" />
@@ -299,7 +299,7 @@ const ordered = computed(() =>
               <span
                 v-if="a.role === 'OWNER'"
                 class="inline-flex h-7 items-center rounded-full bg-nuit px-2.5 text-sm font-medium text-inverse"
-              >Propriétaire</span>
+              >{{ tr('Propriétaire') }}</span>
               <span
                 v-else
                 class="inline-flex h-7 items-center rounded-full px-2.5 text-sm font-medium"
@@ -309,36 +309,36 @@ const ordered = computed(() =>
             <p v-if="a.name" class="truncate text-[0.9375rem] text-ardoise">{{ a.email }}</p>
             <p class="mt-1 text-sm text-ardoise">{{ detail(a) }}</p>
 
-            <p v-if="a.role === 'OWNER'" class="mt-3 text-[0.9375rem] font-medium">Accès à tout le back office</p>
-            <ul v-else-if="editingId !== a.id" class="mt-3 flex flex-wrap gap-1.5" aria-label="Rubriques ouvertes">
+            <p v-if="a.role === 'OWNER'" class="mt-3 text-[0.9375rem] font-medium">{{ tr('Accès à tout le back office') }}</p>
+            <ul v-else-if="editingId !== a.id" class="mt-3 flex flex-wrap gap-1.5" :aria-label="tr('Rubriques ouvertes')">
               <li
                 v-for="p in a.permissions"
                 :key="p"
                 class="rounded-full border border-trait px-2.5 py-0.5 text-sm"
               >{{ PERMISSION_LABELS[p as Permission] ?? p }}</li>
-              <li v-if="!a.permissions.length" class="text-sm font-medium text-erreur">Aucune rubrique</li>
+              <li v-if="!a.permissions.length" class="text-sm font-medium text-erreur">{{ tr('Aucune rubrique') }}</li>
             </ul>
           </div>
 
           <div v-if="a.role !== 'OWNER' && editingId !== a.id" class="flex flex-wrap gap-2 sm:justify-end">
             <template v-if="a.status === 'INVITED'">
-              <button type="button" :class="small" :disabled="busyId === a.id" @click="resend(a)">Renvoyer l’invitation</button>
-              <button type="button" :class="small" @click="startEdit(a)">Modifier les droits</button>
+              <button type="button" :class="small" :disabled="busyId === a.id" @click="resend(a)">{{ tr('Renvoyer l’invitation') }}</button>
+              <button type="button" :class="small" @click="startEdit(a)">{{ tr('Modifier les droits') }}</button>
               <button type="button" :class="danger" :disabled="busyId === a.id" @click="remove(a)">
-                Annuler l’invitation
+                {{ tr('Annuler l’invitation') }}
               </button>
             </template>
             <template v-else-if="a.status === 'ACTIVE'">
-              <button type="button" :class="small" @click="startEdit(a)">Modifier les droits</button>
-              <button type="button" :class="small" :disabled="busyId === a.id" @click="disable(a)">Bloquer</button>
+              <button type="button" :class="small" @click="startEdit(a)">{{ tr('Modifier les droits') }}</button>
+              <button type="button" :class="small" :disabled="busyId === a.id" @click="disable(a)">{{ tr('Bloquer') }}</button>
               <button type="button" :class="danger" :disabled="busyId === a.id" @click="remove(a)">
-                Supprimer
+                {{ tr('Supprimer') }}
               </button>
             </template>
             <template v-else>
-              <button type="button" :class="small" :disabled="busyId === a.id" @click="enable(a)">Débloquer</button>
+              <button type="button" :class="small" :disabled="busyId === a.id" @click="enable(a)">{{ tr('Débloquer') }}</button>
               <button type="button" :class="danger" :disabled="busyId === a.id" @click="remove(a)">
-                Supprimer
+                {{ tr('Supprimer') }}
               </button>
             </template>
           </div>
@@ -349,9 +349,9 @@ const ordered = computed(() =>
           <AdminPermissionPicker :id="`droit-${a.id}`" v-model="editPermissions" />
           <div class="mt-5 flex flex-wrap gap-3">
             <AppButton type="submit" :disabled="editSaving" class="disabled:opacity-40">
-              {{ editSaving ? 'Enregistrement…' : 'Enregistrer les droits' }}
+              {{ editSaving ? tr('Enregistrement…') : tr('Enregistrer les droits') }}
             </AppButton>
-            <AppButton variant="contour" @click="editingId = null">Annuler</AppButton>
+            <AppButton variant="contour" @click="editingId = null">{{ tr('Annuler') }}</AppButton>
           </div>
         </form>
       </li>
