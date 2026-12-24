@@ -8,6 +8,7 @@ import {
   Inbox,
   LayoutDashboard,
   LayoutGrid,
+  LogOut,
   Menu,
   Newspaper,
   Search,
@@ -134,6 +135,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
 
 /** Classes d'un texte masqué visuellement quand le menu est réduit (ordinateur). */
 const whenCollapsed = (classes: string) => (collapsed.value ? classes : '');
+
+const logout = useAdminLogout();
 
 /** Champ obligatoire vide ou mal rempli : un toast nomme le champ (le navigateur le signale aussi). */
 let invalidShown = 0;
@@ -289,6 +292,19 @@ onBeforeUnmount(() => document.removeEventListener('invalid', onInvalid, true));
             </div>
           </nav>
 
+          <!-- Bas du menu : réglages de la session -->
+          <div class="shrink-0 border-t border-white/10 px-3 py-3">
+            <button
+              type="button"
+              class="flex h-11 w-full items-center gap-3 rounded-md px-3 font-medium text-ardoise-clair transition-colors hover:bg-white/10 hover:text-white"
+              :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
+              :title="collapsed ? 'Se déconnecter' : undefined"
+              @click="logout"
+            >
+              <LogOut class="size-5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
+              <span :class="whenCollapsed('lg:sr-only')">Se déconnecter</span>
+            </button>
+          </div>
         </div>
       </aside>
 

@@ -1,11 +1,11 @@
 /**
- * Toasts du back office : messages brefs en bas à droite de l'écran.
+ * Toasts du back office : messages brefs.
  *
  *   const toast = useToast();
  *   toast.success('Nom enregistré.');
  *   toast.error(apiErrorMessage(e));   // « serveur injoignable » reconnu tout seul
  *
- * Un succès disparaît après 5 s, une erreur après 9 s (pause au survol).
+ * En haut à droite. Un succès disparaît après 5 s, une erreur après 9 s (pause au survol).
  */
 export type ToastKind = 'success' | 'error' | 'network' | 'info';
 
@@ -16,6 +16,13 @@ export interface Toast {
   message: string;
   /** Durée d'affichage en millisecondes. */
   duration: number;
+  /** Lien proposé dans le toast (par exemple « Modifier »). */
+  action?: ToastAction;
+}
+
+export interface ToastAction {
+  label: string;
+  to: string;
 }
 
 const TITLES: Record<ToastKind, string> = {
@@ -37,7 +44,7 @@ export function useToast() {
     toasts.value = toasts.value.filter((t) => t.id !== id);
   }
 
-  function show(kind: ToastKind, message: string, title?: string) {
+  function show(kind: ToastKind, message: string, title?: string, action?: ToastAction) {
     if (!message) return;
     // Erreur réseau : même texte que apiErrorMessage, titre et icône dédiés.
     const resolved: ToastKind = kind === 'error' && message === NETWORK_ERROR ? 'network' : kind;
@@ -49,7 +56,8 @@ export function useToast() {
       kind: resolved,
       title: title ?? TITLES[resolved],
       message,
-      duration: DURATIONS[resolved],
+      duration: action ? DURATIONS[resolved] + 3000 : DURATIONS[resolved],
+      action,
     };
     toasts.value = [...toasts.value, toast].slice(-MAX);
     return toast.id;
@@ -58,7 +66,7 @@ export function useToast() {
   return {
     toasts,
     dismiss,
-    success: (message: string, title?: string) => show('success', message, title),
+    success: (message: string, title?: string, action?: ToastAction) => show('success', message, title, action),
     error: (message: string, title?: string) => show('error', message, title),
     info: (message: string, title?: string) => show('info', message, title),
   };

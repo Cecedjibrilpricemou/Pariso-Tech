@@ -3,7 +3,8 @@ import { CircleAlert, CircleCheck, Info, WifiOff, X } from '@lucide/vue';
 import type { Toast, ToastKind } from '~/composables/useToast';
 
 /**
- * Pile des toasts (en bas à droite, en bas au centre sur téléphone).
+ * Pile des toasts, en haut à droite sous la barre du haut (au centre sur
+ * téléphone) : ils ne cachent jamais la barre d'enregistrement du bas.
  * Deux zones annoncées aux lecteurs d'écran : polie pour les succès,
  * immédiate pour les erreurs.
  */
@@ -65,7 +66,7 @@ onBeforeUnmount(() => timers.forEach((t) => clearTimeout(t.handle)));
 </script>
 
 <template>
-  <div class="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center gap-3 p-4 sm:items-end sm:p-6">
+  <div class="pointer-events-none fixed inset-x-0 top-0 z-[60] flex flex-col items-center gap-3 px-4 pt-20 sm:items-end sm:px-6">
     <div v-for="zone in [{ list: polite, live: 'polite' }, { list: urgent, live: 'assertive' }]" :key="zone.live" :aria-live="zone.live as 'polite' | 'assertive'" role="region" :aria-label="zone.live === 'polite' ? 'Notifications' : 'Erreurs'" class="contents">
       <TransitionGroup name="toast">
         <div
@@ -82,6 +83,14 @@ onBeforeUnmount(() => timers.forEach((t) => clearTimeout(t.handle)));
           <div class="min-w-0 flex-1">
             <p class="font-semibold">{{ toast.title }}</p>
             <p class="mt-0.5 text-[0.9375rem] text-white/80">{{ toast.message }}</p>
+            <NuxtLink
+              v-if="toast.action"
+              :to="toast.action.to"
+              class="mt-2 inline-block text-[0.9375rem] font-semibold text-action-vif underline underline-offset-4 hover:text-white"
+              @click="dismiss(toast.id)"
+            >
+              {{ toast.action.label }}
+            </NuxtLink>
           </div>
           <button
             type="button"
@@ -125,7 +134,7 @@ onBeforeUnmount(() => timers.forEach((t) => clearTimeout(t.handle)));
 }
 .toast-enter-from {
   opacity: 0;
-  transform: translateY(12px) scale(0.98);
+  transform: translateY(-12px) scale(0.98);
 }
 .toast-leave-to {
   opacity: 0;

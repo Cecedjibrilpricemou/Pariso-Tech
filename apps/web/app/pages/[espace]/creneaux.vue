@@ -49,6 +49,10 @@ async function add() {
     });
     toast.success(`${created} créneau${created > 1 ? 'x' : ''} ajouté${created > 1 ? 's' : ''}` +
       (skipped ? ` (${skipped} existai${skipped > 1 ? 'ent' : 't'} déjà).` : '.'));
+    // Formulaire prêt pour le jour suivant, horaires par défaut.
+    const next = new Date(`${form.date}T00:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 1);
+    Object.assign(form, { date: next.toISOString().slice(0, 10), from: '09:00', to: '12:00', durationMinutes: 45 });
     await load();
   } catch (e) {
     toast.error(apiErrorMessage(e));

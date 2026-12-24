@@ -21,6 +21,11 @@ const snapshot = ref('');
 const status = ref<'loading' | 'ready' | 'missing'>('loading');
 const saving = ref(false);
 const confirmDelete = ref(false);
+/** Ajoutés depuis l'ouverture du formulaire : on peut en publier plusieurs à la suite. */
+const added = ref<{ id: string; label: string }[]>([]);
+/** Change à chaque ajout : le formulaire est recréé, tous les champs repartent à vide. */
+const formKey = ref(0);
+const formEl = ref<HTMLFormElement | null>(null);
 
 const title = computed(() => {
   const c = collection.value;
@@ -49,7 +54,6 @@ async function load() {
   try {
     fill(await api<ContentItem>(`/admin/${collection.value.endpoint}/${route.params.id}`));
     status.value = 'ready';
-    if (route.query.ajoute) toast.success('Ajouté. Vous pouvez continuer à le modifier.');
   } catch {
     status.value = 'missing';
   }
@@ -69,8 +73,18 @@ async function save() {
   try {
     if (isNew.value) {
       const saved = await api<ContentItem>(`/admin/${c.endpoint}`, { method: 'POST', body });
-      fill(saved);
-      await navigateTo({ path: `${listPath.value}/${saved.id}`, query: { ajoute: '1' } }, { replace: true });
+      const label = c.label(saved) || 'Élément';
+      added.value = [{ id: saved.id, label }, ...added.value];
+      // Formulaire vidé pour publier le suivant.
+      fill(null);
+      formKey.value++;
+      toast.success(`« ${label} » est ajouté. Le formulaire est vide pour ajouter le suivant.`, 'Ajouté', {
+        label: 'Modifier ce que je viens d’ajouter',
+        to: `${listPath.value}/${saved.id}`,
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      await nextTick();
+      formEl.value?.querySelector<HTMLElement>('input, textarea, select')?.focus({ preventScroll: true });
     } else {
       fill(await api<ContentItem>(`/admin/${c.endpoint}/${item.value!.id}`, { method: 'PATCH', body }));
       toast.success('Modifications enregistrées. Le site est à jour d’ici une minute.');
@@ -156,9 +170,30 @@ const set = (key: string) => (value: unknown) => {
       </template>
     </AdminPageHeader>
 
+    <section
+      v-if="isNew && added.length"
+      class="mb-6 rounded-2xl border border-trait bg-white p-5 sm:p-6"
+      aria-labelledby="titre-ajoutes"
+    >
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 id="titre-ajoutes" class="text-lg">Ajoutés à l’instant ({{ added.length }})</h2>
+        <NuxtLink :to="listPath" class="text-[0.9375rem] font-medium underline underline-offset-4">Voir toute la liste</NuxtLink>
+      </div>
+      <ul class="mt-3 flex flex-wrap gap-2">
+        <li v-for="entry in added" :key="entry.id">
+          <NuxtLink
+            :to="`${listPath}/${entry.id}`"
+            class="inline-flex h-9 items-center rounded-full bg-brume px-4 text-[0.9375rem] font-medium hover:bg-trait"
+          >
+            {{ entry.label }}<span class="sr-only">, modifier</span>
+          </NuxtLink>
+        </li>
+      </ul>
+    </section>
+
     <p v-if="status === 'loading'" class="text-ardoise" role="status">Chargement…</p>
 
-    <form v-else class="space-y-6" @submit.prevent="save">
+    <form v-else ref="formEl" :key="formKey" class="space-y-6" @submit.prevent="save">
       <div class="space-y-8 rounded-2xl bg-white p-6 sm:p-8">
         <template v-for="field in collection.fields" :key="field.key">
           <AdminLocalizedInput
