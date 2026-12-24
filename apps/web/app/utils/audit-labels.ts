@@ -6,6 +6,8 @@ const FIXED: Record<string, string> = {
   'auth.locked': 'a été bloqué après trop d’essais',
   'auth.logout': 's’est déconnecté',
   'auth.totp.enabled': 'a activé la vérification en deux étapes',
+  'auth.recovery_code.used': 's’est connecté avec un code de secours',
+  'admin.recovery_codes.generated': 'a créé des codes de secours',
   'admin.profile.updated': 'a modifié son nom',
   'admin.avatar.updated': 'a changé sa photo',
   'admin.avatar.removed': 'a retiré sa photo',

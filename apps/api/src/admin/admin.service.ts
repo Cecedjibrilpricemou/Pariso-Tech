@@ -10,6 +10,7 @@ import argon2 from 'argon2';
 import { createHash, randomBytes } from 'node:crypto';
 import { AuditService } from '../audit/audit.service.js';
 import { AuthService, type RequestMeta } from '../auth/auth.service.js';
+import { generateRecoveryCodes } from '../auth/recovery-codes.js';
 import { SessionsService } from '../auth/sessions.service.js';
 import type { AuthenticatedAdmin } from '../common/decorators/current-admin.decorator.js';
 import type { EnvironmentVariables } from '../config/env.validation.js';
@@ -20,6 +21,7 @@ import { button, escapeHtml, layout } from '../notifications/templates.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { ChangePasswordDto } from './dto/change-password.dto.js';
 import type { ChangeEmailDto } from './dto/profile.dto.js';
+import type { GenerateRecoveryCodesDto } from './dto/recovery-codes.dto.js';
 
 /** Durée de validité du lien de confirmation d'une nouvelle adresse. */
 const EMAIL_TOKEN_TTL_MS = 60 * 60 * 1000;
@@ -45,7 +47,13 @@ export class AdminService {
   ) {}
 
   async profile(adminId: string) {
-    const { avatarFile, emailTokenExpires, pendingEmail, ...admin } =
+    const {
+      avatarFile,
+      emailTokenExpires,
+      pendingEmail,
+      totpRecoveryCodes,
+      ...admin
+    } =
       await this.prisma.admin.findUniqueOrThrow({
         where: { id: adminId },
         select: {
@@ -58,13 +66,19 @@ export class AdminService {
           totpEnabled: true,
           lastLoginAt: true,
           passwordChangedAt: true,
+          totpRecoveryCodes: true,
         },
       });
     const pending =
       pendingEmail && emailTokenExpires && emailTokenExpires > new Date()
         ? pendingEmail
         : null;
-    return { ...admin, avatarUrl: avatarUrl(avatarFile), pendingEmail: pending };
+    return {
+      ...admin,
+      avatarUrl: avatarUrl(avatarFile),
+      pendingEmail: pending,
+      recoveryCodesLeft: totpRecoveryCodes.length,
+    };
   }
 
   async updateName(current: AuthenticatedAdmin, name: string, ip?: string | null) {
@@ -278,5 +292,36 @@ export class AdminService {
       details: { closedSessions: closed },
       ipAddress: meta.ipAddress,
     });
+  }
+
+  /**
+   * Nouveaux codes de secours : remplacent les anciens. Renvoyés en clair
+   * une seule fois ; seule leur empreinte reste en base.
+   */
+  async generateRecoveryCodes(
+    current: AuthenticatedAdmin,
+    dto: GenerateRecoveryCodesDto,
+    meta: RequestMeta,
+  ) {
+    const admin = await this.prisma.admin.findUniqueOrThrow({
+      where: { id: current.id },
+    });
+    if (!(await argon2.verify(admin.passwordHash, dto.currentPassword))) {
+      throw new UnauthorizedException('Mot de passe actuel incorrect.');
+    }
+    await this.auth.assertValidTotp(admin, dto.code, meta);
+
+    const { plain, hashes } = generateRecoveryCodes();
+    await this.prisma.admin.update({
+      where: { id: admin.id },
+      data: { totpRecoveryCodes: hashes },
+    });
+    await this.audit.log({
+      action: 'admin.recovery_codes.generated',
+      adminId: admin.id,
+      details: { replaced: admin.totpRecoveryCodes.length },
+      ipAddress: meta.ipAddress,
+    });
+    return { codes: plain };
   }
 }

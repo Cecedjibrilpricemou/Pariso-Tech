@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AdminRequestSummary, AdminSlot, AnalyticsSummary, Page } from '#shared/types/admin';
-import { ArrowDownRight, ArrowUpRight, CalendarClock, Inbox, Minus, Star } from '@lucide/vue';
+import { ArrowDownRight, ArrowUpRight, CalendarClock, Inbox, KeyRound, Minus, Star } from '@lucide/vue';
 
 definePageMeta({ layout: 'admin' });
 useHead({ title: () => tr('Tableau de bord') });
@@ -28,6 +28,7 @@ async function loadSummary() {
 const canRequests = computed(() => admin.can('requests'));
 const canSlots = computed(() => admin.can('slots'));
 const canReviews = computed(() => admin.can('reviews'));
+const noRecoveryCodes = computed(() => admin.me?.recoveryCodesLeft === 0);
 
 onMounted(async () => {
   try {
@@ -164,6 +165,21 @@ const byService = computed(() => {
     </AdminPageHeader>
 
     <p v-if="error" role="alert" class="mb-6 rounded-md bg-surface px-4 py-3 font-medium text-erreur">{{ error }}</p>
+
+    <!-- Plus de code de secours : risque de perdre l'accès avec le téléphone -->
+    <NuxtLink
+      v-if="noRecoveryCodes"
+      :to="`${base}/compte`"
+      class="mb-6 flex items-start gap-3 rounded-2xl border border-erreur/40 bg-surface p-5 hover:bg-surface/70"
+    >
+      <KeyRound class="mt-0.5 size-5 shrink-0 text-erreur" :stroke-width="1.75" aria-hidden="true" />
+      <span>
+        <span class="block font-medium">{{ tr('Vous n’avez aucun code de secours') }}</span>
+        <span class="block text-[0.9375rem] text-ardoise">
+          {{ tr('Sans eux, perdre votre téléphone bloque votre accès. Créez-les depuis Mon profil.') }}
+        </span>
+      </span>
+    </NuxtLink>
 
     <!-- À faire -->
     <section v-if="todo.length" aria-labelledby="titre-a-faire" class="mb-6">

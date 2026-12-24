@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AdminSession } from '#shared/types/admin';
-import { Monitor, Smartphone } from '@lucide/vue';
+import { Copy, Download, KeyRound, Monitor, Smartphone } from '@lucide/vue';
 
 definePageMeta({ layout: 'admin' });
 useHead({ title: () => tr('Mon profil') });
@@ -18,6 +18,7 @@ interface Profile {
   totpEnabled: boolean;
   lastLoginAt: string | null;
   passwordChangedAt: string;
+  recoveryCodesLeft: number;
 }
 const profile = ref<Profile | null>(null);
 const sessions = ref<AdminSession[]>([]);
@@ -29,7 +30,15 @@ async function loadSessions() {
 function applyProfile(next: Profile) {
   profile.value = next;
   identity.name = next.name ?? '';
-  if (admin.me) admin.me = { ...admin.me, email: next.email, name: next.name, avatarUrl: next.avatarUrl };
+  if (admin.me) {
+    admin.me = {
+      ...admin.me,
+      email: next.email,
+      name: next.name,
+      avatarUrl: next.avatarUrl,
+      recoveryCodesLeft: next.recoveryCodesLeft,
+    };
+  }
 }
 onMounted(async () => {
   try {
@@ -150,6 +159,60 @@ async function changePassword() {
   } finally {
     pwSaving.value = false;
   }
+}
+
+// ─── Codes de secours ───
+const rc = reactive({ currentPassword: '', code: '' });
+const rcSaving = ref(false);
+/** Codes en clair : affichés une seule fois, jamais rechargés. */
+const freshCodes = ref<string[]>([]);
+
+async function generateRecoveryCodes() {
+  if (rc.code.length !== 6) {
+    toast.error(tr('Saisissez le code à 6 chiffres.'));
+    return;
+  }
+  rcSaving.value = true;
+  try {
+    const { codes } = await api<{ codes: string[] }>('/admin/recovery-codes', { method: 'POST', body: { ...rc } });
+    Object.assign(rc, { currentPassword: '', code: '' });
+    freshCodes.value = codes;
+    if (profile.value) applyProfile({ ...profile.value, recoveryCodesLeft: codes.length });
+    toast.success(tr('Codes créés. Gardez-les maintenant : ils ne seront plus affichés.'));
+  } catch (e) {
+    toast.error(apiErrorMessage(e));
+  } finally {
+    rcSaving.value = false;
+  }
+}
+
+const codesText = computed(() =>
+  [
+    tr('Pariso Tech : codes de secours du back office'),
+    profile.value?.email ?? '',
+    tr('Chaque code ne sert qu’une fois.'),
+    '',
+    ...freshCodes.value,
+    '',
+  ].join('\n'),
+);
+
+async function copyCodes() {
+  try {
+    await navigator.clipboard.writeText(codesText.value);
+    toast.success(tr('Codes copiés.'));
+  } catch {
+    toast.error(tr('La copie n’a pas fonctionné. Sélectionnez les codes à la main.'));
+  }
+}
+
+function downloadCodes() {
+  const url = URL.createObjectURL(new Blob([codesText.value], { type: 'text/plain;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'pariso-tech-codes-de-secours.txt';
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 // ─── Appareils connectés ───
@@ -303,6 +366,58 @@ async function revokeOthers() {
           <AdminCodeInput v-model="pw.code" />
           <AppButton type="submit" :disabled="pwSaving" class="disabled:opacity-40">
             {{ pwSaving ? tr('Enregistrement…') : tr('Changer le mot de passe') }}
+          </AppButton>
+        </form>
+      </section>
+
+      <section class="rounded-2xl bg-surface p-6" aria-labelledby="titre-secours">
+        <h2 id="titre-secours" class="flex items-center gap-2 text-xl">
+          <KeyRound class="size-5 text-ardoise" :stroke-width="1.75" aria-hidden="true" />
+          {{ tr('Codes de secours') }}
+        </h2>
+        <p class="mt-1 text-[0.9375rem] text-ardoise">
+          {{ tr('Téléphone perdu ou changé ? Un code de secours remplace le code à 6 chiffres, une seule fois.') }}
+        </p>
+        <p
+          v-if="profile && !freshCodes.length"
+          class="mt-4 rounded-md px-4 py-3 text-[0.9375rem] font-medium"
+          :class="profile.recoveryCodesLeft === 0 ? 'bg-brume text-erreur' : 'bg-brume'"
+          role="status"
+        >
+          {{ profile.recoveryCodesLeft === 0
+            ? tr('Vous n’avez aucun code de secours. Créez-en maintenant pour ne pas perdre l’accès.')
+            : trn(profile.recoveryCodesLeft, 'Il vous reste {n} code de secours.', 'Il vous reste {n} codes de secours.') }}
+        </p>
+
+        <div v-if="freshCodes.length" class="mt-5">
+          <p class="font-medium">{{ tr('Gardez ces codes en lieu sûr : ils ne seront plus affichés.') }}</p>
+          <ul class="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-brume p-4 font-mono text-[0.9375rem] tracking-wider select-all" :aria-label="tr('Codes de secours')">
+            <li v-for="c in freshCodes" :key="c">{{ c }}</li>
+          </ul>
+          <div class="mt-4 flex flex-wrap gap-3">
+            <AppButton variant="contour" @click="copyCodes">
+              <Copy class="size-4" :stroke-width="1.75" aria-hidden="true" />
+              {{ tr('Copier') }}
+            </AppButton>
+            <AppButton variant="contour" @click="downloadCodes">
+              <Download class="size-4" :stroke-width="1.75" aria-hidden="true" />
+              {{ tr('Télécharger (.txt)') }}
+            </AppButton>
+            <AppButton @click="freshCodes = []">{{ tr('J’ai gardé mes codes') }}</AppButton>
+          </div>
+        </div>
+
+        <form v-else class="mt-5 space-y-4" @submit.prevent="generateRecoveryCodes">
+          <p v-if="profile && profile.recoveryCodesLeft > 0" class="text-sm text-ardoise">
+            {{ tr('Créer de nouveaux codes annule les anciens.') }}
+          </p>
+          <div>
+            <label for="secours-mdp" class="block font-medium">{{ tr('Mot de passe actuel') }}</label>
+            <AdminPasswordInput id="secours-mdp" v-model="rc.currentPassword" class="mt-2" />
+          </div>
+          <AdminCodeInput v-model="rc.code" />
+          <AppButton type="submit" :disabled="rcSaving" class="disabled:opacity-40">
+            {{ rcSaving ? tr('Création…') : tr('Créer 10 codes de secours') }}
           </AppButton>
         </form>
       </section>
