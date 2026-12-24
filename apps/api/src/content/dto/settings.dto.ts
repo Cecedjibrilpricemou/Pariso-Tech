@@ -143,6 +143,19 @@ export class LegalSettingsDto {
   privacy?: LocalizedLongTextDto;
 }
 
+/** E-mails envoyés par le site. Jamais servis au public. */
+export class NotificationsSettingsDto {
+  /** Reçoit l'alerte de chaque nouvelle demande. Vide : ALERT_EMAIL du serveur. */
+  @ValidateIf((o: NotificationsSettingsDto) => emptyOr(o.alertEmail))
+  @IsEmail({}, { message: 'Adresse des alertes invalide.' })
+  alertEmail?: string;
+
+  /** Adresse où arrivent les réponses des clients à l'accusé de réception. */
+  @ValidateIf((o: NotificationsSettingsDto) => emptyOr(o.replyTo))
+  @IsEmail({}, { message: 'Adresse de réponse invalide.' })
+  replyTo?: string;
+}
+
 /** Réglages modifiables et leur format. */
 export const SETTINGS_DTOS = {
   hero: HeroSettingsDto,
@@ -152,6 +165,7 @@ export const SETTINGS_DTOS = {
   home_images: HomeImagesSettingsDto,
   page_images: PageImagesSettingsDto,
   legal: LegalSettingsDto,
+  notifications: NotificationsSettingsDto,
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS_DTOS;

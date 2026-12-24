@@ -59,6 +59,45 @@ export class MediaService implements OnModuleInit {
     await mkdir(path.join(this.root, PRIVATE_SUBDIR), { recursive: true });
   }
 
+  /**
+   * Photo de profil : carré de 256 px en WebP, sans métadonnées.
+   * Renvoie le nom du fichier, servi avec les images publiques.
+   */
+  async saveAvatar(file: Express.Multer.File | undefined) {
+    if (!file)
+      throw new BadRequestException('Aucun fichier reçu (champ « file »).');
+    if (
+      !ACCEPTED_IMAGE_TYPES.includes(file.mimetype) ||
+      file.mimetype === 'image/svg+xml'
+    ) {
+      throw new BadRequestException('Format refusé : JPEG, PNG, WebP ou AVIF.');
+    }
+    let data: Buffer;
+    try {
+      data = await sharp(file.buffer, { limitInputPixels: 50_000_000 })
+        .rotate()
+        .resize(256, 256, { fit: 'cover' })
+        .webp({ quality: WEBP_QUALITY })
+        .toBuffer();
+    } catch {
+      throw new BadRequestException(
+        'Fichier illisible : ce n’est pas une image valide.',
+      );
+    }
+    const name = `avatar-${randomUUID()}.webp`;
+    await writeFile(path.join(this.publicDir, name), data);
+    return name;
+  }
+
+  /** Supprime une image publique isolée (ancienne photo de profil). */
+  async removePublicFile(name: string) {
+    await rm(path.join(this.publicDir, path.basename(name)), {
+      force: true,
+    }).catch((e: Error) =>
+      this.logger.warn(`Fichier ${name} non supprimé : ${e.message}`),
+    );
+  }
+
   async upload(file: Express.Multer.File | undefined, ctx: AdminContext) {
     if (!file)
       throw new BadRequestException('Aucun fichier reçu (champ « file »).');
