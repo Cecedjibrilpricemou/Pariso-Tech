@@ -39,6 +39,8 @@ export interface ProductSummary {
   logo: Media | null;
   /** Première capture, sur la carte de l'accueil. */
   preview?: Media | null;
+  /** Adresse du site de la plateforme, si elle en a un. */
+  websiteUrl?: string | null;
 }
 
 export interface ProductDetail extends ProductSummary {

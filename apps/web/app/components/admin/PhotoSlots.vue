@@ -19,32 +19,29 @@ const props = defineProps<{
 }>();
 
 const api = useAdminApi();
+const toast = useToast();
 const photos = reactive<Partial<Record<Slot, AdminMedia | null>>>({});
 const loaded = ref(false);
 const saving = ref(false);
-const message = ref('');
-const error = ref('');
 
 onMounted(async () => {
   try {
     Object.assign(photos, await api<Record<Slot, AdminMedia | null>>(props.source));
   } catch (e) {
-    error.value = apiErrorMessage(e, 'Les photos n’ont pas pu être chargées.');
+    toast.error(apiErrorMessage(e, 'Les photos n’ont pas pu être chargées.'));
   } finally {
     loaded.value = true;
   }
 });
 
 async function save() {
-  message.value = '';
-  error.value = '';
   saving.value = true;
   try {
     const body = Object.fromEntries(props.slots.map(({ slot }) => [slot, photos[slot]?.id ?? null]));
     await api(`/admin/settings/${props.setting}`, { method: 'PUT', body });
-    message.value = 'Photos enregistrées. Le site est à jour d’ici une minute.';
+    toast.success('Photos enregistrées. Le site est à jour d’ici une minute.');
   } catch (e) {
-    error.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   } finally {
     saving.value = false;
   }
@@ -76,8 +73,6 @@ async function save() {
         <AppButton type="submit" :disabled="saving" class="disabled:opacity-40">
           {{ saving ? 'Enregistrement…' : 'Enregistrer les photos' }}
         </AppButton>
-        <p v-if="error" role="alert" class="font-medium text-erreur">{{ error }}</p>
-        <p v-else class="text-[0.9375rem]" role="status">{{ message }}</p>
       </div>
     </form>
   </section>

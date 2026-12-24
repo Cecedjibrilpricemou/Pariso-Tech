@@ -31,12 +31,12 @@ test.describe('Page légale dans le back office', () => {
 
     await page.getByLabel('Téléphone').fill('+224 620 00 00 00');
     await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Enregistré' })).toBeVisible();
+    await expect(page.locator('[data-toast="success"]').last()).toContainText('Enregistré');
 
     await page.getByRole('tab', { name: 'Page légale' }).click();
     await page.locator('#legal-privacy-fr').fill('### Nos engagements\n\nVos données restent en Guinée.');
     await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Enregistré' })).toBeVisible();
+    await expect(page.locator('[data-toast="success"]').last()).toContainText('Enregistré');
 
     const { received } = await mock.state();
     expect(received['PUT /api/admin/settings/contact']).toEqual({ email: 'contact@exemple.test', phone: '+224 620 00 00 00' });
@@ -55,7 +55,7 @@ test.describe('Page légale dans le back office', () => {
     await page.locator('#legal-notice-en').fill('English only');
     await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
 
-    await expect(page.getByRole('alert')).toContainText('Mentions légales : le texte en français est obligatoire.');
+    await expect(page.locator('[data-toast="error"]')).toContainText('Mentions légales : le texte en français est obligatoire.');
     expect((await mock.state()).received['PUT /api/admin/settings/legal']).toBeUndefined();
   });
 });

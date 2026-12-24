@@ -6,6 +6,7 @@ definePageMeta({ layout: 'admin' });
 useHead({ title: 'Mon profil' });
 
 const api = useAdminApi();
+const toast = useToast();
 const admin = useAdminStore();
 
 interface Profile {
@@ -20,7 +21,6 @@ interface Profile {
 }
 const profile = ref<Profile | null>(null);
 const sessions = ref<AdminSession[]>([]);
-const sessionsMessage = ref('');
 
 async function loadSessions() {
   sessions.value = await api<AdminSession[]>('/admin/sessions');
@@ -36,26 +36,22 @@ onMounted(async () => {
     const [loaded] = await Promise.all([api<Profile>('/admin/profile'), loadSessions()]);
     applyProfile(loaded);
   } catch (e) {
-    sessionsMessage.value = apiErrorMessage(e, 'Le profil n’a pas pu être chargé.');
+    toast.error(apiErrorMessage(e, 'Le profil n’a pas pu être chargé.'));
   }
 });
 
 // ─── Nom et photo ───
 const identity = reactive({ name: '' });
-const identityError = ref('');
-const identityMessage = ref('');
 const identitySaving = ref(false);
 const photoInput = ref<HTMLInputElement | null>(null);
 
 async function saveName() {
-  identityError.value = '';
-  identityMessage.value = '';
   identitySaving.value = true;
   try {
     applyProfile(await api<Profile>('/admin/profile', { method: 'PATCH', body: { name: identity.name } }));
-    identityMessage.value = 'Nom enregistré.';
+    toast.success('Nom enregistré.');
   } catch (e) {
-    identityError.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   } finally {
     identitySaving.value = false;
   }
@@ -66,10 +62,8 @@ async function uploadPhoto(event: Event) {
   const file = input.files?.[0];
   input.value = '';
   if (!file) return;
-  identityError.value = '';
-  identityMessage.value = '';
   if (file.size > 5 * 1024 * 1024) {
-    identityError.value = 'La photo dépasse 5 Mo.';
+    toast.error('La photo dépasse 5 Mo.');
     return;
   }
   const body = new FormData();
@@ -77,80 +71,69 @@ async function uploadPhoto(event: Event) {
   identitySaving.value = true;
   try {
     applyProfile(await api<Profile>('/admin/profile/avatar', { method: 'POST', body }));
-    identityMessage.value = 'Photo enregistrée.';
+    toast.success('Photo enregistrée.');
   } catch (e) {
-    identityError.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   } finally {
     identitySaving.value = false;
   }
 }
 
 async function removePhoto() {
-  identityError.value = '';
-  identityMessage.value = '';
   try {
     applyProfile(await api<Profile>('/admin/profile/avatar', { method: 'DELETE' }));
-    identityMessage.value = 'Photo retirée.';
+    toast.success('Photo retirée.');
   } catch (e) {
-    identityError.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   }
 }
 
 // ─── Adresse e-mail ───
 const mail = reactive({ newEmail: '', currentPassword: '', code: '' });
-const mailError = ref('');
-const mailMessage = ref('');
 const mailSaving = ref(false);
 
 async function requestEmailChange() {
-  mailError.value = '';
-  mailMessage.value = '';
   if (mail.code.length !== 6) {
-    mailError.value = 'Saisissez le code à 6 chiffres.';
+    toast.error('Saisissez le code à 6 chiffres.');
     return;
   }
   mailSaving.value = true;
   try {
     applyProfile(await api<Profile>('/admin/profile/email', { method: 'POST', body: { ...mail } }));
     Object.assign(mail, { newEmail: '', currentPassword: '', code: '' });
-    mailMessage.value = 'Lien envoyé. Ouvrez-le depuis la nouvelle adresse dans l’heure.';
+    toast.success('Lien envoyé. Ouvrez-le depuis la nouvelle adresse dans l’heure.');
   } catch (e) {
-    mailError.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   } finally {
     mailSaving.value = false;
   }
 }
 
 async function cancelEmailChange() {
-  mailError.value = '';
   try {
     applyProfile(await api<Profile>('/admin/profile/email', { method: 'DELETE' }));
-    mailMessage.value = 'Changement annulé. Le lien envoyé ne fonctionne plus.';
+    toast.success('Changement annulé. Le lien envoyé ne fonctionne plus.');
   } catch (e) {
-    mailError.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   }
 }
 
 // ─── Mot de passe ───
 const pw = reactive({ currentPassword: '', newPassword: '', confirm: '', code: '' });
-const pwError = ref('');
-const pwMessage = ref('');
 const pwSaving = ref(false);
 const MIN = 12;
 
 async function changePassword() {
-  pwError.value = '';
-  pwMessage.value = '';
   if (pw.newPassword.length < MIN) {
-    pwError.value = `Le nouveau mot de passe doit contenir au moins ${MIN} caractères.`;
+    toast.error(`Le nouveau mot de passe doit contenir au moins ${MIN} caractères.`);
     return;
   }
   if (pw.code.length !== 6) {
-    pwError.value = 'Saisissez le code à 6 chiffres.';
+    toast.error('Saisissez le code à 6 chiffres.');
     return;
   }
   if (pw.newPassword !== pw.confirm) {
-    pwError.value = 'Les deux nouveaux mots de passe ne sont pas identiques.';
+    toast.error('Les deux nouveaux mots de passe ne sont pas identiques.');
     return;
   }
   pwSaving.value = true;
@@ -160,10 +143,10 @@ async function changePassword() {
       body: { currentPassword: pw.currentPassword, newPassword: pw.newPassword, code: pw.code },
     });
     Object.assign(pw, { currentPassword: '', newPassword: '', confirm: '', code: '' });
-    pwMessage.value = 'Mot de passe changé. Les autres appareils ont été déconnectés.';
+    toast.success('Mot de passe changé. Les autres appareils ont été déconnectés.');
     await loadSessions();
   } catch (e) {
-    pwError.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   } finally {
     pwSaving.value = false;
   }
@@ -198,26 +181,24 @@ function device(userAgent: string | null) {
 }
 
 async function revoke(session: AdminSession) {
-  sessionsMessage.value = '';
   try {
     await api(`/admin/sessions/${session.id}`, { method: 'DELETE' });
     sessions.value = sessions.value.filter((s) => s.id !== session.id);
-    sessionsMessage.value = `${device(session.userAgent).label} déconnecté.`;
+    toast.success(`${device(session.userAgent).label} déconnecté.`);
   } catch (e) {
-    sessionsMessage.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   }
 }
 
 async function revokeOthers() {
-  sessionsMessage.value = '';
   try {
     const { closed } = await api<{ closed: number }>('/admin/sessions/revoke-others', { method: 'POST' });
     await loadSessions();
-    sessionsMessage.value = closed
+    toast.success(closed
       ? `${closed} autre${closed > 1 ? 's' : ''} appareil${closed > 1 ? 's' : ''} déconnecté${closed > 1 ? 's' : ''}.`
-      : 'Aucun autre appareil n’était connecté.';
+      : 'Aucun autre appareil n’était connecté.');
   } catch (e) {
-    sessionsMessage.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   }
 }
 </script>
@@ -260,8 +241,6 @@ async function revokeOthers() {
             <label for="profil-nom" class="block font-medium">Nom affiché</label>
             <input id="profil-nom" v-model="identity.name" type="text" autocomplete="name" maxlength="80" class="champ mt-2" />
           </div>
-          <p v-if="identityError" role="alert" class="font-medium text-erreur">{{ identityError }}</p>
-          <p v-else class="text-[0.9375rem]" role="status">{{ identityMessage }}</p>
           <AppButton type="submit" :disabled="identitySaving" class="disabled:opacity-40">Enregistrer le nom</AppButton>
         </form>
       </section>
@@ -288,9 +267,7 @@ async function revokeOthers() {
             <label for="email-mdp" class="block font-medium">Mot de passe actuel</label>
             <AdminPasswordInput id="email-mdp" v-model="mail.currentPassword" class="mt-2" />
           </div>
-          <AdminCodeInput v-model="mail.code" :invalid="!!mailError" />
-          <p v-if="mailError" role="alert" class="font-medium text-erreur">{{ mailError }}</p>
-          <p v-else class="text-[0.9375rem]" role="status">{{ mailMessage }}</p>
+          <AdminCodeInput v-model="mail.code" />
           <AppButton type="submit" :disabled="mailSaving" class="disabled:opacity-40">
             {{ mailSaving ? 'Envoi…' : 'Envoyer le lien de confirmation' }}
           </AppButton>
@@ -323,9 +300,7 @@ async function revokeOthers() {
             <label for="mdp-confirmation" class="block font-medium">Confirmer le nouveau mot de passe</label>
             <AdminPasswordInput id="mdp-confirmation" v-model="pw.confirm" autocomplete="new-password" class="mt-2" />
           </div>
-          <AdminCodeInput v-model="pw.code" :invalid="!!pwError" />
-          <p v-if="pwError" role="alert" class="font-medium text-erreur">{{ pwError }}</p>
-          <p v-else class="text-[0.9375rem]" role="status">{{ pwMessage }}</p>
+          <AdminCodeInput v-model="pw.code" />
           <AppButton type="submit" :disabled="pwSaving" class="disabled:opacity-40">
             {{ pwSaving ? 'Enregistrement…' : 'Changer le mot de passe' }}
           </AppButton>
@@ -364,7 +339,6 @@ async function revokeOthers() {
         <AppButton v-if="sessions.length > 1" variant="contour" class="mt-4" @click="revokeOthers">
           Déconnecter les autres appareils
         </AppButton>
-        <p class="mt-3 text-[0.9375rem]" role="status">{{ sessionsMessage }}</p>
       </section>
     </div>
   </div>

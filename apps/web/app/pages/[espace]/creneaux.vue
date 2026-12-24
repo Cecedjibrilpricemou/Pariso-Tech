@@ -6,6 +6,7 @@ definePageMeta({ layout: 'admin' });
 useHead({ title: 'Créneaux de démo' });
 
 const api = useAdminApi();
+const toast = useToast();
 const base = useAdminBase();
 
 const DURATIONS = [15, 30, 45, 60, 90];
@@ -14,20 +15,17 @@ const RANGES = [14, 30, 60];
 // Conakry est à l'heure UTC toute l'année : la date du jour en UTC suffit.
 const today = new Date().toISOString().slice(0, 10);
 const form = reactive({ date: today, from: '09:00', to: '12:00', durationMinutes: 45 });
-const formMessage = ref('');
-const formError = ref('');
 const adding = ref(false);
 
 const range = ref(30);
 const slots = ref<AdminSlot[]>([]);
 const loaded = ref(false);
-const listMessage = ref('');
 
 async function load() {
   try {
     slots.value = await api<AdminSlot[]>('/admin/demo-slots', { query: { days: range.value } });
   } catch (e) {
-    listMessage.value = apiErrorMessage(e, 'Les créneaux n’ont pas pu être chargés.');
+    toast.error(apiErrorMessage(e, 'Les créneaux n’ont pas pu être chargés.'));
   } finally {
     loaded.value = true;
   }
@@ -43,33 +41,29 @@ const preview = computed(() => {
 });
 
 async function add() {
-  formMessage.value = '';
-  formError.value = '';
   adding.value = true;
   try {
     const { created, skipped } = await api<{ created: number; skipped: number }>('/admin/demo-slots/day', {
       method: 'POST',
       body: { ...form },
     });
-    formMessage.value =
-      `${created} créneau${created > 1 ? 'x' : ''} ajouté${created > 1 ? 's' : ''}` +
-      (skipped ? ` (${skipped} existai${skipped > 1 ? 'ent' : 't'} déjà).` : '.');
+    toast.success(`${created} créneau${created > 1 ? 'x' : ''} ajouté${created > 1 ? 's' : ''}` +
+      (skipped ? ` (${skipped} existai${skipped > 1 ? 'ent' : 't'} déjà).` : '.'));
     await load();
   } catch (e) {
-    formError.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   } finally {
     adding.value = false;
   }
 }
 
 async function remove(slot: AdminSlot) {
-  listMessage.value = '';
   try {
     await api(`/admin/demo-slots/${slot.id}`, { method: 'DELETE' });
     slots.value = slots.value.filter((s) => s.id !== slot.id);
-    listMessage.value = `Créneau du ${formatDateTime(slot.startsAt)} supprimé.`;
+    toast.success(`Créneau du ${formatDateTime(slot.startsAt)} supprimé.`);
   } catch (e) {
-    listMessage.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   }
 }
 
@@ -124,8 +118,6 @@ const isPast = (slot: AdminSlot) => new Date(slot.endsAt).getTime() < Date.now()
         </AppButton>
       </form>
       <p v-if="preview === 0" class="mt-3 text-sm text-ardoise">La plage est plus courte qu’une démo : allongez-la.</p>
-      <p v-if="formError" role="alert" class="mt-3 font-medium text-erreur">{{ formError }}</p>
-      <p v-else class="mt-3 text-[0.9375rem]" role="status">{{ formMessage }}</p>
     </section>
 
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -137,7 +129,6 @@ const isPast = (slot: AdminSlot) => new Date(slot.endsAt).getTime() < Date.now()
         </select>
       </div>
     </div>
-    <p class="mb-4 text-[0.9375rem]" role="status">{{ listMessage }}</p>
 
     <div v-if="days.length" class="space-y-4">
       <section v-for="day in days" :key="day.key" class="rounded-2xl bg-white p-5" :aria-labelledby="`jour-${day.key}`">

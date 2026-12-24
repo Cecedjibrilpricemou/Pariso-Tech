@@ -101,7 +101,7 @@ const STATUS_MESSAGES: Record<number, string> = {
   429: 'Trop d’actions en peu de temps. Patientez une minute, puis réessayez.',
 };
 const SERVER_ERROR = 'Le serveur a rencontré une erreur. Réessayez dans un instant.';
-const NETWORK_ERROR = 'Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.';
+export const NETWORK_ERROR = 'Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.';
 
 /**
  * Messages techniques en anglais renvoyés par le framework de l'API

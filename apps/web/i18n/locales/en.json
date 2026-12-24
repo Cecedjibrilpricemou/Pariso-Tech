@@ -113,6 +113,7 @@
       "APPLICATION": "App"
     },
     "askDemo": "Request a demo",
+    "discover": "Discover",
     "visit": "Visit the website",
     "screenshots": "Preview",
     "ctaTitle": "See {name} in action",

@@ -6,6 +6,7 @@ definePageMeta({ layout: 'admin' });
 useHead({ title: 'Avis' });
 
 const api = useAdminApi();
+const toast = useToast();
 const admin = useAdminStore();
 
 const TABS: { status: ReviewStatus; label: string; empty: string; emptyText?: string }[] = [
@@ -25,7 +26,6 @@ const reviews = ref<AdminReview[]>([]);
 const total = ref(0);
 const page = ref(1);
 const loaded = ref(false);
-const message = ref('');
 const confirmDelete = ref<string | null>(null);
 
 async function load(more = false) {
@@ -37,14 +37,13 @@ async function load(more = false) {
     reviews.value = more ? [...reviews.value, ...result.items] : result.items;
     total.value = result.total;
   } catch (e) {
-    message.value = apiErrorMessage(e, 'Les avis n’ont pas pu être chargés.');
+    toast.error(apiErrorMessage(e, 'Les avis n’ont pas pu être chargés.'));
   } finally {
     loaded.value = true;
   }
 }
 onMounted(() => load());
 watch(tab, () => {
-  message.value = '';
   loaded.value = false;
   load();
 });
@@ -56,15 +55,14 @@ const DONE: Record<ReviewStatus, string> = {
 };
 
 async function moderate(review: AdminReview, status: ReviewStatus) {
-  message.value = '';
   try {
     await api(`/admin/reviews/${review.id}`, { method: 'PATCH', body: { status } });
     reviews.value = reviews.value.filter((r) => r.id !== review.id);
     total.value -= 1;
-    message.value = `${review.authorName} : ${DONE[status]}`;
+    toast.success(`${review.authorName} : ${DONE[status]}`);
     admin.refreshCounts();
   } catch (e) {
-    message.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   }
 }
 
@@ -73,10 +71,10 @@ async function remove(review: AdminReview) {
     await api(`/admin/reviews/${review.id}`, { method: 'DELETE' });
     reviews.value = reviews.value.filter((r) => r.id !== review.id);
     total.value -= 1;
-    message.value = `Avis de ${review.authorName} supprimé.`;
+    toast.success(`Avis de ${review.authorName} supprimé.`);
     admin.refreshCounts();
   } catch (e) {
-    message.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   } finally {
     confirmDelete.value = null;
   }
@@ -113,7 +111,6 @@ async function remove(review: AdminReview) {
       </button>
     </div>
 
-    <p class="mb-4 text-[0.9375rem]" role="status">{{ message }}</p>
 
     <div id="liste-avis" role="tabpanel" :aria-labelledby="`onglet-${tab}`">
       <ul v-if="reviews.length" class="space-y-4">

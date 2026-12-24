@@ -35,9 +35,18 @@ onBeforeUnmount(() => {
 const route = useRoute();
 watch(() => route.path, () => close());
 
+const confirm = useConfirm();
 async function logout() {
   close();
+  const ok = await confirm({
+    title: 'Se déconnecter ?',
+    message: 'Pour revenir, il faudra saisir à nouveau votre mot de passe et le code à 6 chiffres.',
+    confirmLabel: 'Se déconnecter',
+    danger: true,
+  });
+  if (!ok) return;
   await admin.logout();
+  useToast().success('Vous êtes déconnecté.', 'À bientôt');
   await navigateTo(`${base.value}/connexion`);
 }
 </script>

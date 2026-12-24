@@ -7,6 +7,7 @@ definePageMeta({ layout: 'admin' });
 useHead({ title: 'Page d’accueil' });
 
 const api = useAdminApi();
+const toast = useToast();
 const base = useAdminBase();
 const { t } = useI18n();
 const nuxtApp = useNuxtApp();
@@ -48,8 +49,6 @@ const fromForm = (value: { fr: string; en: string }) =>
 
 // ── Bandeau ──
 const hero = reactive({ headline: { fr: '', en: '' }, subheadline: { fr: '', en: '' } });
-const heroMessage = ref('');
-const heroError = ref('');
 const heroSaving = ref(false);
 
 // ── Photos ──
@@ -66,8 +65,6 @@ const sections = ref<AdminHomeSection[]>([]);
 const blocks = computed(() => sections.value.filter((s): s is AdminHomeSection & { key: BlockKey } => s.key !== 'hero'));
 const titles = reactive<Record<string, { title: { fr: string; en: string }; subtitle: { fr: string; en: string } }>>({});
 const editing = ref<string | null>(null);
-const blockMessage = ref('');
-const blockError = ref('');
 const busy = ref(false);
 const loaded = ref(false);
 
@@ -91,7 +88,7 @@ async function load() {
       en: t('home.heroSubheadline', {}, { locale: 'en' }),
     });
   } catch (e) {
-    blockError.value = apiErrorMessage(e, 'La page d’accueil n’a pas pu être chargée.');
+    toast.error(apiErrorMessage(e, 'La page d’accueil n’a pas pu être chargée.'));
   } finally {
     loaded.value = true;
   }
@@ -99,8 +96,6 @@ async function load() {
 onMounted(load);
 
 async function saveHero() {
-  heroMessage.value = '';
-  heroError.value = '';
   heroSaving.value = true;
   try {
     const subheadline = fromForm(hero.subheadline);
@@ -108,17 +103,17 @@ async function saveHero() {
       method: 'PUT',
       body: { headline: fromForm(hero.headline), ...(subheadline ? { subheadline } : {}) },
     });
-    heroMessage.value = 'Bandeau enregistré. Le site est à jour d’ici une minute.';
+    toast.success('Bandeau enregistré. Le site est à jour d’ici une minute.');
   } catch (e) {
-    heroError.value = apiErrorMessage(e);
+    toast.error(apiErrorMessage(e));
   } finally {
     heroSaving.value = false;
   }
 }
 
 function sayBlock(text: string, failed = false) {
-  blockMessage.value = failed ? '' : text;
-  blockError.value = failed ? text : '';
+  if (failed) toast.error(text);
+  else toast.success(text);
 }
 
 async function setVisible(section: AdminHomeSection & { key: BlockKey }, visible: boolean) {
@@ -200,8 +195,6 @@ function cancelTitles(section: AdminHomeSection) {
             <AppButton type="submit" :disabled="heroSaving" class="disabled:opacity-40">
               {{ heroSaving ? 'Enregistrement…' : 'Enregistrer le bandeau' }}
             </AppButton>
-            <p v-if="heroError" role="alert" class="font-medium text-erreur">{{ heroError }}</p>
-            <p v-else class="text-[0.9375rem]" role="status">{{ heroMessage }}</p>
           </div>
         </form>
       </section>
@@ -218,8 +211,6 @@ function cancelTitles(section: AdminHomeSection) {
       <section aria-labelledby="titre-blocs">
         <h2 id="titre-blocs" class="text-2xl">Blocs, dans l’ordre de la page</h2>
         <p class="mt-1 text-[0.9375rem] text-ardoise">Un bloc affiché mais vide n’apparaît pas sur le site.</p>
-        <p v-if="blockError" role="alert" class="mt-3 font-medium text-erreur">{{ blockError }}</p>
-        <p class="mt-3 min-h-6 text-[0.9375rem]" role="status">{{ blockMessage }}</p>
 
         <ol class="mt-3 divide-y divide-trait rounded-2xl bg-white">
           <li v-for="(section, index) in blocks" :key="section.key" class="px-5 py-4">
