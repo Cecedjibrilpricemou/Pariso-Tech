@@ -84,3 +84,13 @@ jobs:
           name: playwright-report
           path: apps/web/playwright-report/
           retention-days: 7
+
+  images:
+    name: Images de production (Docker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Image de l'API
+        run: docker build --target api -t pariso-api:ci .
+      - name: Image du site
+        run: docker build --target web -t pariso-web:ci .

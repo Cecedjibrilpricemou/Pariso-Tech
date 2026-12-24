@@ -9,7 +9,8 @@ pariso-tech/
 ├── apps/
 │   ├── web/   Nuxt : site public + back office
 │   └── api/   NestJS : API et règles métier
-├── docker/    (lot 12) Caddy et configuration de production
+├── deploy/    Mise en ligne sur Dokploy (guide pas à pas)
+├── Dockerfile et docker-compose.prod.yml   Images de production
 └── .env.example
 ```
 
@@ -41,7 +42,7 @@ npm run dev:web        # Site sur http://localhost:3000
   `NUXT_PUBLIC_I18N_BASE_URL` avec l'adresse publique du site.
 - Le navigateur appelle toujours l'API sur `/api`, à la même adresse que le
   site : en local, Nuxt relaie `/api` vers `NUXT_API_BASE` ; en production,
-  Caddy s'en charge. Le serveur du site, lui, appelle `NUXT_API_BASE` en direct.
+  Dokploy (Traefik) s'en charge. Le serveur du site, lui, appelle `NUXT_API_BASE` en direct.
 - Identité : couleurs et polices dans `apps/web/app/assets/css/main.css`
   (Tailwind 4). Seules ces couleurs existent, l'orange est réservé aux boutons
   d'action, avec un texte bleu nuit pour rester lisible.
@@ -196,7 +197,7 @@ type s'affichent (voir [Demandes](#demandes)), puis ses coordonnées.
   ne doivent pas être gardés en cache longtemps par le serveur (lot 12), sinon
   les mises à jour tardent à arriver.
 - Performance : les fichiers sont compressés au moment du build (brotli, gzip) ;
-  le serveur de production doit aussi compresser les pages (Caddy : `encode`).
+  en production, le site les sert tels quels.
   Score Lighthouse mobile mesuré : 93 accueil, 94 demande et actualités.
 
 ### Windows avec le « contrôle intelligent des applications »
