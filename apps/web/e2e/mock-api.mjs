@@ -14,6 +14,35 @@ const CODE = '123456';
 /** Code de secours accepté par la fausse API. */
 const RECOVERY_CODE = 'ABCDE-FGHJK';
 
+const KALAN = {
+  slug: 'kalan-ecole',
+  kind: 'PLATFORM',
+  name: 'Kalan École',
+  tagline: 'La vie de l’école, des inscriptions aux bulletins.',
+  logo: null,
+  preview: null,
+  websiteUrl: 'https://kalan.exemple.test',
+};
+
+/** N plateformes de test : textes courts et longs, avec ou sans site. */
+const someProducts = (count) =>
+  Array.from({ length: count }, (_, i) =>
+    i === 0
+      ? KALAN
+      : {
+          slug: `plateforme-${i + 1}`,
+          kind: i % 2 ? 'APPLICATION' : 'PLATFORM',
+          name: `Plateforme ${i + 1}`,
+          tagline:
+            i % 3 === 1
+              ? 'Une description volontairement très longue pour vérifier la coupure : elle présente la plateforme, ses usages, ses utilisateurs, ses écrans, ses rapports et tout ce qu’elle permet de faire au quotidien dans une entreprise.'
+              : 'Gestion simple, en ligne et sur téléphone.',
+          logo: null,
+          preview: null,
+          websiteUrl: i % 3 === 2 ? null : `https://plateforme-${i + 1}.exemple.test`,
+        },
+  );
+
 const fresh = () => ({
   loggedIn: false,
   settings: { contact: { email: 'contact@exemple.test' } },
@@ -47,6 +76,8 @@ const fresh = () => ({
       createdAt: '2026-12-10T09:00:00.000Z',
     },
   ],
+  /** Plateformes de l'accueil (une seule sauf si un test en pose d'autres). */
+  products: [KALAN],
   /** Créneaux de démo du back office (vides sauf si un test en pose). */
   slots: [],
   /** Corps reçus, par « MÉTHODE /chemin ». */
@@ -74,6 +105,7 @@ function route(method, path, query, body) {
   if (key === 'POST /__test/reset') return [200, (state = fresh(), {})];
   if (key === 'GET /__test/state') return [200, state];
   if (key === 'POST /__test/login') return [200, (state.loggedIn = true, {})];
+  if (key === 'POST /__test/products') return [200, (state.products = someProducts(Number(body?.count ?? 1)), {})];
   if (key === 'POST /__test/slots') return [200, (state.slots = body ?? [], {})];
   if (key === 'POST /__test/no-codes') return [200, (state.profile.recoveryCodesLeft = 0, {})];
   if (key === 'POST /__test/member') {
@@ -93,17 +125,7 @@ function route(method, path, query, body) {
         settings: { contact: state.settings.contact ?? {}, whatsapp: {}, socials: {}, hero: { headline: null, subheadline: null }, images: {} },
         sections: [{ key: 'products', title: null, subtitle: null }],
         keyFigures: null,
-        products: [
-          {
-            slug: 'kalan-ecole',
-            kind: 'PLATFORM',
-            name: 'Kalan École',
-            tagline: 'La vie de l’école, des inscriptions aux bulletins.',
-            logo: null,
-            preview: null,
-            websiteUrl: 'https://kalan.exemple.test',
-          },
-        ],
+        products: state.products,
         services: null,
         projects: null,
         testimonials: null,
