@@ -7,11 +7,5 @@ ADD COLUMN     "emailCodeSendCount" INTEGER NOT NULL DEFAULT 0,
 ADD COLUMN     "emailCodeSentAt" TIMESTAMP(3),
 ADD COLUMN     "emailCodeWindowStart" TIMESTAMP(3);
 
--- Les membres n'utilisent plus l'application d'authentification :
--- leur cle TOTP et leurs codes de secours sont effaces.
-UPDATE "admins"
-SET "totpSecret" = NULL,
-    "totpEnabled" = false,
-    "totpLastUsedStep" = NULL,
-    "totpRecoveryCodes" = '{}'
-WHERE "role" = 'MEMBER';
+-- Les cles TOTP et codes de secours deja poses par des membres sont gardes
+-- (decision du 2026-12-26) : le serveur ne les accepte plus pour un membre.
