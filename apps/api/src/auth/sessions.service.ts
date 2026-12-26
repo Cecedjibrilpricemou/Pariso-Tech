@@ -57,7 +57,9 @@ export class SessionsService {
       session.revokedAt ||
       session.expiresAt <= now ||
       session.absoluteExpiresAt <= now ||
-      !session.admin.totpEnabled ||
+      // Le propriétaire doit avoir l'application d'authentification ; les
+      // membres se connectent avec un code reçu par e-mail.
+      (session.admin.role === 'OWNER' && !session.admin.totpEnabled) ||
       session.admin.disabledAt
     ) {
       return null;

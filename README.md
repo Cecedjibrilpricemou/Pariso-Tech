@@ -239,6 +239,18 @@ Toutes les routes exigent une session admin, sauf celles marquées `@Public()`.
    avec le premier code active la vérification en deux étapes.
 3. Ensuite : `POST /api/auth/totp` avec le code à 6 chiffres ouvre la session.
 
+L'application d'authentification sert seulement au propriétaire (rôle OWNER).
+Les autres administrateurs (invités, rôle MEMBER) n'en ont pas besoin :
+
+1. `POST /api/auth/login` → `{ next: 'email_code' }` et un code à 6 chiffres
+   part par e-mail (valable 10 minutes, 5 essais, un seul usage, stocké
+   sous forme d'empreinte HMAC).
+2. `POST /api/auth/email-code` avec ce code ouvre la session ;
+   `POST /api/auth/email-code/resend` renvoie un code (une fois par minute,
+   5 envois par quart d'heure).
+3. Pour changer son mot de passe ou son e-mail, un membre demande un code
+   avec `POST /api/admin/profile/code`. Les membres n'ont pas de codes de secours.
+
 Protections : session dans un cookie httpOnly / SameSite=Strict, fermée après
 8 h d'inactivité et au plus tard après 7 jours ; un code ne sert qu'une fois ;
 5 essais par minute et par IP ; compte bloqué 15 minutes après 5 échecs ;

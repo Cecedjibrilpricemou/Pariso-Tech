@@ -13,7 +13,7 @@ export class ChangePasswordDto {
   @MaxLength(128)
   newPassword: string;
 
-  /** Code à 6 chiffres de l'appli d'authentification. */
+  /** Code à 6 chiffres : appli d'authentification (propriétaire) ou e-mail (membre). */
   @Matches(/^\d{6}$/, { message: 'Le code doit contenir 6 chiffres.' })
   code: string;
 }

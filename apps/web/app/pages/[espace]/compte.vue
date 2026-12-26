@@ -16,6 +16,8 @@ interface Profile {
   avatarUrl: string | null;
   pendingEmail: string | null;
   totpEnabled: boolean;
+  /** « totp » : application d'authentification (propriétaire) ; « email » : code par e-mail. */
+  secondFactor: 'totp' | 'email';
   lastLoginAt: string | null;
   passwordChangedAt: string;
   recoveryCodesLeft: number;
@@ -94,6 +96,29 @@ async function removePhoto() {
     toast.success(tr('Photo retirée.'));
   } catch (e) {
     toast.error(apiErrorMessage(e));
+  }
+}
+
+// ─── Code par e-mail (administrateurs autres que le propriétaire) ───
+const byEmail = computed(() => profile.value?.secondFactor === 'email');
+const codeLabel = computed(() => (byEmail.value ? tr('Code reçu par e-mail') : tr('Code à 6 chiffres')));
+const CODE_DELAY_S = 60;
+const codeCountdown = useCountdown();
+const codeWait = codeCountdown.remaining;
+const codeSending = ref(false);
+
+/** Un seul code à la fois : le dernier reçu sert pour l'e-mail ou le mot de passe. */
+async function sendCode() {
+  if (codeSending.value || codeWait.value > 0) return;
+  codeSending.value = true;
+  try {
+    await api('/admin/profile/code', { method: 'POST' });
+    toast.success(tr('Code envoyé à {email}. Il est valable 10 minutes.', { email: profile.value?.email ?? '' }));
+    codeCountdown.start(CODE_DELAY_S);
+  } catch (e) {
+    toast.error(apiErrorMessage(e));
+  } finally {
+    codeSending.value = false;
   }
 }
 
@@ -279,7 +304,8 @@ async function revokeOthers() {
         <p class="mt-1 text-sm text-ardoise-clair">
           <template v-if="profile.lastLoginAt">{{ tr('Dernière connexion {ago}', { ago: formatAgo(profile.lastLoginAt) }) }}</template>
           <template v-else>{{ tr('Première connexion') }}</template>
-          <template v-if="profile.totpEnabled">{{ tr(', validation en deux étapes active') }}</template>
+          <template v-if="profile.secondFactor === 'email'">{{ tr(', code par e-mail à chaque connexion') }}</template>
+          <template v-else-if="profile.totpEnabled">{{ tr(', validation en deux étapes active') }}</template>
         </p>
       </div>
     </section>
@@ -330,7 +356,13 @@ async function revokeOthers() {
             <label for="email-mdp" class="block font-medium">{{ tr('Mot de passe actuel') }}</label>
             <AdminPasswordInput id="email-mdp" v-model="mail.currentPassword" class="mt-2" />
           </div>
-          <AdminCodeInput v-model="mail.code" />
+          <div v-if="byEmail" class="rounded-xl bg-brume p-4">
+            <p class="text-[0.9375rem]">{{ tr('Recevez un code à 6 chiffres sur votre adresse e-mail actuelle, puis saisissez-le ci-dessous.') }}</p>
+            <AppButton variant="contour" class="mt-3" :disabled="codeSending || codeWait > 0" @click="sendCode">
+              {{ codeWait > 0 ? tr('Nouveau code dans {n} s', { n: codeWait }) : tr('Recevoir un code par e-mail') }}
+            </AppButton>
+          </div>
+          <AdminCodeInput v-model="mail.code" :label="codeLabel" />
           <AppButton type="submit" :disabled="mailSaving" class="disabled:opacity-40">
             {{ mailSaving ? tr('Envoi…') : tr('Envoyer le lien de confirmation') }}
           </AppButton>
@@ -363,14 +395,21 @@ async function revokeOthers() {
             <label for="mdp-confirmation" class="block font-medium">{{ tr('Confirmer le nouveau mot de passe') }}</label>
             <AdminPasswordInput id="mdp-confirmation" v-model="pw.confirm" autocomplete="new-password" class="mt-2" />
           </div>
-          <AdminCodeInput v-model="pw.code" />
+          <div v-if="byEmail" class="rounded-xl bg-brume p-4">
+            <p class="text-[0.9375rem]">{{ tr('Recevez un code à 6 chiffres sur votre adresse e-mail actuelle, puis saisissez-le ci-dessous.') }}</p>
+            <AppButton variant="contour" class="mt-3" :disabled="codeSending || codeWait > 0" @click="sendCode">
+              {{ codeWait > 0 ? tr('Nouveau code dans {n} s', { n: codeWait }) : tr('Recevoir un code par e-mail') }}
+            </AppButton>
+          </div>
+          <AdminCodeInput v-model="pw.code" :label="codeLabel" />
           <AppButton type="submit" :disabled="pwSaving" class="disabled:opacity-40">
             {{ pwSaving ? tr('Enregistrement…') : tr('Changer le mot de passe') }}
           </AppButton>
         </form>
       </section>
 
-      <section class="rounded-2xl bg-surface p-6" aria-labelledby="titre-secours">
+      <!-- Codes de secours : seulement avec l'application d'authentification (propriétaire) -->
+      <section v-if="profile && !byEmail" class="rounded-2xl bg-surface p-6" aria-labelledby="titre-secours">
         <h2 id="titre-secours" class="flex items-center gap-2 text-xl">
           <KeyRound class="size-5 text-ardoise" :stroke-width="1.75" aria-hidden="true" />
           {{ tr('Codes de secours') }}

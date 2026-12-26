@@ -20,8 +20,10 @@ datasource db {
 
 // ─────────────────────────── Administration ───────────────────────────
 
-/// Propriétaire : tous les droits, gestion des comptes et journal.
-/// Membre : seulement les droits cochés par le propriétaire.
+/// Propriétaire : tous les droits, gestion des comptes et journal ;
+/// se connecte avec l'application d'authentification.
+/// Membre : seulement les droits cochés par le propriétaire ; se connecte
+/// avec un code envoyé par e-mail.
 enum AdminRole {
   OWNER
   MEMBER
@@ -58,6 +60,19 @@ model Admin {
   totpLastUsedStep  Int?
   /// Codes de secours restants (empreintes SHA-256), à usage unique.
   totpRecoveryCodes String[]  @default([])
+  /// Code à 6 chiffres envoyé par e-mail (membres : connexion et actions
+  /// sensibles). Seule son empreinte HMAC est gardée, jamais le code.
+  emailCodeHash     String?
+  /// À quoi sert le code en cours : "login" ou "action".
+  emailCodePurpose  String?
+  emailCodeExpires  DateTime?
+  /// Essais faits sur le code en cours (5 au plus).
+  emailCodeAttempts Int       @default(0)
+  /// Dernier envoi : un nouveau code au plus une fois par minute.
+  emailCodeSentAt   DateTime?
+  /// Envois depuis le début de la fenêtre : 5 au plus par quart d'heure.
+  emailCodeSendCount   Int       @default(0)
+  emailCodeWindowStart DateTime?
   /// Échecs de connexion consécutifs, remis à zéro après une réussite.
   failedLoginCount  Int       @default(0)
   /// Compte bloqué jusqu'à cette date après trop d'échecs.

@@ -148,7 +148,7 @@ describe('Connexion admin (e2e)', () => {
     await agent
       .get('/api/auth/me')
       .set('X-Forwarded-For', ip)
-      .expect(200, { id: adminId, email, name: null, avatarUrl: null, role: 'OWNER', permissions: [], recoveryCodesLeft: 0 });
+      .expect(200, { id: adminId, email, name: null, avatarUrl: null, role: 'OWNER', permissions: [], secondFactor: 'totp', recoveryCodesLeft: 0 });
     const profile = await agent
       .get('/api/admin/profile')
       .set('X-Forwarded-For', ip)

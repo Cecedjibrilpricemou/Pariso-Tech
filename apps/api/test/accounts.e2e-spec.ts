@@ -136,8 +136,15 @@ describe('Comptes administrateurs et droits (e2e)', () => {
     await client(app).post('/api/auth/invitation').send({ token, password: chosen }).expect(400);
     await client(app).get(`/api/auth/invitation?token=${token}`).expect(404);
 
-    // Première connexion : mot de passe accepté, puis enrôlement du code.
-    await client(app).post('/api/auth/login').send({ email, password: chosen }).expect(200, { next: 'totp_setup' });
+    expect(mail.text).toContain('code à 6 chiffres');
+    expect(mail.text).not.toContain('application d’authentification');
+
+    // Première connexion : mot de passe accepté, puis code envoyé par e-mail
+    // (pas d'application d'authentification pour un membre).
+    send.mockClear();
+    await client(app).post('/api/auth/login').send({ email, password: chosen }).expect(200, { next: 'email_code' });
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0][0].to).toBe(email);
     const list = await owner.get('/api/admin/accounts').expect(200);
     expect(list.body.find((a: { id: string }) => a.id === res.body.id).status).toBe('ACTIVE');
   });

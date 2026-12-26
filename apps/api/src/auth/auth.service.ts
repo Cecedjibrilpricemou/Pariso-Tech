@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   HttpException,
   HttpStatus,
   Injectable,
@@ -15,16 +16,25 @@ import { MailerService } from '../notifications/mailer.service.js';
 import { escapeHtml, layout } from '../notifications/templates.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
+  EMAIL_CODE_TTL_MS,
   LOCK_DURATION_MS,
   MAX_FAILED_LOGINS,
   MFA_CHALLENGE_TTL_MS,
 } from './auth.constants.js';
+import {
+  type EmailCodeCheck,
+  type EmailCodePurpose,
+  EmailCodeService,
+} from './email-code.service.js';
 import { hashRecoveryCode } from './recovery-codes.js';
 import { SessionsService } from './sessions.service.js';
 import { TotpService } from './totp.service.js';
 
-/** Étape suivante après le mot de passe. */
-export type MfaStep = 'totp' | 'totp_setup';
+/**
+ * Étape suivante après le mot de passe : code de l'application
+ * (propriétaire) ou code reçu par e-mail (membres).
+ */
+export type MfaStep = 'totp' | 'totp_setup' | 'email_code';
 
 interface MfaChallenge {
   sub: string;
@@ -38,13 +48,18 @@ export interface RequestMeta {
 
 const INVALID_CREDENTIALS = 'E-mail ou mot de passe incorrect.';
 const INVALID_CODE = 'Code incorrect ou déjà utilisé.';
+const EXPIRED_EMAIL_CODE =
+  'Ce code a expiré ou a déjà servi. Demandez un nouveau code.';
+const TOO_MANY_EMAIL_CODE_TRIES =
+  'Trop d’essais avec ce code. Demandez un nouveau code.';
 
 /**
  * Connexion du back office en deux étapes :
- * 1. e-mail + mot de passe → jeton temporaire (cookie, 5 minutes) ;
+ * 1. e-mail + mot de passe → jeton temporaire (cookie) ;
  * 2. code à 6 chiffres → session.
- * À la toute première connexion, l'étape 2 commence par l'enrôlement
- * de l'appli d'authentification (QR code).
+ * Le propriétaire saisit le code de son application d'authentification
+ * (QR code à scanner la toute première fois). Les membres reçoivent un
+ * code par e-mail, sans application à installer.
  */
 @Injectable()
 export class AuthService {
@@ -58,6 +73,7 @@ export class AuthService {
     private readonly sessions: SessionsService,
     private readonly audit: AuditService,
     private readonly mailer: MailerService,
+    private readonly emailCodes: EmailCodeService,
   ) {}
 
   private readonly logger = new Logger(AuthService.name);
@@ -97,14 +113,112 @@ export class AuthService {
       );
     }
 
-    const step: MfaStep = admin.totpEnabled ? 'totp' : 'totp_setup';
-    const challenge = await this.jwt.signAsync(
-      { sub: admin.id, purpose: step } satisfies MfaChallenge,
-      {
-        expiresIn: MFA_CHALLENGE_TTL_MS / 1000,
-      },
+    let step: MfaStep;
+    if (admin.role === 'OWNER') {
+      step = admin.totpEnabled ? 'totp' : 'totp_setup';
+    } else {
+      step = 'email_code';
+      await this.emailCodes.send(admin, 'login', { reuseRecent: true });
+    }
+    return { step, challenge: await this.signChallenge(admin.id, step) };
+  }
+
+  /** Jeton temporaire : 5 minutes, 10 pour le code reçu par e-mail. */
+  signChallenge(adminId: string, step: MfaStep) {
+    return this.jwt.signAsync(
+      { sub: adminId, purpose: step } satisfies MfaChallenge,
+      { expiresIn: challengeTtlMs(step) / 1000 },
     );
-    return { step, challenge };
+  }
+
+  /** Membre : nouveau code de connexion par e-mail (1 par minute au plus). */
+  async resendLoginCode(adminId: string, meta: RequestMeta) {
+    const admin = await this.loginCandidate(adminId);
+    await this.emailCodes.send(admin, 'login');
+    await this.audit.log({
+      action: 'auth.email_code.resent',
+      adminId: admin.id,
+      ...ip(meta),
+    });
+  }
+
+  /** Membre : vérifie le code reçu par e-mail et ouvre la session. */
+  async verifyEmailCodeAndLogin(
+    adminId: string,
+    code: string,
+    meta: RequestMeta,
+  ) {
+    const admin = await this.loginCandidate(adminId);
+    await this.assertValidEmailCode(admin, 'login', code, meta);
+    return this.openSession(admin, meta);
+  }
+
+  /** Membre actif, non bloqué, qui a passé l'étape du mot de passe. */
+  private async loginCandidate(adminId: string) {
+    const admin = await this.prisma.admin.findUniqueOrThrow({
+      where: { id: adminId },
+    });
+    if (admin.role !== 'MEMBER' || admin.disabledAt) {
+      throw new UnauthorizedException(
+        'Reconnectez-vous avec votre mot de passe.',
+      );
+    }
+    this.assertNotLocked(admin);
+    return admin;
+  }
+
+  /** Membre, action sensible : envoie un code de confirmation par e-mail. */
+  async sendActionCode(admin: Admin, meta: RequestMeta) {
+    if (admin.role !== 'MEMBER') {
+      throw new ForbiddenException(
+        'Votre compte utilise le code de l’application d’authentification.',
+      );
+    }
+    this.assertNotLocked(admin);
+    await this.emailCodes.send(admin, 'action');
+    await this.audit.log({
+      action: 'auth.email_code.sent',
+      adminId: admin.id,
+      details: { purpose: 'action' },
+      ...ip(meta),
+    });
+  }
+
+  /**
+   * Code d'une action sensible (mot de passe, e-mail, invitation…) :
+   * application d'authentification pour le propriétaire, code reçu par
+   * e-mail pour un membre. Un code accepté ne peut plus resservir.
+   */
+  async assertSecondFactor(admin: Admin, code: string, meta: RequestMeta) {
+    if (admin.role === 'OWNER') return this.assertValidTotp(admin, code, meta);
+    return this.assertValidEmailCode(admin, 'action', code, meta);
+  }
+
+  private async assertValidEmailCode(
+    admin: Admin,
+    purpose: EmailCodePurpose,
+    code: string,
+    meta: RequestMeta,
+  ) {
+    this.assertNotLocked(admin);
+    const result: EmailCodeCheck = await this.emailCodes.verify(
+      admin.id,
+      purpose,
+      code,
+    );
+    if (result === 'ok') return;
+    if (result !== 'expired') {
+      await this.recordFailure(admin, meta, 'wrong_email_code');
+    }
+    if (result === 'too_many') {
+      throw new HttpException(
+        TOO_MANY_EMAIL_CODE_TRIES,
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    throw new UnauthorizedException(
+      result === 'expired' ? EXPIRED_EMAIL_CODE : INVALID_CODE,
+    );
   }
 
   /** Lit le jeton temporaire et vérifie qu'il correspond à l'étape attendue. */
@@ -133,6 +247,7 @@ export class AuthService {
     const admin = await this.prisma.admin.findUniqueOrThrow({
       where: { id: adminId },
     });
+    assertUsesTotp(admin);
     if (admin.totpEnabled) {
       throw new ConflictException(
         'La vérification en deux étapes est déjà activée.',
@@ -151,6 +266,7 @@ export class AuthService {
     const admin = await this.prisma.admin.findUniqueOrThrow({
       where: { id: adminId },
     });
+    assertUsesTotp(admin);
     if (admin.totpEnabled) {
       throw new ConflictException(
         'La vérification en deux étapes est déjà activée.',
@@ -200,6 +316,7 @@ export class AuthService {
     const admin = await this.prisma.admin.findUniqueOrThrow({
       where: { id: adminId },
     });
+    assertUsesTotp(admin);
     this.assertNotLocked(admin);
     const hash = hashRecoveryCode(code);
     // Retrait atomique : deux connexions simultanées avec le même code
@@ -247,10 +364,6 @@ export class AuthService {
       );
   }
 
-  /**
-   * Vérifie un code pour une action sensible (changement de mot de passe…).
-   * Un code accepté ne peut plus resservir.
-   */
   /** Ce que le back office affiche de la personne connectée. */
   async identity(adminId: string) {
     const admin = await this.prisma.admin.findUniqueOrThrow({
@@ -271,6 +384,8 @@ export class AuthService {
       name: admin.name,
       role: admin.role,
       permissions: admin.permissions,
+      /** « totp » : application d'authentification ; « email » : code par e-mail. */
+      secondFactor: secondFactorOf(admin.role),
       recoveryCodesLeft: admin.totpRecoveryCodes.length,
       avatarUrl: admin.avatarFile
         ? `${UPLOADS_URL_PREFIX}/${admin.avatarFile}`
@@ -279,6 +394,7 @@ export class AuthService {
   }
 
   async assertValidTotp(admin: Admin, code: string, meta: RequestMeta) {
+    assertUsesTotp(admin);
     this.assertNotLocked(admin);
     if (!admin.totpEnabled || !admin.totpSecret) {
       throw new UnauthorizedException(
@@ -356,3 +472,20 @@ export class AuthService {
 }
 
 const ip = (meta: RequestMeta) => ({ ipAddress: meta.ipAddress });
+
+/** Durée du jeton temporaire selon l'étape. */
+export const challengeTtlMs = (step: MfaStep) =>
+  step === 'email_code' ? EMAIL_CODE_TTL_MS : MFA_CHALLENGE_TTL_MS;
+
+/** L'application d'authentification sert seulement au propriétaire. */
+function assertUsesTotp(admin: Admin) {
+  if (admin.role !== 'OWNER') {
+    throw new UnauthorizedException(
+      'Reconnectez-vous avec votre mot de passe.',
+    );
+  }
+}
+
+/** Second facteur d'un compte : le propriétaire garde l'application. */
+export const secondFactorOf = (role: Admin['role']) =>
+  role === 'OWNER' ? ('totp' as const) : ('email' as const);

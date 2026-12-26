@@ -106,8 +106,8 @@ async function submit() {
           <div>
             <h1 class="text-2xl">Bienvenue{{ name ? `, ${name}` : '' }}</h1>
             <p class="mt-2 text-ardoise">
-              Choisissez votre mot de passe. Ensuite, à la première connexion, vous activerez le code à 6 chiffres
-              sur votre téléphone.
+              Choisissez votre mot de passe. Ensuite, à chaque connexion, vous recevrez par e-mail un code à
+              6 chiffres : aucune application à installer.
             </p>
           </div>
           <div>

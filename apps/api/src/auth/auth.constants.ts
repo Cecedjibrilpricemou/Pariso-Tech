@@ -19,3 +19,13 @@ export const MAX_FAILED_LOGINS = 5;
 export const LOCK_DURATION_MS = 15 * MINUTE;
 
 export const TOTP_ISSUER = 'Pariso Tech';
+
+/** Code envoyé par e-mail aux membres : valable 10 minutes… */
+export const EMAIL_CODE_TTL_MS = 10 * MINUTE;
+/** …5 essais au plus, puis il faut en demander un nouveau. */
+export const EMAIL_CODE_MAX_ATTEMPTS = 5;
+/** Un nouveau code au plus une fois par minute… */
+export const EMAIL_CODE_RESEND_MS = MINUTE;
+/** …et 5 envois au plus par quart d'heure. */
+export const EMAIL_CODE_MAX_SENDS = 5;
+export const EMAIL_CODE_WINDOW_MS = 15 * MINUTE;

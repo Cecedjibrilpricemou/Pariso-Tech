@@ -267,10 +267,10 @@ export class AccountsService {
         'Vous êtes invité au back office',
         `<p style="margin:0 0 12px">${escapeHtml(from)} vous invite à gérer le site Pariso Tech. Choisissez votre mot de passe avec le bouton ci-dessous : le lien est valable 48 heures.</p>` +
           button('Choisir mon mot de passe', link) +
-          `<p style="margin:12px 0 0">Ensuite, à votre première connexion, vous activerez le code à 6 chiffres avec une application d’authentification (Google Authenticator, Microsoft Authenticator…).</p>` +
+          `<p style="margin:12px 0 0">Ensuite, à chaque connexion, vous recevrez par e-mail un code à 6 chiffres, valable 10 minutes. Aucune application à installer.</p>` +
           `<p style="margin:12px 0 0">Vous ne vous attendiez pas à cette invitation ? Ignorez cet e-mail.</p>`,
       ),
-      text: `${from} vous invite au back office de Pariso Tech. Choisissez votre mot de passe (lien valable 48 heures) : ${link}\n\nVous ne vous attendiez pas à cette invitation ? Ignorez cet e-mail.`,
+      text: `${from} vous invite au back office de Pariso Tech. Choisissez votre mot de passe (lien valable 48 heures) : ${link}\n\nEnsuite, à chaque connexion, vous recevrez par e-mail un code à 6 chiffres, valable 10 minutes.\n\nVous ne vous attendiez pas à cette invitation ? Ignorez cet e-mail.`,
     });
   }
 }

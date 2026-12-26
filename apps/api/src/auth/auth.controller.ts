@@ -26,7 +26,7 @@ import { requestMeta } from '../common/request-meta.js';
 import { AuditService } from '../audit/audit.service.js';
 import { AuthCookies } from './auth.cookies.js';
 import { MFA_COOKIE } from './auth.constants.js';
-import { AuthService } from './auth.service.js';
+import { AuthService, challengeTtlMs } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { TotpCodeDto } from './dto/totp-code.dto.js';
 import { RecoveryCodeDto } from './dto/recovery-code.dto.js';
@@ -57,7 +57,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({
     description:
-      "Mot de passe correct : { next: 'totp' } ou { next: 'totp_setup' } à la première connexion.",
+      "Mot de passe correct : { next: 'totp' } ou { next: 'totp_setup' } à la première connexion (propriétaire), { next: 'email_code' } pour un membre (code envoyé par e-mail).",
   })
   @ApiUnauthorizedResponse({ description: 'E-mail ou mot de passe incorrect.' })
   @ApiTooManyRequestsResponse({ description: 'Trop de tentatives.' })
@@ -71,8 +71,59 @@ export class AuthController {
       dto.password,
       requestMeta(req),
     );
-    this.cookies.setChallenge(res, challenge);
+    this.cookies.setChallenge(res, challenge, challengeTtlMs(step));
     return { next: step };
+  }
+
+  /** Étape 2 d'un membre : code à 6 chiffres reçu par e-mail. Ouvre la session. */
+  @Public()
+  @Throttle(STRICT)
+  @Post('email-code')
+  @HttpCode(HttpStatus.OK)
+  @ApiUnauthorizedResponse({
+    description: 'Code incorrect, déjà utilisé, ou délai de 10 minutes dépassé.',
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Cinq essais ratés avec ce code : il faut en demander un autre.',
+  })
+  async verifyEmailCode(
+    @Body() dto: TotpCodeDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const adminId = await this.auth.readChallenge(
+      challengeOf(req),
+      'email_code',
+    );
+    const { token, session, admin } = await this.auth.verifyEmailCodeAndLogin(
+      adminId,
+      dto.code,
+      requestMeta(req),
+    );
+    this.cookies.clearChallenge(res);
+    this.cookies.setSession(res, token, session.absoluteExpiresAt);
+    return this.auth.identity(admin.id);
+  }
+
+  /** Membre : renvoie un nouveau code (une fois par minute, 5 par quart d'heure). */
+  @Public()
+  @Throttle(STRICT)
+  @Post('email-code/resend')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({ description: 'Nouveau code envoyé.' })
+  @ApiTooManyRequestsResponse({ description: 'Nouveau code demandé trop tôt.' })
+  async resendEmailCode(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const adminId = await this.auth.readChallenge(
+      challengeOf(req),
+      'email_code',
+    );
+    await this.auth.resendLoginCode(adminId, requestMeta(req));
+    // Nouveau code valable 10 minutes : le jeton temporaire aussi.
+    const challenge = await this.auth.signChallenge(adminId, 'email_code');
+    this.cookies.setChallenge(res, challenge, challengeTtlMs('email_code'));
   }
 
   /** Étape 2 : code à 6 chiffres. Ouvre la session. */

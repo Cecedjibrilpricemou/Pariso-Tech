@@ -36,10 +36,10 @@ export class AuthCookies {
     res.clearCookie(SESSION_COOKIE, this.base(`/${API_PREFIX}`));
   }
 
-  setChallenge(res: Response, token: string) {
+  setChallenge(res: Response, token: string, maxAgeMs = MFA_CHALLENGE_TTL_MS) {
     res.cookie(MFA_COOKIE, token, {
       ...this.base(`/${API_PREFIX}/auth`),
-      maxAge: MFA_CHALLENGE_TTL_MS,
+      maxAge: maxAgeMs,
     });
   }
 
