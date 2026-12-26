@@ -7,6 +7,8 @@ const FIXED: Record<string, string> = {
   'auth.logout': 's’est déconnecté',
   'auth.totp.enabled': 'a activé la vérification en deux étapes',
   'auth.recovery_code.used': 's’est connecté avec un code de secours',
+  'auth.email_code.resent': 'a demandé un nouveau code de connexion par e-mail',
+  'auth.email_code.sent': 'a demandé un code de confirmation par e-mail',
   'admin.recovery_codes.generated': 'a créé des codes de secours',
   'admin.profile.updated': 'a modifié son nom',
   'admin.avatar.updated': 'a changé sa photo',
@@ -90,7 +92,8 @@ export function auditDetail(details: Record<string, unknown> | null): string {
   if (typeof details.email === 'string') return details.email;
   if (details.reason === 'disabled') return tr('compte bloqué');
   if (details.reason === 'wrong_password') return tr('mot de passe incorrect');
-  if (details.reason === 'wrong_totp' || details.reason === 'wrong_totp_setup') return tr('code incorrect');
+  if (details.reason === 'wrong_totp' || details.reason === 'wrong_totp_setup' || details.reason === 'wrong_email_code')
+    return tr('code incorrect');
   if (details.reason === 'unknown_email') return tr('adresse inconnue');
   return '';
 }

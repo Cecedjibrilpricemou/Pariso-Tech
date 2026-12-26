@@ -40,19 +40,23 @@ export function client(app: INestApplication<App>, sessionToken?: string) {
   };
 }
 
-/** Administrateur de test déjà connecté (2FA activée), sans passer par l'écran de connexion. */
+/**
+ * Administrateur de test déjà connecté, sans passer par l'écran de connexion
+ * (propriétaire avec l'application activée, ou membre à code par e-mail).
+ */
 export async function signedInAdmin(
   app: INestApplication<App>,
   prisma: PrismaService,
   options: { role?: 'OWNER' | 'MEMBER'; permissions?: string[] } = {},
 ) {
+  const role = options.role ?? 'OWNER';
   const admin = await prisma.admin.create({
     data: {
       email: `e2e-${randomUUID()}@pariso.test`,
       passwordHash: 'non-utilisé',
-      totpEnabled: true,
+      totpEnabled: role === 'OWNER',
       // Par défaut propriétaire : les tests existants gardent tous les droits.
-      role: options.role ?? 'OWNER',
+      role,
       permissions: options.permissions ?? [],
     },
   });

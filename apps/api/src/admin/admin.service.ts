@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   Logger,
   UnauthorizedException,
@@ -9,7 +10,11 @@ import { ConfigService } from '@nestjs/config';
 import argon2 from 'argon2';
 import { createHash, randomBytes } from 'node:crypto';
 import { AuditService } from '../audit/audit.service.js';
-import { AuthService, type RequestMeta } from '../auth/auth.service.js';
+import {
+  AuthService,
+  type RequestMeta,
+  secondFactorOf,
+} from '../auth/auth.service.js';
 import { generateRecoveryCodes } from '../auth/recovery-codes.js';
 import { SessionsService } from '../auth/sessions.service.js';
 import type { AuthenticatedAdmin } from '../common/decorators/current-admin.decorator.js';
@@ -52,6 +57,7 @@ export class AdminService {
       emailTokenExpires,
       pendingEmail,
       totpRecoveryCodes,
+      role,
       ...admin
     } =
       await this.prisma.admin.findUniqueOrThrow({
@@ -63,6 +69,7 @@ export class AdminService {
           avatarFile: true,
           pendingEmail: true,
           emailTokenExpires: true,
+          role: true,
           totpEnabled: true,
           lastLoginAt: true,
           passwordChangedAt: true,
@@ -77,6 +84,7 @@ export class AdminService {
       ...admin,
       avatarUrl: avatarUrl(avatarFile),
       pendingEmail: pending,
+      secondFactor: secondFactorOf(role),
       recoveryCodesLeft: totpRecoveryCodes.length,
     };
   }
@@ -139,6 +147,17 @@ export class AdminService {
   }
 
   /**
+   * Membre : code de confirmation par e-mail avant de changer son mot de
+   * passe ou son adresse (le propriétaire utilise son application).
+   */
+  async sendActionCode(current: AuthenticatedAdmin, meta: RequestMeta) {
+    const admin = await this.prisma.admin.findUniqueOrThrow({
+      where: { id: current.id },
+    });
+    await this.auth.sendActionCode(admin, meta);
+  }
+
+  /**
    * Changement d'e-mail, en deux temps : mot de passe et code 2FA ici, puis
    * clic sur le lien envoyé à la nouvelle adresse. L'ancienne est prévenue.
    */
@@ -159,7 +178,7 @@ export class AdminService {
         'C’est déjà l’adresse de votre compte.',
       );
     }
-    await this.auth.assertValidTotp(admin, dto.code, meta);
+    await this.auth.assertSecondFactor(admin, dto.code, meta);
     if (await this.prisma.admin.findUnique({ where: { email: newEmail } })) {
       throw new ConflictException('Cette adresse est déjà utilisée.');
     }
@@ -274,7 +293,7 @@ export class AdminService {
         "Le nouveau mot de passe doit être différent de l'ancien.",
       );
     }
-    await this.auth.assertValidTotp(admin, dto.code, meta);
+    await this.auth.assertSecondFactor(admin, dto.code, meta);
 
     await this.prisma.admin.update({
       where: { id: admin.id },
@@ -306,6 +325,11 @@ export class AdminService {
     const admin = await this.prisma.admin.findUniqueOrThrow({
       where: { id: current.id },
     });
+    if (admin.role !== 'OWNER') {
+      throw new ForbiddenException(
+        'Les codes de secours servent seulement avec l’application d’authentification.',
+      );
+    }
     if (!(await argon2.verify(admin.passwordHash, dto.currentPassword))) {
       throw new UnauthorizedException('Mot de passe actuel incorrect.');
     }

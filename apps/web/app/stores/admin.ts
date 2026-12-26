@@ -6,6 +6,8 @@ export interface AdminUser {
   avatarUrl: string | null;
   role: 'OWNER' | 'MEMBER';
   permissions: string[];
+  /** « totp » : application d'authentification (propriétaire) ; « email » : code reçu par e-mail. */
+  secondFactor?: 'totp' | 'email';
   /** Codes de secours restants (connexion sans téléphone). */
   recoveryCodesLeft?: number;
 }

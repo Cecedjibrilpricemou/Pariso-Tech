@@ -82,6 +82,20 @@ export class AdminController {
     return this.admins.removeAvatar(admin, requestMeta(req).ipAddress);
   }
 
+  /**
+   * Membre : envoie par e-mail le code à saisir pour changer son mot de
+   * passe ou son adresse (une fois par minute au plus).
+   */
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('profile/code')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async sendActionCode(
+    @CurrentAdmin() admin: AuthenticatedAdmin,
+    @Req() req: Request,
+  ) {
+    await this.admins.sendActionCode(admin, requestMeta(req));
+  }
+
   /** Envoie un lien de confirmation à la nouvelle adresse. */
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('profile/email')

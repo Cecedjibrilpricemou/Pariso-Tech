@@ -3,8 +3,9 @@ import type { AdminUser } from '~/stores/admin';
 import { ArrowLeft, Eye, EyeOff, ShieldCheck } from '@lucide/vue';
 
 /**
- * Connexion en deux étapes : mot de passe, puis code à 6 chiffres de
- * l'application d'authentification (QR code à scanner la première fois).
+ * Connexion en deux étapes : mot de passe, puis code à 6 chiffres.
+ * Propriétaire : code de l'application d'authentification (QR code à
+ * scanner la première fois). Autres administrateurs : code reçu par e-mail.
  */
 definePageMeta({ layout: 'admin' });
 useHead({ title: () => tr('Connexion') });
@@ -13,7 +14,7 @@ const route = useRoute();
 const base = useAdminBase();
 const admin = useAdminStore();
 
-type Step = 'password' | 'totp' | 'totp_setup' | 'recovery';
+type Step = 'password' | 'totp' | 'totp_setup' | 'recovery' | 'email_code';
 const step = ref<Step>('password');
 const email = ref('');
 const password = ref('');
@@ -25,6 +26,13 @@ const error = ref('');
 const pending = ref(false);
 const heading = ref<HTMLElement | null>(null);
 const codeInput = ref<{ clear: () => void; focus: () => void } | null>(null);
+
+/** Code par e-mail : un nouvel envoi possible après 60 secondes. */
+const RESEND_DELAY_S = 60;
+const resendWait = useCountdown();
+const resendIn = resendWait.remaining;
+const resendNotice = ref('');
+const startResendDelay = () => resendWait.start(RESEND_DELAY_S);
 
 const notice = computed(() => (route.query.expiree ? tr('Votre session a expiré. Reconnectez-vous.') : ''));
 
@@ -43,6 +51,8 @@ async function goTo(next: Step) {
   step.value = next;
   code.value = '';
   recoveryCode.value = '';
+  resendNotice.value = '';
+  if (next === 'email_code') startResendDelay();
   if (next === 'totp_setup') {
     setup.value = await $fetch<{ qrCode: string; secret: string }>('/api/auth/totp/setup');
   }
@@ -64,7 +74,7 @@ async function run(action: () => Promise<void>) {
 
 const submitPassword = () =>
   run(async () => {
-    const { next } = await $fetch<{ next: 'totp' | 'totp_setup' }>('/api/auth/login', {
+    const { next } = await $fetch<{ next: 'totp' | 'totp_setup' | 'email_code' }>('/api/auth/login', {
       method: 'POST',
       body: { email: email.value.trim(), password: password.value },
     });
@@ -76,7 +86,8 @@ const submitPassword = () =>
 async function submitCode() {
   if (pending.value || code.value.length !== 6) return;
   await run(async () => {
-    const endpoint = step.value === 'totp_setup' ? '/api/auth/totp/setup' : '/api/auth/totp';
+    const endpoint =
+      step.value === 'totp_setup' ? '/api/auth/totp/setup' : step.value === 'email_code' ? '/api/auth/email-code' : '/api/auth/totp';
     admin.me = await $fetch<AdminUser>(endpoint, { method: 'POST', body: { code: code.value } });
     await navigateTo(destination.value, { replace: true });
   });
@@ -98,6 +109,18 @@ async function submitRecovery() {
   });
 }
 
+/** Code par e-mail pas reçu : un nouveau code remplace l'ancien. */
+async function resendCode() {
+  if (pending.value || resendIn.value > 0) return;
+  resendNotice.value = '';
+  await run(async () => {
+    await $fetch('/api/auth/email-code/resend', { method: 'POST' });
+    resendNotice.value = tr('Nouveau code envoyé. Seul le dernier code reçu fonctionne.');
+    startResendDelay();
+    codeInput.value?.clear();
+  });
+}
+
 function useRecovery(on: boolean) {
   error.value = '';
   goTo(on ? 'recovery' : 'totp');
@@ -106,6 +129,7 @@ function useRecovery(on: boolean) {
 function restart() {
   error.value = '';
   setup.value = null;
+  resendWait.stop();
   goTo('password');
 }
 
@@ -253,7 +277,13 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
           <!-- Étape 2 : code -->
           <form v-else class="space-y-5" @submit.prevent="submitCode">
             <h1 ref="heading" tabindex="-1" class="text-2xl outline-none">
-              {{ step === 'totp_setup' ? tr('Activez la vérification en deux étapes') : tr('Code de vérification') }}
+              {{
+                step === 'totp_setup'
+                  ? tr('Activez la vérification en deux étapes')
+                  : step === 'email_code'
+                    ? tr('Code reçu par e-mail')
+                    : tr('Code de vérification')
+              }}
             </h1>
 
             <template v-if="step === 'totp_setup'">
@@ -270,6 +300,9 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
                 </p>
               </div>
             </template>
+            <p v-else-if="step === 'email_code'" class="text-ardoise">
+              {{ tr('Nous venons d’envoyer un code à 6 chiffres à votre adresse e-mail. Il est valable 10 minutes et ne sert qu’une fois.') }}
+            </p>
             <p v-else class="text-ardoise">{{ tr('Saisissez le code à 6 chiffres affiché par votre application d’authentification.') }}</p>
 
             <AdminCodeInput
@@ -281,9 +314,19 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
               @complete="submitCode"
             />
             <p v-if="error" role="alert" class="font-medium text-erreur">{{ error }}</p>
+            <p v-else-if="resendNotice" role="status" class="rounded-md bg-brume px-4 py-3 text-[0.9375rem]">{{ resendNotice }}</p>
             <AppButton type="submit" class="w-full" :disabled="pending || code.length !== 6">
               {{ pending ? tr('Vérification…') : tr('Se connecter') }}
             </AppButton>
+            <button
+              v-if="step === 'email_code'"
+              type="button"
+              class="w-full text-center text-[0.9375rem] font-medium underline underline-offset-4 disabled:no-underline disabled:opacity-60"
+              :disabled="pending || resendIn > 0"
+              @click="resendCode"
+            >
+              {{ resendIn > 0 ? tr('Renvoyer le code dans {n} s', { n: resendIn }) : tr('Renvoyer le code') }}
+            </button>
             <button
               v-if="step === 'totp'"
               type="button"

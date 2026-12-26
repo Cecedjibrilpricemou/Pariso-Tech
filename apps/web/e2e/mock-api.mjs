@@ -9,7 +9,7 @@
 import { createServer } from 'node:http';
 
 const PORT = Number(process.env.MOCK_API_PORT ?? 3101);
-/** Seul code accepté par la vérification en deux étapes. */
+/** Seul code accepté par la vérification en deux étapes (application ou e-mail). */
 const CODE = '123456';
 /** Code de secours accepté par la fausse API. */
 const RECOVERY_CODE = 'ABCDE-FGHJK';
@@ -24,6 +24,7 @@ const fresh = () => ({
     avatarUrl: null,
     pendingEmail: null,
     totpEnabled: true,
+    secondFactor: 'totp',
     lastLoginAt: null,
     passwordChangedAt: '2026-12-01T10:00:00.000Z',
     recoveryCodesLeft: 3,
@@ -61,7 +62,8 @@ const localize = (value, locale) => (value ? value[locale] || value.fr : null);
 /** Ce que /auth/me renvoie : la personne connectée. */
 const identity = () => {
   const { id, email, name, avatarUrl, recoveryCodesLeft } = state.profile;
-  return { id, email, name, avatarUrl, role: state.role, permissions: state.permissions, recoveryCodesLeft };
+  const secondFactor = state.role === 'OWNER' ? 'totp' : 'email';
+  return { id, email, name, avatarUrl, role: state.role, permissions: state.permissions, secondFactor, recoveryCodesLeft };
 };
 
 function route(method, path, query, body) {
@@ -74,7 +76,11 @@ function route(method, path, query, body) {
   if (key === 'POST /__test/login') return [200, (state.loggedIn = true, {})];
   if (key === 'POST /__test/slots') return [200, (state.slots = body ?? [], {})];
   if (key === 'POST /__test/no-codes') return [200, (state.profile.recoveryCodesLeft = 0, {})];
-  if (key === 'POST /__test/member') return [200, (Object.assign(state, { role: 'MEMBER', permissions: body?.permissions ?? [] }), {})];
+  if (key === 'POST /__test/member') {
+    Object.assign(state, { role: 'MEMBER', permissions: body?.permissions ?? [] });
+    Object.assign(state.profile, { totpEnabled: false, secondFactor: 'email' });
+    return [200, {}];
+  }
 
   // Site public
   if (key === 'GET /api/public/settings')
@@ -136,7 +142,15 @@ function route(method, path, query, body) {
   // Connexion au back office
   if (key === 'GET /api/auth/me')
     return state.loggedIn ? [200, identity()] : [401, { message: 'Connectez-vous.' }];
-  if (key === 'POST /api/auth/login') return [200, { next: 'totp' }];
+  // Une adresse qui commence par « membre » : administrateur invité, code par e-mail.
+  if (key === 'POST /api/auth/login') return [200, { next: String(body?.email).startsWith('membre') ? 'email_code' : 'totp' }];
+  if (key === 'POST /api/auth/email-code') {
+    if (body?.code !== CODE) return [401, { statusCode: 401, message: 'Code incorrect ou déjà utilisé.' }];
+    Object.assign(state, { loggedIn: true, role: 'MEMBER', permissions: ['requests'] });
+    Object.assign(state.profile, { totpEnabled: false, secondFactor: 'email' });
+    return [200, identity()];
+  }
+  if (key === 'POST /api/auth/email-code/resend') return [204, (state.resent = (state.resent ?? 0) + 1, null)];
   if (key === 'POST /api/auth/totp') {
     if (body?.code !== CODE) return [401, { statusCode: 401, message: 'Code incorrect ou expiré.' }];
     state.loggedIn = true;
@@ -219,6 +233,15 @@ function route(method, path, query, body) {
   if (key === 'POST /api/admin/profile/email') {
     if (body?.code !== CODE) return [401, { statusCode: 401, message: 'Code incorrect ou expiré.' }];
     return [201, Object.assign(state.profile, { pendingEmail: body.newEmail })];
+  }
+  if (key === 'POST /api/admin/profile/code') {
+    if (state.role === 'OWNER')
+      return [403, { statusCode: 403, message: 'Votre compte utilise le code de l’application d’authentification.' }];
+    return [204, (state.codesSent = (state.codesSent ?? 0) + 1, null)];
+  }
+  if (key === 'PATCH /api/admin/password') {
+    if (body?.code !== CODE) return [401, { statusCode: 401, message: 'Code incorrect ou déjà utilisé.' }];
+    return [204, null];
   }
   if (key === 'DELETE /api/admin/profile/email') return [200, Object.assign(state.profile, { pendingEmail: null })];
   if (key === 'GET /api/admin/sessions')
