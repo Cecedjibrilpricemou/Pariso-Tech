@@ -120,6 +120,8 @@
     "askDemo": "Demander une démo",
     "discover": "Découvrir",
     "visit": "Visiter le site",
+    "showAll": "Tout afficher ({n})",
+    "showLess": "Afficher moins",
     "screenshots": "Aperçu",
     "ctaTitle": "Voir {name} en action",
     "ctaText": "Réservez une démonstration : nous vous montrons l'outil avec vos propres cas d'usage."
