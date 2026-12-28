@@ -64,6 +64,14 @@ const HOME_SECTIONS: readonly SeedSection[] = [
   { key: 'values', title: { fr: 'Nos valeurs', en: 'Our values' } },
   { key: 'posts', title: { fr: 'Actualités', en: 'News' } },
   { key: 'faq', title: { fr: 'Questions fréquentes', en: 'FAQ' } },
+  {
+    key: 'contact',
+    title: { fr: 'Écrivez-nous', en: 'Write to us' },
+    subtitle: {
+      fr: 'Une question, un projet ? Laissez-nous un message : nous vous répondons par e-mail.',
+      en: 'A question or a project? Leave us a message and we will reply by email.',
+    },
+  },
 ];
 
 const SETTINGS: Record<string, unknown> = {

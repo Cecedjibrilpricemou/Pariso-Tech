@@ -256,6 +256,7 @@ export class RequestsService {
         orderBy: { createdAt: 'desc' },
         take: query.limit,
         skip: (query.page - 1) * query.limit,
+        omit: { replyTokenHash: true },
         include: {
           service: { select: { id: true, title: true } },
           product: { select: { id: true, name: true } },
@@ -284,7 +285,12 @@ export class RequestsService {
   async detail(id: string) {
     const request = await this.prisma.request.findUnique({
       where: { id },
+      omit: { replyTokenHash: true },
       include: {
+        replies: {
+          orderBy: { createdAt: 'asc' },
+          include: { admin: { select: { email: true } } },
+        },
         service: { select: { id: true, title: true } },
         product: { select: { id: true, name: true } },
         jobOffer: { select: { id: true, title: true } },
@@ -299,6 +305,13 @@ export class RequestsService {
       },
     });
     if (!request) throw new NotFoundException('Demande introuvable.');
+    // Ouvrir la demande vaut lecture de la réponse de l'internaute.
+    if (request.unreadReply) {
+      await this.prisma.request.update({
+        where: { id },
+        data: { unreadReply: false },
+      });
+    }
     return {
       ...request,
       reference: reference(request.id),
@@ -320,6 +333,7 @@ export class RequestsService {
     const request = await this.prisma.request.update({
       where: { id },
       data: { status },
+      omit: { replyTokenHash: true },
     });
     await this.audit.log({
       action: 'request.status',

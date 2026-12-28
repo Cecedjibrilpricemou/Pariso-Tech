@@ -8,7 +8,8 @@ import type { AuthenticatedAdmin } from '../common/decorators/current-admin.deco
  * sans toucher aux contrôles.
  */
 export const PERMISSIONS = [
-  'requests', // Demandes (statut, notes, démos réservées)
+  'requests', // Demandes (statut, notes, démos réservées, réponses)
+  'messages', // Messages « Écrivez-nous »
   'slots', // Créneaux de démo
   'reviews', // Avis
   'home', // Page d'accueil

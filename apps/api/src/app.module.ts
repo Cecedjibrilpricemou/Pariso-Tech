@@ -18,6 +18,7 @@ import {
 import { ContentModule } from './content/content.module.js';
 import { HealthController } from './health/health.controller.js';
 import { MediaModule } from './media/media.module.js';
+import { MessagesModule } from './messages/messages.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { PartnersModule } from './partners/partners.js';
 import { PostsModule } from './posts/posts.js';
@@ -64,6 +65,7 @@ import { TestimonialsModule } from './testimonials/testimonials.js';
     PartnersModule,
     TestimonialsModule,
     ReviewsModule,
+    MessagesModule,
     PostsModule,
     CareersModule,
     SiteModule,
