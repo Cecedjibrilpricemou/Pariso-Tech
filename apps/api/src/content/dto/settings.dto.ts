@@ -69,10 +69,21 @@ export class PageImagesSettingsDto {
   careers?: string | null;
 }
 
+/**
+ * Logo du site, choisi dans la médiathèque : en-tête, pied de page,
+ * back office, e-mails et onglet du navigateur. Sans logo : le P du site.
+ */
+export class BrandSettingsDto {
+  @IsOptional()
+  @IsUUID()
+  logo?: string | null;
+}
+
 /** Réglages de photos et leurs emplacements. */
 export const IMAGE_SETTINGS = {
   home_images: ['hero', 'process', 'team'],
   page_images: ['request', 'news', 'careers'],
+  brand: ['logo'],
 } as const;
 export type ImageSettingKey = keyof typeof IMAGE_SETTINGS;
 export const isImageSetting = (key: string): key is ImageSettingKey =>
@@ -164,6 +175,7 @@ export const SETTINGS_DTOS = {
   socials: SocialsSettingsDto,
   home_images: HomeImagesSettingsDto,
   page_images: PageImagesSettingsDto,
+  brand: BrandSettingsDto,
   legal: LegalSettingsDto,
   notifications: NotificationsSettingsDto,
 } as const;

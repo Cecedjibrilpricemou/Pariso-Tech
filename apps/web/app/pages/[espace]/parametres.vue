@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AdminSettings } from '#shared/types/admin';
+import type { AdminMedia, AdminSettings } from '#shared/types/admin';
 
 definePageMeta({ layout: 'admin' });
 useHead({ title: () => tr('Paramètres') });
@@ -26,6 +26,7 @@ const form = reactive({
 
 const TABS = [
   { key: 'coordonnees', label: tr('Coordonnées') },
+  { key: 'logo', label: tr('Logo du site') },
   { key: 'reseaux', label: tr('Réseaux sociaux') },
   { key: 'legal', label: tr('Page légale') },
   { key: 'notifications', label: tr('Notifications') },
@@ -84,10 +85,17 @@ function legalBody() {
 const loaded = ref(false);
 const saving = ref(false);
 const errors: string[] = [];
+/** Logo du site, choisi dans les Images. null : le P de Pariso Tech. */
+const logo = ref<AdminMedia | null>(null);
+const site = useSiteStore();
 
 onMounted(async () => {
   try {
-    const settings = await api<AdminSettings>('/admin/settings');
+    const [settings, brand] = await Promise.all([
+      api<AdminSettings>('/admin/settings'),
+      api<{ logo: AdminMedia | null }>('/admin/brand'),
+    ]);
+    logo.value = brand.logo;
     Object.assign(form.contact, settings.contact ?? {});
     Object.assign(form.whatsapp, settings.whatsapp ?? {});
     Object.assign(form.socials, settings.socials ?? {});
@@ -123,6 +131,16 @@ async function save() {
       put('contact', filled(form.contact), tr('Contact')),
       put('whatsapp', filled(form.whatsapp), 'WhatsApp'),
     ]);
+  } else if (tab.value === 'logo') {
+    const before = errors.length;
+    await put('brand', { logo: logo.value?.id ?? null }, tr('Logo du site'));
+    // Le back office montre tout de suite le nouveau logo ; le site suit d'ici une minute.
+    if (errors.length === before && site.settings) {
+      const chosen = logo.value;
+      site.settings.logo = chosen
+        ? { src: mediaUrl(chosen) ?? '', srcset: '', width: chosen.width, height: chosen.height, alt: '', icon: `/api/uploads/brand-${chosen.id}.png` }
+        : null;
+    }
   } else if (tab.value === 'reseaux') {
     await put('socials', filled(form.socials), tr('Réseaux sociaux'));
   } else if (tab.value === 'legal') {
@@ -142,7 +160,7 @@ async function save() {
 
 <template>
   <div>
-    <AdminPageHeader :title="tr('Paramètres')" :description="tr('Coordonnées, réseaux sociaux, page légale et e-mails du site.')">
+    <AdminPageHeader :title="tr('Paramètres')" :description="tr('Coordonnées, logo, réseaux sociaux, page légale et e-mails du site.')">
       <template #actions>
         <AppButton to="/" target="_blank" variant="contour">{{ tr('Voir le site') }}</AppButton>
       </template>
@@ -171,6 +189,35 @@ async function save() {
     <p v-if="!loaded" class="text-ardoise" role="status">{{ tr('Chargement…') }}</p>
 
     <form v-else class="space-y-6" @submit.prevent="save">
+      <div v-if="tab === 'logo'" id="panneau-logo" role="tabpanel" aria-labelledby="onglet-logo">
+        <section class="rounded-2xl bg-surface p-6 sm:p-8" aria-labelledby="titre-logo">
+          <h2 id="titre-logo" class="text-xl">{{ tr('Logo du site') }}</h2>
+          <p class="mt-1 max-w-3xl text-[0.9375rem] text-ardoise">
+            {{ tr('Affiché pour tout le monde : en-tête et pied de page du site, back office, e-mails et icône de l’onglet. Sans logo, le P de Pariso Tech reste affiché.') }}
+          </p>
+          <div class="mt-6 flex flex-wrap items-start gap-8">
+            <AdminImageField
+              id="logo-site"
+              v-model="logo"
+              :label="tr('Image du logo')"
+              :help="tr('Carrée de préférence, au moins 256 × 256 px. Choisie dans les Images.')"
+              fallback="/favicon.svg"
+            />
+            <div class="min-w-0">
+              <p class="font-medium">{{ tr('Aperçu') }}</p>
+              <div class="mt-3 flex flex-wrap gap-3">
+                <span class="rounded-xl border border-trait bg-surface px-4 py-3" data-apercu="clair">
+                  <AppLogo :preview="logo ? mediaUrl(logo) : null" />
+                </span>
+                <span class="rounded-xl bg-[#0A1A33] px-4 py-3" data-apercu="sombre">
+                  <AppLogo tone="light" :preview="logo ? mediaUrl(logo) : null" />
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
       <div v-if="tab === 'coordonnees'" id="panneau-coordonnees" role="tabpanel" aria-labelledby="onglet-coordonnees" class="space-y-6">
         <section class="rounded-2xl bg-surface p-6 sm:p-8" aria-labelledby="titre-contact">
           <h2 id="titre-contact" class="text-xl">{{ tr('Contact') }}</h2>

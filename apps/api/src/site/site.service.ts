@@ -10,6 +10,7 @@ import {
   IMAGE_SETTINGS,
   type ImageSettingKey,
 } from '../content/dto/settings.dto.js';
+import { brandIconName, UPLOADS_URL_PREFIX } from '../media/media.constants.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { publicGallery, publicMedia } from './site.mappers.js';
 
@@ -43,18 +44,31 @@ export class SiteService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Coordonnées et réseaux, affichés sur toutes les pages du site, et
-   * photos d'en-tête des pages intérieures.
+   * Coordonnées et réseaux, affichés sur toutes les pages du site,
+   * photos d'en-tête des pages intérieures et logo du site.
    */
   async settings(locale: Locale) {
     const rows = await this.prisma.setting.findMany({
-      where: { key: { in: ['contact', 'whatsapp', 'socials', 'page_images'] } },
+      where: {
+        key: { in: ['contact', 'whatsapp', 'socials', 'page_images', 'brand'] },
+      },
     });
-    const pageImages = rows.find((r) => r.key === 'page_images')?.value as
-      Record<string, unknown> | undefined;
+    const value = (key: string) =>
+      rows.find((r) => r.key === key)?.value as
+        Record<string, unknown> | undefined;
+    const brand = value('brand');
+    const { logo } = await this.images('brand', brand, locale);
     return {
       ...contactSettings(rows),
-      images: await this.images('page_images', pageImages, locale),
+      images: await this.images('page_images', value('page_images'), locale),
+      // Logo absent, supprimé ou privé : null, le site garde son P.
+      logo:
+        logo && typeof brand?.logo === 'string'
+          ? {
+              ...logo,
+              icon: `${UPLOADS_URL_PREFIX}/${brandIconName(brand.logo)}`,
+            }
+          : null,
     };
   }
 

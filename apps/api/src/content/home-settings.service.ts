@@ -8,6 +8,7 @@ import { validate } from 'class-validator';
 import { AuditService } from '../audit/audit.service.js';
 import type { AdminContext } from '../common/collection/admin-context.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { MediaService } from '../media/media.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { UpdateHomeSectionDto } from './dto/home-section.dto.js';
 import {
@@ -27,6 +28,7 @@ export class HomeSettingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly media: MediaService,
   ) {}
 
   listSections() {
@@ -92,6 +94,8 @@ export class HomeSettingsService {
       );
     }
     if (isImageSetting(key)) await this.checkImages(dto);
+    if (key === 'brand')
+      await this.prepareBrandIcon(dto as { logo?: string | null });
     const value = toJson(dto);
     const setting = await this.prisma.setting.upsert({
       where: { key },
@@ -123,6 +127,16 @@ export class HomeSettingsService {
         found.find((m) => m.id === value[slot]) ?? null,
       ]),
     );
+  }
+
+  /** Le logo choisi reçoit son icône PNG avant d'être affiché. */
+  private async prepareBrandIcon({ logo }: { logo?: string | null }) {
+    if (!logo) return;
+    const media = await this.prisma.media.findUniqueOrThrow({
+      where: { id: logo },
+      select: { id: true, variants: true },
+    });
+    await this.media.brandIcon(media);
   }
 
   /** Une photo choisie doit exister et être publique (jamais un CV). */

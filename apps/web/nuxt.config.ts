@@ -160,8 +160,9 @@ export default defineNuxtConfig({
         },
       ],
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
+        // Clés reprises dans app.vue : le logo choisi dans Paramètres les remplace.
+        { key: 'favicon', rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { key: 'apple-touch-icon', rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
       ],
     },
   },

@@ -28,6 +28,7 @@ const SETTING_PERMISSION: Record<string, Permission> = {
   hero: 'home',
   home_images: 'home',
   page_images: 'media',
+  brand: 'settings',
   contact: 'settings',
   whatsapp: 'settings',
   socials: 'settings',
@@ -81,6 +82,13 @@ export class HomeSettingsController {
   @Get('page-images')
   pageImages() {
     return this.service.chosenImages('page_images');
+  }
+
+  /** Logo du site choisi dans la médiathèque. */
+  @RequirePermission('settings')
+  @Get('brand')
+  brand() {
+    return this.service.chosenImages('brand');
   }
 
   /** Réglages : hero, contact, whatsapp, socials, home_images, page_images, legal. */

@@ -1,6 +1,9 @@
 /** Adresse publique des images : /api/uploads/<fichier>.webp */
 export const UPLOADS_URL_PREFIX = '/api/uploads';
 
+/** Icône PNG du logo du site, servie avec les images publiques. */
+export const brandIconName = (mediaId: string) => `brand-${mediaId}.png`;
+
 /** Sous-dossiers : « public » est servi tel quel, « private » jamais (CV…). */
 export const PUBLIC_SUBDIR = 'public';
 export const PRIVATE_SUBDIR = 'private';

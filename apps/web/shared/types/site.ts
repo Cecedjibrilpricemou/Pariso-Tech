@@ -15,6 +15,8 @@ export type PageImageSlot = 'request' | 'news' | 'careers';
 export interface PublicSettings extends SiteSettings {
   /** null : photo par défaut du site. */
   images: Record<PageImageSlot, Media | null>;
+  /** Logo choisi dans le back office, avec son icône PNG carrée. null : le P du site. */
+  logo?: (Media & { icon: string }) | null;
 }
 
 export type SocialNetwork =

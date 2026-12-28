@@ -5,7 +5,8 @@ import type { Locale } from '../common/i18n/localize.js';
 export function toText(value: unknown): string {
   if (value === null || value === undefined) return '';
   if (typeof value === 'string') return value;
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (typeof value === 'number' || typeof value === 'boolean')
+    return String(value);
   if (value instanceof Date) return value.toISOString();
   return JSON.stringify(value);
 }
@@ -22,6 +23,10 @@ export function escapeHtml(value: unknown): string {
 const NAVY = '#0b1d3a';
 const ORANGE = '#F28C28';
 
+/** Repères du P du bandeau, remplacé par le logo du site s'il y en a un. */
+export const LOGO_START = '<!--logo-->';
+export const LOGO_END = '<!--/logo-->';
+
 /** Mise en page commune : bandeau bleu nuit, contenu sur fond blanc. */
 export function layout(title: string, body: string) {
   return `<!doctype html>
@@ -29,7 +34,7 @@ export function layout(title: string, body: string) {
 <table width="100%" cellpadding="0" cellspacing="0" style="padding:24px 0"><tr><td align="center">
 <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:8px;overflow:hidden">
 <tr><td style="background:${NAVY};padding:20px 24px;color:#ffffff;font-size:18px;font-weight:700">
-<span style="display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;background:#ffffff;color:${NAVY};border-radius:4px;margin-right:8px">P</span>Pariso Tech</td></tr>
+${LOGO_START}<span style="display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;background:#ffffff;color:${NAVY};border-radius:4px;margin-right:8px">P</span>${LOGO_END}Pariso Tech</td></tr>
 <tr><td style="padding:24px"><h1 style="margin:0 0 16px;font-size:20px;color:${NAVY}">${escapeHtml(title)}</h1>${body}</td></tr>
 </table></td></tr></table></body></html>`;
 }
