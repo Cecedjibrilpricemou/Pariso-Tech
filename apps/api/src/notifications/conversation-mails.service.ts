@@ -56,7 +56,7 @@ const TEXTS = {
     replyButton: 'Répondre en ligne',
     replyHelp:
       'Vous pouvez aussi répondre directement à cet e-mail. Le lien « Répondre en ligne » reste valable 30 jours.',
-    topicWord: { message: 'message', request: 'demande' },
+    topicWord: (kind: 'message' | 'request') => (kind === 'request' ? 'demande' : 'message'),
   },
   en: {
     ackSubject: 'Pariso Tech: we have received your message',
@@ -70,7 +70,7 @@ const TEXTS = {
     replyButton: 'Reply online',
     replyHelp:
       'You can also reply directly to this email. The “Reply online” link stays valid for 30 days.',
-    topicWord: { message: 'message', request: 'request' },
+    topicWord: (kind: 'message' | 'request') => (kind === 'request' ? 'request' : 'message'),
   },
 } as const;
 
@@ -181,7 +181,7 @@ export class ConversationMailsService {
     const t = TEXTS[locale];
     const url = this.conversationUrl(token, c.locale);
     const { replyTo } = await this.notifications.settings();
-    const topic = t.topicWord[c.kind];
+    const topic = t.topicWord(c.kind);
     await this.mailer.send({
       to: c.email,
       replyTo,

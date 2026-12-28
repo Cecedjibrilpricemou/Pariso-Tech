@@ -29,7 +29,7 @@ export class SubmitMessageDto extends HoneypotDto {
   /** Facultatif. @example +224620000000 */
   @IsOptional()
   @Matches(PHONE_PATTERN, {
-    message: 'Numéro au format international, par exemple +224620000000.',
+    message: 'Numéro au format international : +224620000000.',
   })
   phone?: string;
 
