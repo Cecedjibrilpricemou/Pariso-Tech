@@ -53,23 +53,22 @@ test.describe('Back office en anglais', () => {
     expect(missing).toEqual([]);
   });
 
-  test('le bouton du bas du menu passe le back office en anglais, et le choix reste', async ({ page, mock, isMobile }) => {
+  test('le bouton en haut à droite passe le back office en anglais, et le choix reste', async ({ page, mock, isMobile }) => {
     await mock.login();
     await page.goto(`/${ADMIN_PATH}`);
     if (isMobile) await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
     const sidebar = page.locator('#menu-admin');
-    await sidebar.getByRole('button', { name: 'English' }).click();
+    await page.getByRole('button', { name: 'English' }).filter({ visible: true }).click();
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
     // Le menu reste ouvert (téléphone) : ses textes sont déjà en anglais.
     await expect(sidebar.getByRole('link', { name: 'Requests' })).toBeVisible();
-    await expect(sidebar.getByRole('switch', { name: 'Dark mode' })).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Dark mode' }).filter({ visible: true })).toBeVisible();
 
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-    if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click();
-    await sidebar.getByRole('button', { name: 'Français' }).click();
+    await page.getByRole('button', { name: 'Français' }).filter({ visible: true }).click();
     await expect(page.getByRole('heading', { name: 'Tableau de bord', level: 1 })).toBeVisible();
   });
 });
