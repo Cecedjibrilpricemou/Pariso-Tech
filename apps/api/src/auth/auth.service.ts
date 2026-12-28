@@ -345,6 +345,22 @@ export class AuthService {
     const admin = await this.prisma.admin.findUniqueOrThrow({
       where: { id: adminId },
     });
+    await this.consumeRecoveryCode(admin, code, meta);
+    return this.openSession(admin, meta);
+  }
+
+  /**
+   * Mot de passe oublié d'un compte à application : le code à 6 chiffres,
+   * ou un code de secours (téléphone perdu). L'accès à la boîte mail ne
+   * suffit donc pas pour prendre le compte.
+   */
+  async assertTotpOrRecovery(admin: Admin, code: string, meta: RequestMeta) {
+    if (/^\d{6}$/.test(code)) return this.assertValidTotp(admin, code, meta);
+    await this.consumeRecoveryCode(admin, code, meta);
+  }
+
+  /** Retire un code de secours valable de la liste, ou compte l'échec. */
+  private async consumeRecoveryCode(admin: Admin, code: string, meta: RequestMeta) {
     await this.assertUsesTotp(admin);
     this.assertNotLocked(admin);
     const hash = hashRecoveryCode(code);
@@ -367,7 +383,6 @@ export class AuthService {
       ...ip(meta),
     });
     this.alertRecoveryCodeUsed(admin.email, left, meta);
-    return this.openSession(admin, meta);
   }
 
   /** Prévient par e-mail ; un échec d'envoi ne bloque pas la connexion. */

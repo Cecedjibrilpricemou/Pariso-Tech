@@ -978,5 +978,15 @@
   "Où en sont les administrateurs": "Where the administrators stand",
   "Réinitialiser": "Reset",
   "Aucun autre administrateur pour l’instant.": "No other administrator yet.",
-  "Téléphone perdu ou changé : « Réinitialiser » lui fait scanner un nouveau QR code.": "Lost or new phone: “Reset” makes them scan a new QR code."
+  "Téléphone perdu ou changé : « Réinitialiser » lui fait scanner un nouveau QR code.": "Lost or new phone: “Reset” makes them scan a new QR code.",
+  "Cochez la vérification anti-robot, puis réessayez.": "Complete the anti-robot check, then try again.",
+  "Mot de passe oublié ?": "Forgot your password?",
+  "Mot de passe oublié": "Forgot password",
+  "Saisissez l’adresse e-mail de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe.": "Enter the email address of your account. We will send you a link to choose a new password.",
+  "Recevoir le lien": "Send me the link",
+  "Retour à la connexion": "Back to sign-in",
+  "Vérifiez votre boîte e-mail": "Check your inbox",
+  "Si un compte existe pour {email}, un lien vient de partir. Il est valable 30 minutes et ne sert qu’une fois. Pensez à regarder dans les courriers indésirables.": "If an account exists for {email}, a link is on its way. It is valid for 30 minutes and works only once. Remember to check your spam folder.",
+  "Code invalide.": "Invalid code.",
+  "Saisissez le code de votre application d’authentification, ou un code de secours.": "Enter the code from your authenticator app, or a recovery code."
 }

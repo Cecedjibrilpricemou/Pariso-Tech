@@ -6,6 +6,8 @@ import { AuthController } from './auth.controller.js';
 import { AuthCookies } from './auth.cookies.js';
 import { AuthService } from './auth.service.js';
 import { EmailCodeService } from './email-code.service.js';
+import { PasswordResetController } from './password-reset.controller.js';
+import { PasswordResetService } from './password-reset.service.js';
 import { SessionsService } from './sessions.service.js';
 import { TotpService } from './totp.service.js';
 
@@ -26,13 +28,14 @@ import { TotpService } from './totp.service.js';
       }),
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, PasswordResetController],
   providers: [
     AuthService,
     SessionsService,
     TotpService,
     AuthCookies,
     EmailCodeService,
+    PasswordResetService,
   ],
   exports: [AuthService, SessionsService],
 })

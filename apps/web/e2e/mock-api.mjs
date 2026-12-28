@@ -360,6 +360,21 @@ function route(method, path, query, body) {
     return [200, { codes: Array.from({ length: 10 }, (_, i) => `TEST${i}-CODE${i}`) }];
   }
   if (key === 'POST /api/auth/logout') return [204, (state.loggedIn = false, null)];
+  // Mot de passe oublié : la demande répond toujours 204. Liens valables :
+  // « bon-lien » (membre, sans code) et « lien-code » (compte à application).
+  if (key === 'POST /api/auth/password-reset/request') return [204, null];
+  if (key === 'GET /api/auth/password-reset') {
+    const t = query.get('token');
+    if (t === 'bon-lien') return [200, { email: 'awa@exemple.test', needsCode: false }];
+    if (t === 'lien-code') return [200, { email: 'proprio@exemple.test', needsCode: true }];
+    return [404, { statusCode: 404, message: 'Ce lien a expiré ou a déjà servi.' }];
+  }
+  if (key === 'POST /api/auth/password-reset') {
+    if (body?.token === 'lien-code' && body?.code !== CODE) return [401, { statusCode: 401, message: 'Code incorrect ou déjà utilisé.' }];
+    return body?.token === 'bon-lien' || body?.token === 'lien-code'
+      ? [200, { loginPath: '/espace-tests-e2e/connexion', email: 'awa@exemple.test' }]
+      : [400, { statusCode: 400, message: 'Ce lien a expiré ou a déjà servi.' }];
+  }
   // Invitation : seul le jeton « bon-jeton » est valable.
   if (key === 'GET /api/auth/invitation')
     return query.get('token') === 'bon-jeton'
