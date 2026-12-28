@@ -27,17 +27,28 @@ test.describe('Mode clair et mode sombre', () => {
     expect(await isDark(page)).toBe(false);
   });
 
-  test('le back office a le bouton en bas du menu, avec la déconnexion', async ({ page, mock, isMobile }) => {
-    test.skip(isMobile, 'Sur téléphone, le menu latéral est replié.');
+  test('le back office a le bouton en haut à droite, sans ouvrir le menu', async ({ page, mock }) => {
     await mock.login();
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto(`/${ADMIN_PATH}`);
-    const sidebar = page.locator('#menu-admin');
-    const toggle = sidebar.getByRole('switch', { name: 'Mode sombre' });
+    const toggle = page.getByRole('switch', { name: 'Mode sombre' }).filter({ visible: true });
     await expect(toggle).toHaveAttribute('aria-checked', 'false');
+    const box = (await toggle.boundingBox())!;
+    expect(box.y).toBeLessThan(80);
     await toggle.click();
     expect(await isDark(page)).toBe(true);
     await expect(toggle).toHaveAttribute('aria-checked', 'true');
-    await expect(sidebar.getByRole('button', { name: 'Se déconnecter' })).toBeVisible();
+    // Le bas du menu latéral n'a plus de réglages : la déconnexion est dans le menu du profil.
+    await expect(page.locator('#menu-admin').getByRole('button', { name: 'Se déconnecter' })).toHaveCount(0);
+  });
+
+  test('le menu latéral tient sur un petit écran sans défiler', async ({ page, mock, isMobile }) => {
+    test.skip(isMobile, 'Sur téléphone, le menu s’ouvre en plein écran.');
+    await mock.login();
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(`/${ADMIN_PATH}`);
+    const nav = page.locator('#menu-admin nav');
+    await expect(nav.getByRole('link', { name: 'Journal d’activité' })).toBeVisible();
+    expect(await nav.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
   });
 });

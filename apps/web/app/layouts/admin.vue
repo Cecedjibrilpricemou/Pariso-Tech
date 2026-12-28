@@ -8,7 +8,6 @@ import {
   Inbox,
   LayoutDashboard,
   LayoutGrid,
-  LogOut,
   Mail,
   Menu,
   Newspaper,
@@ -169,7 +168,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
 /** Classes d'un texte masqué visuellement quand le menu est réduit (ordinateur). */
 const whenCollapsed = (classes: string) => (collapsed.value ? classes : '');
 
-const logout = useAdminLogout();
 
 /** Champ obligatoire vide ou mal rempli : un toast nomme le champ (le navigateur le signale aussi). */
 let invalidShown = 0;
@@ -210,7 +208,10 @@ onBeforeUnmount(() => document.removeEventListener('invalid', onInvalid, true));
       <!-- Barre du haut (téléphone) -->
       <div class="sur-fond-sombre flex h-16 items-center justify-between bg-encre px-5 text-white lg:hidden">
         <AppLogo tone="light" :with-name="false" />
-        <span class="ml-auto"><AdminUserMenu /></span>
+        <span class="ml-auto flex items-center gap-2">
+          <AdminQuickSettings dark />
+          <AdminUserMenu />
+        </span>
         <button
           type="button"
           class="ml-2 grid size-11 place-items-center rounded-md"
@@ -287,11 +288,8 @@ onBeforeUnmount(() => document.removeEventListener('invalid', onInvalid, true));
             </form>
           </div>
 
-          <!-- Écran bas : la liste défile ; le fondu du bas montre qu'il y a la suite. -->
-          <nav
-            :aria-label="tr('Back office')"
-            class="px-3 py-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pb-8 lg:[mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]"
-          >
+          <!-- Les liens prennent la hauteur de l'écran : tout le menu tient sans défiler. -->
+          <nav :aria-label="tr('Back office')" class="px-3 py-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pb-4">
             <div v-for="group in groups" :key="group.label" class="mb-3 last:mb-0">
               <p class="px-3 pb-1 text-sm text-ardoise-clair" :class="whenCollapsed('lg:hidden')" aria-hidden="true">
                 {{ group.label }}
@@ -301,7 +299,7 @@ onBeforeUnmount(() => document.removeEventListener('invalid', onInvalid, true));
                 <li v-for="link in group.links" :key="link.to">
                   <NuxtLink
                     :to="link.to"
-                    class="relative flex h-10 items-center gap-3 rounded-md px-3 font-medium transition-colors duration-150 lg:[@media(max-height:760px)]:h-9"
+                    class="relative flex h-10 items-center gap-3 rounded-md px-3 font-medium transition-colors duration-150 lg:h-[clamp(2.125rem,calc((100dvh-17.5rem)/13),3rem)]"
                     :class="[
                       isActive(link) ? 'bg-white/10 text-white' : 'text-ardoise-clair hover:bg-white/5 hover:text-white',
                       whenCollapsed('lg:justify-center lg:px-0'),
@@ -329,34 +327,13 @@ onBeforeUnmount(() => document.removeEventListener('invalid', onInvalid, true));
             </div>
           </nav>
 
-          <!-- Bas du menu : réglages de la session -->
-          <div class="shrink-0 space-y-0.5 border-t border-white/10 px-3 py-3">
-            <ThemeToggle
-              :label="tr('Mode sombre')"
-              class="h-11 w-full rounded-md px-3 text-ardoise-clair hover:bg-white/10 hover:text-white [&>svg]:size-5"
-              :class="collapsed ? 'lg:justify-center lg:px-0 lg:[&>[data-texte]]:sr-only lg:[&>svg]:hidden' : ''"
-            />
-            <AdminLanguageToggle
-              class="h-11 w-full rounded-md px-3 text-ardoise-clair hover:bg-white/10 hover:text-white [&>svg]:size-5"
-              :class="collapsed ? 'lg:justify-center lg:px-0 lg:[&>[data-texte]]:sr-only lg:[&>span:last-child]:hidden' : ''"
-            />
-            <button
-              type="button"
-              class="flex h-11 w-full items-center gap-3 rounded-md px-3 font-medium text-ardoise-clair transition-colors hover:bg-white/10 hover:text-white"
-              :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
-              :title="collapsed ? tr('Se déconnecter') : undefined"
-              @click="logout"
-            >
-              <LogOut class="size-5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
-              <span :class="whenCollapsed('lg:sr-only')">{{ tr('Se déconnecter') }}</span>
-            </button>
-          </div>
         </div>
       </aside>
 
       <div class="min-w-0">
-        <!-- Barre du haut : la personne connectée, à droite -->
-        <header class="hidden h-16 items-center justify-end px-10 lg:flex">
+        <!-- Barre du haut, à droite : mode sombre, langue et menu du profil -->
+        <header class="hidden h-16 items-center justify-end gap-3 px-10 lg:flex">
+          <AdminQuickSettings />
           <AdminUserMenu />
         </header>
         <main id="contenu-admin" tabindex="-1" class="min-w-0 px-5 py-8 outline-none sm:px-8 lg:px-10 lg:pt-0 lg:pb-10">

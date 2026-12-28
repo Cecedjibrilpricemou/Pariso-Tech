@@ -10,8 +10,6 @@ const trigger = ref<HTMLButtonElement | null>(null);
 /** Le menu existe deux fois (barre du téléphone et barre de l'ordinateur) : un identifiant chacun. */
 const menuId = `menu-profil-${useId()}`;
 
-const displayName = computed(() => admin.me?.name?.trim() || admin.me?.email || '');
-
 function close(focusTrigger = false) {
   open.value = false;
   if (focusTrigger) trigger.value?.focus();
@@ -47,14 +45,21 @@ async function logout() {
     <button
       ref="trigger"
       type="button"
-      class="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 hover:bg-white/10 lg:hover:bg-surface/80"
+      class="flex items-center gap-1.5 rounded-full py-1 pr-2 pl-1 hover:bg-white/10 lg:hover:bg-surface/80"
       :aria-expanded="open"
       aria-haspopup="true"
       :aria-controls="menuId"
       @click="open = !open"
     >
-      <AdminAvatar :name="admin.me.name" :email="admin.me.email" :src="admin.me.avatarUrl" :size="36" class="ring-2 ring-white/40 lg:ring-0" />
-      <span class="hidden max-w-48 truncate font-medium sm:block">{{ displayName }}</span>
+      <!-- Photo de profil, sinon une silhouette : le nom est dans le menu. -->
+      <AdminAvatar v-if="admin.me.avatarUrl" :src="admin.me.avatarUrl" :size="36" class="ring-2 ring-white/40 lg:ring-0" />
+      <span
+        v-else
+        class="grid size-9 place-items-center rounded-full bg-nuit text-inverse ring-2 ring-white/40 lg:ring-0"
+        aria-hidden="true"
+      >
+        <UserRound class="size-5" :stroke-width="1.75" />
+      </span>
       <ChevronDown class="size-4 text-ardoise-clair lg:text-ardoise" :stroke-width="2" aria-hidden="true" />
       <span class="sr-only">{{ tr('Menu du profil') }}</span>
     </button>

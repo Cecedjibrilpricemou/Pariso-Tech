@@ -42,7 +42,11 @@ test.describe('Profil de la personne connectée', () => {
     await expect(page.locator('[data-toast="success"]')).toContainText('Nom enregistré.');
     expect((await mock.state()).received['PATCH /api/admin/profile']).toEqual({ name: '  Awa Camara ' });
     await expect(sidebar.getByText('Awa Camara')).toBeVisible();
-    await expect(page.getByRole('button', { name: /Menu du profil/ })).toContainText('Awa Camara');
+    // En haut à droite : la silhouette seule, le nom est dans le menu.
+    const trigger = page.getByRole('button', { name: /Menu du profil/ }).filter({ visible: true });
+    await expect(trigger).not.toContainText('Awa Camara');
+    await trigger.click();
+    await expect(page.locator('[data-menu-profil]').filter({ visible: true })).toContainText('Awa Camara');
   });
 
   test('un clic sur le logo replie puis déplie le menu latéral', async ({ page, mock, isMobile }) => {
