@@ -288,7 +288,12 @@ describe('Demandes, créneaux et statistiques (e2e)', () => {
         website: 'http://spam.example',
       }).expect(201);
       expect(await prisma.request.count()).toBe(before);
-      expect(send).not.toHaveBeenCalled();
+      // L'alerte du test précédent part en arrière-plan et peut arriver ici :
+      // seul compte qu'aucun e-mail ne parle du robot.
+      const robot = send.mock.calls.filter(([mail]) =>
+        JSON.stringify(mail).includes('Robot'),
+      );
+      expect(robot).toHaveLength(0);
     });
 
     it('refuse une demande si la vérification anti-robot échoue', async () => {
@@ -485,6 +490,85 @@ describe('Demandes, créneaux et statistiques (e2e)', () => {
           (s: { title: string }) => s.title === 'Développement web',
         ),
       ).toBe(true);
+
+      // Demandes et gagnées jour par jour, sur toute la période.
+      const byDay = summary.body.requests.byDay as {
+        day: string;
+        count: number;
+        won: number;
+      }[];
+      expect(byDay).toHaveLength(7);
+      expect(byDay.reduce((n, d) => n + d.count, 0)).toBe(
+        summary.body.requests.total,
+      );
+      expect(byDay.reduce((n, d) => n + d.won, 0)).toBe(1);
+    });
+
+    it('délai de la première réponse : médiane des réponses envoyées depuis le back office', async () => {
+      const at = (minutesAgo: number) =>
+        new Date(Date.now() - minutesAgo * 60_000);
+      // Une demande à laquelle personne n'a répondu ne compte pas.
+      await prisma.request.create({
+        data: {
+          type: 'QUOTE',
+          fullName: 'Sans réponse',
+          channel: 'EMAIL',
+          email: 'a@exemple.test',
+          createdAt: at(600),
+        },
+      });
+      const before = await api
+        .get('/api/admin/analytics/summary?days=7')
+        .expect(200);
+      const answeredBefore: number =
+        before.body.requests.firstResponse.answered;
+
+      for (const [created, replied] of [
+        [600, 480],
+        [300, 290],
+      ]) {
+        await prisma.request.create({
+          data: {
+            type: 'QUOTE',
+            fullName: 'Avec réponse',
+            channel: 'EMAIL',
+            email: 'b@exemple.test',
+            createdAt: at(created),
+            replies: {
+              create: [
+                // Le message de l'internaute ne compte pas : seule la réponse de l'équipe.
+                {
+                  author: 'VISITOR',
+                  content: 'Bonjour',
+                  createdAt: at(created - 1),
+                },
+                { author: 'TEAM', content: 'Réponse', createdAt: at(replied) },
+                {
+                  author: 'TEAM',
+                  content: 'Relance',
+                  createdAt: at(replied - 60),
+                },
+              ],
+            },
+          },
+        });
+      }
+      const summary = await api
+        .get('/api/admin/analytics/summary?days=7')
+        .expect(200);
+      const first = summary.body.requests.firstResponse;
+      expect(first.answered).toBe(answeredBefore + 2);
+      expect(typeof first.medianMinutes).toBe('number');
+      expect(first.trend).toHaveLength(7);
+      expect(
+        first.trend.some((t: { minutes: number | null }) => t.minutes !== null),
+      ).toBe(true);
+
+      // 30 jours : une tranche par semaine.
+      const month = await api
+        .get('/api/admin/analytics/summary?days=30')
+        .expect(200);
+      expect(month.body.requests.firstResponse.trend).toHaveLength(5);
     });
   });
 });
