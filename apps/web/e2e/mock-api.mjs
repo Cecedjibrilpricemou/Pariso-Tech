@@ -204,6 +204,45 @@ function someRequest() {
 let state = fresh();
 
 const today = new Date().toISOString().slice(0, 10);
+
+/** Chiffres du tableau de bord, toujours les mêmes pour une durée donnée. */
+function summary(days) {
+  const dayOf = (i) => new Date(Date.now() - (days - 1 - i) * 86_400_000).toISOString().slice(0, 10);
+  const visits = Array.from({ length: days }, (_, i) => ({ day: dayOf(i), views: 40 + ((i * 37) % 53) }));
+  const requests = Array.from({ length: days }, (_, i) => ({ day: dayOf(i), count: i % 3 === 0 ? 2 : 1, won: i % 9 === 4 ? 1 : 0 }));
+  const total = requests.reduce((n, d) => n + d.count, 0);
+  const won = requests.reduce((n, d) => n + d.won, 0);
+  const lost = 2;
+  const buckets = days <= 7 ? days : Math.ceil(days / 7);
+  return {
+    period: { from: dayOf(0), to: today, days },
+    previous: { from: dayOf(0), visits: Math.round(visits.reduce((n, d) => n + d.views, 0) * 0.85), requests: total - 3 },
+    visits: { total: visits.reduce((n, d) => n + d.views, 0), byDay: visits, topPages: [{ path: '/', views: 120 }] },
+    requests: {
+      total,
+      byType: { QUOTE: total - 4, DEMO: 4 },
+      byStatus: { NEW: 5, IN_PROGRESS: total - 10 - won - lost > 0 ? total - 10 - won - lost : 1, QUOTE_SENT: 5, WON: won, LOST: lost },
+      byService: [
+        { serviceId: 's1', title: 'Site web', count: 12 },
+        { serviceId: 's2', title: 'Application mobile', count: 8 },
+        { serviceId: 'p1', title: 'Kalan École', count: 6 },
+        { serviceId: 's3', title: 'Logiciel sur mesure', count: 3 },
+        { serviceId: null, title: 'Sans service', count: 2 },
+      ],
+      won,
+      lost,
+      winRate: Math.round((won / (won + lost)) * 1000) / 10,
+      conversionRate: 1.2,
+      byDay: requests,
+      firstResponse: {
+        medianMinutes: 300,
+        answered: total - 6,
+        previousMedianMinutes: 420,
+        trend: Array.from({ length: buckets }, (_, i) => ({ from: dayOf(i), minutes: 420 - i * 15 + (i % 2) * 40 })),
+      },
+    },
+  };
+}
 const EMPTY_PAGE = { items: [], total: 0, page: 1, limit: 20 };
 
 /** Texte dans la langue demandée, repli sur le français (comme l'API). */
@@ -460,16 +499,7 @@ function route(method, path, query, body) {
     return [200, [{ id: 's1', current: true, userAgent: 'Mozilla/5.0 (Windows NT 10.0) Chrome/130', ipAddress: null, lastUsedAt: new Date().toISOString() }]];
   const setting = path.match(/^\/api\/admin\/settings\/([a-z_]+)$/);
   if (method === 'PUT' && setting) return [200, (state.settings[setting[1]] = body)];
-  if (key === 'GET /api/admin/analytics/summary')
-    return [
-      200,
-      {
-        period: { from: today, to: today, days: 30 },
-        previous: { from: today, visits: 0, requests: 0 },
-        visits: { total: 0, byDay: [], topPages: [] },
-        requests: { total: 0, byType: {}, byStatus: {}, byService: [], won: 0, lost: 0, winRate: null, conversionRate: null },
-      },
-    ];
+  if (key === 'GET /api/admin/analytics/summary') return [200, summary(Number(query.get('days') ?? 30))];
   if (key === 'GET /api/admin/demo-slots') return [200, state.slots];
   if (key === 'GET /api/admin/home-sections') return [200, [{ key: 'services', isVisible: true, title: null, subtitle: null }, { key: 'faq', isVisible: false, title: null, subtitle: null }]];
   // Ajout d'un contenu : renvoyé avec un identifiant, comme l'API.

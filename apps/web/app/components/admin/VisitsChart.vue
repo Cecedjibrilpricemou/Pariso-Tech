@@ -4,7 +4,12 @@
  * Survol ou flèches du clavier : date et nombre exact.
  * Lecteurs d'écran : tableau équivalent.
  */
-const props = defineProps<{ days: { day: string; views: number }[] }>();
+const props = withDefaults(
+  defineProps<{ days: { day: string; views: number }[]; /** Hauteur réduite (tableau de bord). */ compact?: boolean }>(),
+  { compact: false },
+);
+// Compact : sur ordinateur, la hauteur suit l'écran (9 à 20 rem) pour remplir sans faire défiler.
+const height = computed(() => (props.compact ? 'h-36 lg:h-[clamp(9rem,calc(100dvh-36rem),20rem)]' : 'h-44'));
 
 const max = computed(() => Math.max(1, ...props.days.map((d) => d.views)));
 // Graduation ronde au-dessus du maximum (1, 2, 5, 10, 20, 50…).
@@ -50,14 +55,14 @@ const ticks = computed(() => {
       @keydown="onKeydown"
     >
       <!-- Graduations (discrètes) -->
-      <div class="pointer-events-none absolute inset-x-0 top-0 h-44" aria-hidden="true">
+      <div class="pointer-events-none absolute inset-x-0 top-0" :class="height" aria-hidden="true">
         <div class="absolute inset-x-0 top-0 border-t border-dashed border-trait" />
         <span class="absolute -top-2.5 right-0 bg-surface pl-1 text-xs text-ardoise">{{ top }}</span>
         <div class="absolute inset-x-0 top-1/2 border-t border-dashed border-trait" />
         <span class="absolute top-1/2 right-0 -translate-y-1/2 bg-surface pl-1 text-xs text-ardoise">{{ top / 2 }}</span>
       </div>
 
-      <div class="relative flex h-44 items-end gap-[2px] border-b border-ardoise-clair pr-8" aria-hidden="true">
+      <div class="relative flex items-end gap-[2px] border-b border-ardoise-clair pr-8" :class="height" aria-hidden="true">
         <div
           v-for="(d, i) in days"
           :key="d.day"

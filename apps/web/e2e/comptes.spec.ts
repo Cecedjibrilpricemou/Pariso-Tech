@@ -16,7 +16,8 @@ test.describe('Administrateurs et droits', () => {
     await expect(page.getByLabel('Rechercher une demande')).toHaveCount(0);
     // Tableau de bord : raccourcis vers ses rubriques, pas les chiffres des demandes.
     await expect(page.getByRole('heading', { name: 'Bienvenue' })).toBeVisible();
-    await expect(page.getByText(/Activité sur/)).toHaveCount(0);
+    await expect(page.locator('[data-chiffre]')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Suivi des demandes' })).toHaveCount(0);
   });
 
   test('une rubrique fermée renvoie au tableau de bord avec un message', async ({ page, mock }) => {

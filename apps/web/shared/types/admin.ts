@@ -126,6 +126,15 @@ export interface AnalyticsSummary {
     lost: number;
     winRate: number | null;
     conversionRate: number | null;
+    /** Demandes reçues et gagnées, jour par jour. */
+    byDay: { day: string; count: number; won: number }[];
+    /** Première réponse envoyée depuis le back office, en minutes. */
+    firstResponse: {
+      medianMinutes: number | null;
+      answered: number;
+      previousMedianMinutes: number | null;
+      trend: { from: string; minutes: number | null }[];
+    };
   };
 }
 
