@@ -41,6 +41,8 @@ import {
   UpdateRequestStatusDto,
 } from './dto/admin-request.dto.js';
 import { SubmitRequestDto } from './dto/submit-request.dto.js';
+import { ConversationsService } from '../messages/conversations.service.js';
+import { TeamReplyDto } from '../messages/messages.dto.js';
 import { RequestsService } from './requests.service.js';
 import { RequirePermission } from '../auth/permissions.js';
 
@@ -101,7 +103,10 @@ function parsePayload(payload: string): unknown {
 @RequirePermission('requests')
 @Controller('admin/requests')
 export class AdminRequestsController {
-  constructor(private readonly requests: RequestsService) {}
+  constructor(
+    private readonly requests: RequestsService,
+    private readonly conversations: ConversationsService,
+  ) {}
 
   /** Liste filtrable par statut, type et recherche. */
   @Get()
@@ -132,6 +137,22 @@ export class AdminRequestsController {
     @Req() req: Request,
   ) {
     return this.requests.addNote(id, dto.content, adminContext(admin, req));
+  }
+
+  /** Répond par e-mail (avec un lien de réponse de 30 jours). */
+  @Post(':id/replies')
+  reply(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: TeamReplyDto,
+    @CurrentAdmin() admin: AuthenticatedAdmin,
+    @Req() req: Request,
+  ) {
+    return this.conversations.teamReply(
+      'request',
+      id,
+      dto.content,
+      adminContext(admin, req),
+    );
   }
 
   @Delete(':id/notes/:noteId')

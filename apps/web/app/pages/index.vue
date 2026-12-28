@@ -22,6 +22,7 @@ const ANCHORS: Partial<Record<HomeSectionKey, string>> = {
   services: 'services',
   projects: 'projets',
   posts: 'actualites',
+  contact: 'contact',
 };
 
 /** Blocs visibles, dans l'ordre du back office ; un bloc vide n'est pas affiché. */
@@ -41,6 +42,7 @@ const sections = computed(() => {
     values: !!home.values?.length,
     posts: !!home.posts?.length,
     faq: !!home.faqs?.length,
+    contact: true, // formulaire « Écrivez-nous »
   };
   return home.sections
     .filter((s): s is typeof s & { key: Exclude<HomeSectionKey, 'hero'> } => s.key !== 'hero')
@@ -139,6 +141,7 @@ useHead(() => ({
         <HomeValueList v-else-if="section.key === 'values'" :items="data.values!" />
         <HomePostList v-else-if="section.key === 'posts'" :items="data.posts!" />
         <HomeFaqList v-else-if="section.key === 'faq'" :items="data.faqs!" />
+        <HomeContactBlock v-else-if="section.key === 'contact'" />
       </HomeSection>
     </template>
 

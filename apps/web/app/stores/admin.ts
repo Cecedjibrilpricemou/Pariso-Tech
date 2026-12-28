@@ -14,7 +14,7 @@ export interface AdminUser {
 
 export const useAdminStore = defineStore('admin', () => {
   const me = ref<AdminUser | null>(null);
-  const counts = ref({ newRequests: 0, pendingReviews: 0 });
+  const counts = ref({ newRequests: 0, newMessages: 0, pendingReviews: 0 });
 
   /** Le propriétaire a accès à tout, y compris la gestion des administrateurs. */
   const isOwner = computed(() => me.value?.role === 'OWNER');
@@ -32,16 +32,17 @@ export const useAdminStore = defineStore('admin', () => {
     }
   }
 
-  /** Nombre de demandes nouvelles et d'avis à valider (pastilles du menu). */
+  /** Demandes et messages nouveaux, avis à valider (pastilles du menu). */
   async function refreshCounts() {
     const count = (path: string, status: string) =>
       $fetch<{ total: number }>(path, { query: { status, limit: 1 } }).then((r) => r.total);
     try {
-      const [newRequests, pendingReviews] = await Promise.all([
+      const [newRequests, newMessages, pendingReviews] = await Promise.all([
         can('requests') ? count('/api/admin/requests', 'NEW') : 0,
+        can('messages') ? count('/api/admin/messages', 'NEW') : 0,
         can('reviews') ? count('/api/admin/reviews', 'PENDING') : 0,
       ]);
-      counts.value = { newRequests, pendingReviews };
+      counts.value = { newRequests, newMessages, pendingReviews };
     } catch {
       // Les pastilles sont un confort : une erreur ne bloque rien.
     }

@@ -167,7 +167,8 @@ export type HomeSectionKey =
   | 'partners'
   | 'values'
   | 'posts'
-  | 'faq';
+  | 'faq'
+  | 'contact';
 
 export type HomeImageSlot = 'hero' | 'process' | 'team';
 

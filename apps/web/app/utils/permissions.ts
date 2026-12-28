@@ -4,7 +4,7 @@
  * Le propriétaire a accès à tout. Un autre administrateur ne voit que les
  * rubriques cochées par le propriétaire (le serveur refuse les autres).
  */
-export const PERMISSIONS = ['requests', 'slots', 'reviews', 'home', 'content', 'posts', 'jobs', 'media', 'settings'] as const;
+export const PERMISSIONS = ['requests', 'messages', 'slots', 'reviews', 'home', 'content', 'posts', 'jobs', 'media', 'settings'] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
 export const PERMISSION_GROUPS: { label: string; items: { key: Permission; label: string; hint: string }[] }[] = [
@@ -12,6 +12,7 @@ export const PERMISSION_GROUPS: { label: string; items: { key: Permission; label
     label: 'Suivi',
     items: [
       { key: 'requests', label: 'Demandes', hint: 'Lire les demandes, y répondre, voir les chiffres.' },
+      { key: 'messages', label: 'Messages', hint: 'Lire les messages « Écrivez-nous » et y répondre.' },
       { key: 'slots', label: 'Créneaux de démo', hint: 'Ouvrir et fermer les créneaux.' },
       { key: 'reviews', label: 'Avis', hint: 'Publier ou refuser les avis.' },
     ],
@@ -38,7 +39,7 @@ export const PERMISSION_LABELS = trRecord(Object.fromEntries(
 
 /** Choix rapides à l'invitation. */
 export const PERMISSION_PRESETS: { label: string; permissions: Permission[] }[] = [
-  { label: 'Commercial', permissions: ['requests', 'slots', 'reviews'] },
+  { label: 'Commercial', permissions: ['requests', 'messages', 'slots', 'reviews'] },
   { label: 'Rédaction', permissions: ['home', 'content', 'posts', 'jobs', 'media'] },
   { label: 'Tout', permissions: [...PERMISSIONS] },
 ];
@@ -48,6 +49,7 @@ export function pagePermission(name: unknown, params: Record<string, unknown>): 
   const page = String(name ?? '');
   if (page === 'espace-administrateurs' || page === 'espace-journal') return 'owner';
   if (page.startsWith('espace-demandes')) return 'requests';
+  if (page.startsWith('espace-messages')) return 'messages';
   if (page === 'espace-creneaux') return 'slots';
   if (page === 'espace-avis') return 'reviews';
   if (page === 'espace-accueil') return 'home';

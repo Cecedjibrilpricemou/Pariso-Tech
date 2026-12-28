@@ -110,7 +110,8 @@
     "partners": "Nos partenaires",
     "values": "Nos valeurs",
     "posts": "Actualités",
-    "faq": "Questions fréquentes"
+    "faq": "Questions fréquentes",
+    "contact": "Écrivez-nous"
   },
   "products": {
     "kind": {
@@ -349,5 +350,46 @@
     "genericTitle": "La page n'a pas pu s'afficher",
     "genericText": "Réessayez dans un instant. Si le problème continue, contactez-nous.",
     "back": "Revenir à l'accueil"
+  },
+  "contact": {
+    "lead": "Une question sur nos plateformes, une idée de projet ou de partenariat : chaque message est lu par l’équipe et reçoit une réponse par e-mail.",
+    "requestHint": "Besoin d’un devis ou d’une démonstration ?",
+    "requestLink": "Faites une demande",
+    "direct": "Vous préférez nous joindre directement :",
+    "name": "Votre nom",
+    "email": "Votre e-mail",
+    "phone": "Téléphone",
+    "phoneInvalid": "Numéro non reconnu : écrivez-le au format +224 620 00 00 00.",
+    "optional": "facultatif",
+    "subject": "Sujet",
+    "subjects": {
+      "QUESTION": "Une question",
+      "PROJECT": "Un projet",
+      "PARTNERSHIP": "Un partenariat",
+      "OTHER": "Autre chose"
+    },
+    "message": "Votre message",
+    "messageHelp": "Entre 10 et 2 000 caractères.",
+    "privacy": "Vos coordonnées servent uniquement à vous répondre.",
+    "submit": "Envoyer le message",
+    "sending": "Envoi…",
+    "sent": "Merci ! Votre message est bien arrivé. Nous vous répondons par e-mail à l’adresse indiquée.",
+    "again": "Écrire un autre message"
+  },
+  "conversation": {
+    "loading": "Chargement de l’échange…",
+    "title": "Votre échange avec Pariso Tech",
+    "lead": "Retrouvez notre réponse et répondez-nous directement ici.",
+    "you": "Vous",
+    "team": "Pariso Tech",
+    "expires": "Ce lien reste valable jusqu’au {date}.",
+    "reply": "Votre réponse",
+    "replyHelp": "2 000 caractères au maximum.",
+    "submit": "Envoyer ma réponse",
+    "sending": "Envoi…",
+    "sent": "Votre réponse est envoyée. Nous revenons vers vous par e-mail.",
+    "invalidTitle": "Ce lien n’est plus valable",
+    "invalidText": "Il a expiré, ou une réponse plus récente vous a été envoyée : utilisez le lien du dernier e-mail reçu. Vous pouvez aussi nous écrire depuis l’accueil.",
+    "backHome": "Écrire depuis l’accueil"
   }
 }

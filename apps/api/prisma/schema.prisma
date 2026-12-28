@@ -84,6 +84,7 @@ model Admin {
   sessions  Session[]
   auditLogs AuditLog[]
   notes     RequestNote[]
+  replies   Reply[]
 
   @@map("admins")
 }
@@ -480,6 +481,11 @@ model Request {
   jobOfferId   String?        @db.Uuid
   /// CV d'une candidature (fichier privé).
   attachmentId String?        @db.Uuid
+  /// Lien de réponse en cours (30 jours) : seule son empreinte SHA-256 est gardée.
+  replyTokenHash      String?   @unique
+  replyTokenExpiresAt DateTime?
+  /// L'internaute a répondu depuis son lien et personne n'a encore lu.
+  unreadReply  Boolean        @default(false)
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 
@@ -488,6 +494,7 @@ model Request {
   jobOffer    JobOffer?     @relation(fields: [jobOfferId], references: [id], onDelete: SetNull)
   attachment  Media?        @relation(fields: [attachmentId], references: [id], onDelete: SetNull)
   notes       RequestNote[]
+  replies     Reply[]
   appointment Appointment?
 
   @@index([status, createdAt])
@@ -508,6 +515,71 @@ model RequestNote {
 
   @@index([requestId])
   @@map("request_notes")
+}
+
+// ─────────────────────────── Messages « Écrivez-nous » ───────────────────────────
+
+enum MessageStatus {
+  NEW
+  READ
+  ANSWERED
+  ARCHIVED
+}
+
+enum MessageSubject {
+  QUESTION
+  PROJECT
+  PARTNERSHIP
+  OTHER
+}
+
+/// Message laissé depuis la section « Écrivez-nous » de l'accueil.
+model ContactMessage {
+  id                  String         @id @default(uuid(7)) @db.Uuid
+  status              MessageStatus  @default(NEW)
+  subject             MessageSubject
+  fullName            String
+  email               String
+  phone               String?
+  message             String
+  locale              String         @default("fr")
+  /// Accusé de réception envoyé (au plus un par heure et par adresse).
+  acknowledgedAt      DateTime?
+  /// Lien de réponse en cours (30 jours) : seule son empreinte SHA-256 est gardée.
+  replyTokenHash      String?        @unique
+  replyTokenExpiresAt DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  replies Reply[]
+
+  @@index([status, createdAt])
+  @@index([email, createdAt])
+  @@map("contact_messages")
+}
+
+enum ReplyAuthor {
+  TEAM
+  VISITOR
+}
+
+/// Échange d'une conversation (message ou demande) : réponse de l'équipe ou de l'internaute.
+model Reply {
+  id        String      @id @default(uuid(7)) @db.Uuid
+  messageId String?     @db.Uuid
+  requestId String?     @db.Uuid
+  author    ReplyAuthor
+  adminId   String?     @db.Uuid
+  content   String
+  createdAt DateTime    @default(now())
+
+  message ContactMessage? @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  request Request?        @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  admin   Admin?          @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([messageId, createdAt])
+  @@index([requestId, createdAt])
+  @@map("replies")
 }
 
 /// Créneaux de démo ouverts par l'administrateur.
