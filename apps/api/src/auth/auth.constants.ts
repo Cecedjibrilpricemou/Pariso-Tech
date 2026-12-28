@@ -29,3 +29,6 @@ export const EMAIL_CODE_RESEND_MS = MINUTE;
 /** …et 5 envois au plus par quart d'heure. */
 export const EMAIL_CODE_MAX_SENDS = 5;
 export const EMAIL_CODE_WINDOW_MS = 15 * MINUTE;
+
+/** Réglage du propriétaire (onglet Sécurité) : jamais modifiable par la page Paramètres. */
+export const SECURITY_SETTING = 'security';

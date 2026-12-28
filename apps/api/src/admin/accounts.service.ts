@@ -10,6 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import argon2 from 'argon2';
 import { createHash, randomBytes } from 'node:crypto';
 import { AuditService } from '../audit/audit.service.js';
+import { SECURITY_SETTING } from '../auth/auth.constants.js';
 import { AuthService, type RequestMeta } from '../auth/auth.service.js';
 import { SessionsService } from '../auth/sessions.service.js';
 import type { AuthenticatedAdmin } from '../common/decorators/current-admin.decorator.js';
@@ -19,7 +20,7 @@ import { MailerService } from '../notifications/mailer.service.js';
 import { button, escapeHtml, layout } from '../notifications/templates.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { avatarUrl } from './admin.service.js';
-import type { InviteAdminDto } from './dto/accounts.dto.js';
+import type { InviteAdminDto, OwnerConfirmDto, SecuritySettingDto } from './dto/accounts.dto.js';
 
 /** Lien d'invitation valable 48 heures. */
 const INVITATION_TTL_MS = 48 * 60 * 60 * 1000;
@@ -94,6 +95,57 @@ export class AccountsService {
       throw new ForbiddenException('Le compte du propriétaire ne peut pas être modifié.');
     }
     return admin;
+  }
+
+  /** Onglet Sécurité : l'application d'authentification est-elle exigée pour tous ? */
+  async security() {
+    return { requireTotp: await this.auth.requireTotp() };
+  }
+
+  /**
+   * Active ou retire l'application d'authentification pour tous les membres.
+   * Les sessions ouvertes restent ouvertes ; le changement vaut à la
+   * prochaine connexion (QR code à scanner pour qui ne l'a pas encore).
+   */
+  async setRequireTotp(current: AuthenticatedAdmin, dto: SecuritySettingDto, meta: RequestMeta) {
+    await this.confirmOwner(current, dto.currentPassword, dto.code, meta);
+    const value = { requireTotp: dto.requireTotp };
+    await this.prisma.setting.upsert({
+      where: { key: SECURITY_SETTING },
+      update: { value },
+      create: { key: SECURITY_SETTING, value },
+    });
+    await this.audit.log({
+      action: dto.requireTotp ? 'security.require_totp.enabled' : 'security.require_totp.disabled',
+      adminId: current.id,
+      entity: 'setting',
+      entityId: SECURITY_SETTING,
+      ipAddress: meta.ipAddress,
+    });
+    return value;
+  }
+
+  /**
+   * Téléphone perdu : l'application du membre est oubliée, il scanne un
+   * nouveau QR code à sa prochaine connexion. Ses appareils sont déconnectés.
+   */
+  async resetTotp(current: AuthenticatedAdmin, id: string, dto: OwnerConfirmDto, meta: RequestMeta) {
+    const admin = await this.member(current, id);
+    await this.confirmOwner(current, dto.currentPassword, dto.code, meta);
+    const updated = await this.prisma.admin.update({
+      where: { id },
+      data: { totpEnabled: false, totpSecret: null, totpLastUsedStep: null, totpRecoveryCodes: [] },
+    });
+    await this.sessions.revokeAll(id);
+    await this.audit.log({
+      action: 'admin.account.totp_reset',
+      adminId: current.id,
+      entity: 'admin',
+      entityId: id,
+      details: { email: admin.email },
+      ipAddress: meta.ipAddress,
+    });
+    return this.view(updated);
   }
 
   async invite(current: AuthenticatedAdmin, dto: InviteAdminDto, meta: RequestMeta) {

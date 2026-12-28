@@ -6,6 +6,7 @@ import {
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { AuditService } from '../audit/audit.service.js';
+import { SECURITY_SETTING } from '../auth/auth.constants.js';
 import type { AdminContext } from '../common/collection/admin-context.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -69,7 +70,10 @@ export class HomeSettingsService {
   }
 
   async getSettings() {
-    const rows = await this.prisma.setting.findMany();
+    // Le réglage de l'onglet Sécurité reste réservé au propriétaire.
+    const rows = await this.prisma.setting.findMany({
+      where: { key: { not: SECURITY_SETTING } },
+    });
     return Object.fromEntries(rows.map((row) => [row.key, row.value]));
   }
 

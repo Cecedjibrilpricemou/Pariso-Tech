@@ -217,6 +217,7 @@ export default defineNuxtConfig({
       'espace-coordonnees': false,
       'espace-parametres': false,
       'espace-administrateurs': false,
+      'espace-administrateurs-securite': false,
       'espace-journal': false,
       // Lien de l'e-mail d'invitation au back office : en français seulement.
       invitation: false,

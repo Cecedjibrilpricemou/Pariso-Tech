@@ -47,7 +47,7 @@ export const PERMISSION_PRESETS: { label: string; permissions: Permission[] }[] 
 /** Droit demandé par une page du back office : null = ouverte à tous, 'owner' = propriétaire seul. */
 export function pagePermission(name: unknown, params: Record<string, unknown>): Permission | 'owner' | null {
   const page = String(name ?? '');
-  if (page === 'espace-administrateurs' || page === 'espace-journal') return 'owner';
+  if (page.startsWith('espace-administrateurs') || page === 'espace-journal') return 'owner';
   if (page.startsWith('espace-demandes')) return 'requests';
   if (page.startsWith('espace-messages')) return 'messages';
   if (page === 'espace-creneaux') return 'slots';

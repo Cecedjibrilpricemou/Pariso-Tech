@@ -20,6 +20,7 @@ import {
   LOCK_DURATION_MS,
   MAX_FAILED_LOGINS,
   MFA_CHALLENGE_TTL_MS,
+  SECURITY_SETTING,
 } from './auth.constants.js';
 import {
   type EmailCodeCheck,
@@ -78,6 +79,32 @@ export class AuthService {
 
   private readonly logger = new Logger(AuthService.name);
 
+  /** Onglet Sécurité du propriétaire : application d'authentification exigée pour tous. */
+  async requireTotp() {
+    const row = await this.prisma.setting.findUnique({
+      where: { key: SECURITY_SETTING },
+    });
+    return (row?.value as { requireTotp?: unknown } | null)?.requireTotp === true;
+  }
+
+  /** Le propriétaire garde toujours l'application ; les membres, si elle est exigée. */
+  async usesTotp(admin: Pick<Admin, 'role'>) {
+    return admin.role === 'OWNER' || (await this.requireTotp());
+  }
+
+  /** « totp » : application d'authentification ; « email » : code par e-mail. */
+  async secondFactorOf(role: Admin['role']) {
+    return (await this.usesTotp({ role })) ? ('totp' as const) : ('email' as const);
+  }
+
+  private async assertUsesTotp(admin: Admin) {
+    if (!(await this.usesTotp(admin))) {
+      throw new UnauthorizedException(
+        'Reconnectez-vous avec votre mot de passe.',
+      );
+    }
+  }
+
   /** Étape 1 : vérifie le mot de passe et renvoie l'étape suivante. */
   async checkPassword(email: string, password: string, meta: RequestMeta) {
     const admin = await this.prisma.admin.findUnique({
@@ -114,7 +141,7 @@ export class AuthService {
     }
 
     let step: MfaStep;
-    if (admin.role === 'OWNER') {
+    if (await this.usesTotp(admin)) {
       step = admin.totpEnabled ? 'totp' : 'totp_setup';
     } else {
       step = 'email_code';
@@ -158,7 +185,8 @@ export class AuthService {
     const admin = await this.prisma.admin.findUniqueOrThrow({
       where: { id: adminId },
     });
-    if (admin.role !== 'MEMBER' || admin.disabledAt) {
+    // Application exigée depuis l'étape du mot de passe : le code par e-mail ne sert plus.
+    if (admin.role !== 'MEMBER' || admin.disabledAt || (await this.requireTotp())) {
       throw new UnauthorizedException(
         'Reconnectez-vous avec votre mot de passe.',
       );
@@ -169,7 +197,7 @@ export class AuthService {
 
   /** Membre, action sensible : envoie un code de confirmation par e-mail. */
   async sendActionCode(admin: Admin, meta: RequestMeta) {
-    if (admin.role !== 'MEMBER') {
+    if (await this.usesTotp(admin)) {
       throw new ForbiddenException(
         'Votre compte utilise le code de l’application d’authentification.',
       );
@@ -186,11 +214,12 @@ export class AuthService {
 
   /**
    * Code d'une action sensible (mot de passe, e-mail, invitation…) :
-   * application d'authentification pour le propriétaire, code reçu par
-   * e-mail pour un membre. Un code accepté ne peut plus resservir.
+   * application d'authentification pour le propriétaire (et pour tous si
+   * l'onglet Sécurité l'exige), sinon code reçu par e-mail. Un code accepté
+   * ne peut plus resservir.
    */
   async assertSecondFactor(admin: Admin, code: string, meta: RequestMeta) {
-    if (admin.role === 'OWNER') return this.assertValidTotp(admin, code, meta);
+    if (await this.usesTotp(admin)) return this.assertValidTotp(admin, code, meta);
     return this.assertValidEmailCode(admin, 'action', code, meta);
   }
 
@@ -247,7 +276,7 @@ export class AuthService {
     const admin = await this.prisma.admin.findUniqueOrThrow({
       where: { id: adminId },
     });
-    assertUsesTotp(admin);
+    await this.assertUsesTotp(admin);
     if (admin.totpEnabled) {
       throw new ConflictException(
         'La vérification en deux étapes est déjà activée.',
@@ -266,7 +295,7 @@ export class AuthService {
     const admin = await this.prisma.admin.findUniqueOrThrow({
       where: { id: adminId },
     });
-    assertUsesTotp(admin);
+    await this.assertUsesTotp(admin);
     if (admin.totpEnabled) {
       throw new ConflictException(
         'La vérification en deux étapes est déjà activée.',
@@ -316,7 +345,7 @@ export class AuthService {
     const admin = await this.prisma.admin.findUniqueOrThrow({
       where: { id: adminId },
     });
-    assertUsesTotp(admin);
+    await this.assertUsesTotp(admin);
     this.assertNotLocked(admin);
     const hash = hashRecoveryCode(code);
     // Retrait atomique : deux connexions simultanées avec le même code
@@ -384,8 +413,7 @@ export class AuthService {
       name: admin.name,
       role: admin.role,
       permissions: admin.permissions,
-      /** « totp » : application d'authentification ; « email » : code par e-mail. */
-      secondFactor: secondFactorOf(admin.role),
+      secondFactor: await this.secondFactorOf(admin.role),
       recoveryCodesLeft: admin.totpRecoveryCodes.length,
       avatarUrl: admin.avatarFile
         ? `${UPLOADS_URL_PREFIX}/${admin.avatarFile}`
@@ -394,7 +422,7 @@ export class AuthService {
   }
 
   async assertValidTotp(admin: Admin, code: string, meta: RequestMeta) {
-    assertUsesTotp(admin);
+    await this.assertUsesTotp(admin);
     this.assertNotLocked(admin);
     if (!admin.totpEnabled || !admin.totpSecret) {
       throw new UnauthorizedException(
@@ -477,15 +505,3 @@ const ip = (meta: RequestMeta) => ({ ipAddress: meta.ipAddress });
 export const challengeTtlMs = (step: MfaStep) =>
   step === 'email_code' ? EMAIL_CODE_TTL_MS : MFA_CHALLENGE_TTL_MS;
 
-/** L'application d'authentification sert seulement au propriétaire. */
-function assertUsesTotp(admin: Admin) {
-  if (admin.role !== 'OWNER') {
-    throw new UnauthorizedException(
-      'Reconnectez-vous avec votre mot de passe.',
-    );
-  }
-}
-
-/** Second facteur d'un compte : le propriétaire garde l'application. */
-export const secondFactorOf = (role: Admin['role']) =>
-  role === 'OWNER' ? ('totp' as const) : ('email' as const);

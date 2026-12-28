@@ -210,6 +210,7 @@ const ordered = computed(() =>
         </AppButton>
       </template>
     </AdminPageHeader>
+    <AdminAccountsTabs />
 
     <!-- Invitation -->
     <section v-if="inviting" aria-labelledby="titre-invitation" class="mb-8 rounded-2xl bg-surface p-6 sm:p-8">

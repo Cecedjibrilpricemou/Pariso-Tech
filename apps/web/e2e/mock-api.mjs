@@ -58,6 +58,8 @@ const fresh = () => ({
     passwordChangedAt: '2026-12-01T10:00:00.000Z',
     recoveryCodesLeft: 3,
   },
+  /** Onglet Sécurité : application d'authentification exigée pour tous. */
+  requireTotp: false,
   /** Propriétaire par défaut ; les tests passent en membre par /__test/member. */
   role: 'OWNER',
   permissions: [],
@@ -189,7 +191,7 @@ const localize = (value, locale) => (value ? value[locale] || value.fr : null);
 /** Ce que /auth/me renvoie : la personne connectée. */
 const identity = () => {
   const { id, email, name, avatarUrl, recoveryCodesLeft } = state.profile;
-  const secondFactor = state.role === 'OWNER' ? 'totp' : 'email';
+  const secondFactor = state.role === 'OWNER' || state.requireTotp ? 'totp' : 'email';
   return { id, email, name, avatarUrl, role: state.role, permissions: state.permissions, secondFactor, recoveryCodesLeft };
 };
 
@@ -312,8 +314,13 @@ function route(method, path, query, body) {
   // Back office
   if (path.startsWith('/api/admin/') && !state.loggedIn) return [401, { message: 'Connectez-vous.' }];
   // Comptes et journal : propriétaire seul (comme l'API).
-  if ((path.startsWith('/api/admin/accounts') || path === '/api/admin/audit-logs') && state.role !== 'OWNER')
+  if ((path.startsWith('/api/admin/accounts') || path === '/api/admin/audit-logs' || path === '/api/admin/security') && state.role !== 'OWNER')
     return [403, { statusCode: 403, message: 'Vous n’avez pas accès à cette rubrique.' }];
+  if (key === 'GET /api/admin/security') return [200, { requireTotp: state.requireTotp }];
+  if (key === 'PUT /api/admin/security') {
+    if (body?.code !== CODE) return [401, { statusCode: 401, message: 'Code incorrect ou expiré.' }];
+    return [200, { requireTotp: (state.requireTotp = Boolean(body.requireTotp)) }];
+  }
   if (key === 'GET /api/admin/accounts')
     return [200, [{ ...identity(), status: 'ACTIVE', totpEnabled: true, lastLoginAt: null, invitationExpires: null, createdAt: '2026-12-01T09:00:00.000Z' }, ...state.accounts]];
   if (key === 'POST /api/admin/accounts') {
@@ -334,7 +341,7 @@ function route(method, path, query, body) {
     state.accounts.push(account);
     return [201, account];
   }
-  const account = path.match(/^\/api\/admin\/accounts\/([a-z0-9]+)(?:\/([a-z]+))?$/);
+  const account = path.match(/^\/api\/admin\/accounts\/([a-z0-9]+)(?:\/([a-z-]+))?$/);
   if (account) {
     const target = state.accounts.find((a) => a.id === account[1]);
     if (!target) return [404, { statusCode: 404, message: 'Compte introuvable.' }];
@@ -342,6 +349,10 @@ function route(method, path, query, body) {
     if (method === 'POST' && account[2] === 'disable') return [201, Object.assign(target, { status: 'DISABLED' })];
     if (method === 'POST' && account[2] === 'enable') return [201, Object.assign(target, { status: 'ACTIVE' })];
     if (method === 'POST' && account[2] === 'invitation') return [201, target];
+    if (method === 'POST' && path.endsWith('/totp-reset')) {
+      if (body?.code !== CODE) return [401, { statusCode: 401, message: 'Code incorrect ou expiré.' }];
+      return [200, Object.assign(target, { totpEnabled: false })];
+    }
     if (method === 'DELETE' && !account[2]) return [204, (state.accounts = state.accounts.filter((a) => a !== target), null)];
   }
   if (key === 'GET /api/admin/audit-logs')
