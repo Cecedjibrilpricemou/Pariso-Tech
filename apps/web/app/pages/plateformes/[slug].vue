@@ -13,6 +13,28 @@ usePageSeo({
   description: () => product.value.tagline || product.value.description,
   image: () => product.value.screenshots[0] ?? product.value.logo,
 });
+
+// Fiche de la plateforme pour les moteurs de recherche : son nom, son site et
+// son éditeur. Google relie ainsi « OmniCare » ou « Nimba Jobs » à leur
+// propre site et à Pariso Tech.
+const siteUrl = useSiteUrl();
+useHead(() => ({
+  script: [
+    {
+      key: 'ld-plateforme',
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: product.value.name,
+        url: product.value.websiteUrl || undefined,
+        description: product.value.tagline || undefined,
+        operatingSystem: 'Web',
+        publisher: { '@type': 'Organization', name: 'Pariso Tech', url: `${siteUrl}/` },
+      }),
+    },
+  ],
+}));
 </script>
 
 <template>
