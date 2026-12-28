@@ -6,7 +6,27 @@
  * Elle garde en mémoire ce que le site lui envoie ; les tests le lisent et la
  * remettent à zéro par /__test/state et /__test/reset.
  */
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+
+/** Toute image envoyée (/api/uploads/…) : l'icône du site, pour voir un vrai logo. */
+const UPLOAD = readFileSync(new URL('../public/icons/icon-192.png', import.meta.url));
+/** Une image de la médiathèque, proposée dans le choix d'images. */
+const LOGO_MEDIA = {
+  id: 'm-logo',
+  variants: [{ width: 192, height: 192, file: 'm-logo-192.webp' }],
+  alt: { fr: 'Logo' },
+  width: 192,
+  height: 192,
+  originalName: 'logo.png',
+  sizeBytes: 4000,
+  createdAt: new Date().toISOString(),
+};
+/** Logo du site tel que le sert /public/settings, ou null. */
+const publicLogo = () =>
+  state.settings.brand?.logo
+    ? { src: '/api/uploads/m-logo-192.webp', srcset: '', width: 192, height: 192, alt: '', icon: `/api/uploads/brand-${state.settings.brand.logo}.png` }
+    : null;
 
 const PORT = Number(process.env.MOCK_API_PORT ?? 3101);
 /** Seul code accepté par la vérification en deux étapes (application ou e-mail). */
@@ -215,7 +235,7 @@ function route(method, path, query, body) {
 
   // Site public
   if (key === 'GET /api/public/settings')
-    return [200, { contact: state.settings.contact ?? {}, whatsapp: {}, socials: {}, images: {} }];
+    return [200, { contact: state.settings.contact ?? {}, whatsapp: {}, socials: {}, images: {}, logo: publicLogo() }];
   if (key === 'GET /api/public/home')
     return [
       200,
@@ -416,6 +436,8 @@ function route(method, path, query, body) {
     return [201, reply];
   }
   if (key === 'GET /api/admin/settings') return [200, state.settings];
+  if (key === 'GET /api/admin/brand') return [200, { logo: state.settings.brand?.logo ? LOGO_MEDIA : null }];
+  if (key === 'GET /api/admin/media') return [200, query.get('page') === '1' || !query.get('page') ? [LOGO_MEDIA] : []];
   if (key === 'GET /api/admin/profile') return [200, state.profile];
   if (key === 'PATCH /api/admin/profile') return [200, Object.assign(state.profile, { name: body?.name?.trim() || null })];
   if (key === 'POST /api/admin/profile/avatar') return [201, Object.assign(state.profile, { avatarUrl: '/favicon.ico' })];
@@ -465,6 +487,11 @@ createServer((req, res) => {
   req.on('data', (chunk) => (raw += chunk));
   req.on('end', () => {
     const url = new URL(req.url ?? '/', `http://${req.headers.host}`);
+    if (url.pathname.startsWith('/api/uploads/')) {
+      res.writeHead(200, { 'Content-Type': 'image/png' });
+      res.end(UPLOAD);
+      return;
+    }
     let body = null;
     try {
       body = raw ? JSON.parse(raw) : null;

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { MediaModule } from '../media/media.module.js';
 import {
   CompanyValuesController,
   FaqsController,
@@ -16,6 +17,7 @@ import { HomeSettingsService } from './home-settings.service.js';
 
 /** Contenus de l'accueil : bandeau, chiffres, services, valeurs, FAQ, réglages. */
 @Module({
+  imports: [MediaModule],
   controllers: [
     HomeSettingsController,
     KeyFiguresController,

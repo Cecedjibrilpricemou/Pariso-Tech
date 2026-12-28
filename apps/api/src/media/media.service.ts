@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { AuditService } from '../audit/audit.service.js';
@@ -18,6 +18,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { LocalizedTextDto } from '../common/dto/localized-text.dto.js';
 import {
   ACCEPTED_IMAGE_TYPES,
+  brandIconName,
   MAX_DOCUMENT_BYTES,
   PRIVATE_SUBDIR,
   PUBLIC_SUBDIR,
@@ -151,17 +152,40 @@ export class MediaService implements OnModuleInit {
     return media;
   }
 
+  /**
+   * Icône PNG carrée (256 px) tirée d'une image : onglet du navigateur et
+   * e-mails, où le WebP n'est pas toujours affiché. Créée une seule fois.
+   */
+  async brandIcon(media: Pick<Media, 'id' | 'variants'>) {
+    const name = brandIconName(media.id);
+    const target = path.join(this.publicDir, name);
+    const exists = await access(target).then(
+      () => true,
+      () => false,
+    );
+    if (exists) return name;
+    const largest = variantsOf(media).at(-1);
+    if (!largest) throw new BadRequestException('Image introuvable dans la médiathèque.');
+    await sharp(path.join(this.publicDir, largest.file))
+      .resize(256, 256, { fit: 'contain', background: '#ffffff' })
+      .flatten({ background: '#ffffff' })
+      .png()
+      .toFile(target);
+    return name;
+  }
+
   /** Supprime l'image ; les contenus qui l'utilisaient n'ont plus d'image. */
   async remove(id: string, ctx: AdminContext) {
     const media = await this.prisma.media.findUnique({ where: { id } });
     if (!media) throw new NotFoundException('Image introuvable.');
     await this.prisma.media.delete({ where: { id } });
+    const files = [...variantsOf(media).map((v) => v.file), brandIconName(id)];
     await Promise.all(
-      variantsOf(media).map((v) =>
-        rm(path.join(this.publicDir, v.file), { force: true }).catch(
+      files.map((file) =>
+        rm(path.join(this.publicDir, file), { force: true }).catch(
           (error: Error) =>
             this.logger.warn(
-              `Fichier non supprimé : ${v.file} (${error.message})`,
+              `Fichier non supprimé : ${file} (${error.message})`,
             ),
         ),
       ),
