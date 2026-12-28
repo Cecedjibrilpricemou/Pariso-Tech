@@ -1,6 +1,7 @@
 import {
   ArrayUnique,
   IsArray,
+  IsBoolean,
   IsEmail,
   IsIn,
   IsOptional,
@@ -65,4 +66,20 @@ export class AuditQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsUUID()
   adminId?: string;
+}
+
+/** Action sensible du propriétaire : mot de passe et code de l'application. */
+export class OwnerConfirmDto {
+  @IsString()
+  @MaxLength(128)
+  currentPassword: string;
+
+  @Matches(/^\d{6}$/, { message: 'Le code doit contenir 6 chiffres.' })
+  code: string;
+}
+
+/** Onglet Sécurité : application d'authentification exigée pour tous. */
+export class SecuritySettingDto extends OwnerConfirmDto {
+  @IsBoolean()
+  requireTotp: boolean;
 }

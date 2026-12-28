@@ -10,11 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import argon2 from 'argon2';
 import { createHash, randomBytes } from 'node:crypto';
 import { AuditService } from '../audit/audit.service.js';
-import {
-  AuthService,
-  type RequestMeta,
-  secondFactorOf,
-} from '../auth/auth.service.js';
+import { AuthService, type RequestMeta } from '../auth/auth.service.js';
 import { generateRecoveryCodes } from '../auth/recovery-codes.js';
 import { SessionsService } from '../auth/sessions.service.js';
 import type { AuthenticatedAdmin } from '../common/decorators/current-admin.decorator.js';
@@ -84,7 +80,7 @@ export class AdminService {
       ...admin,
       avatarUrl: avatarUrl(avatarFile),
       pendingEmail: pending,
-      secondFactor: secondFactorOf(role),
+      secondFactor: await this.auth.secondFactorOf(role),
       recoveryCodesLeft: totpRecoveryCodes.length,
     };
   }
@@ -325,7 +321,7 @@ export class AdminService {
     const admin = await this.prisma.admin.findUniqueOrThrow({
       where: { id: current.id },
     });
-    if (admin.role !== 'OWNER') {
+    if (!(await this.auth.usesTotp(admin))) {
       throw new ForbiddenException(
         'Les codes de secours servent seulement avec l’application d’authentification.',
       );

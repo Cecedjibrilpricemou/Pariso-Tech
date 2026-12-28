@@ -28,8 +28,8 @@ async function loadSummary() {
 const canRequests = computed(() => admin.can('requests'));
 const canSlots = computed(() => admin.can('slots'));
 const canReviews = computed(() => admin.can('reviews'));
-/** Codes de secours : seulement pour le propriétaire (application d'authentification). */
-const noRecoveryCodes = computed(() => admin.isOwner && admin.me?.recoveryCodesLeft === 0);
+/** Codes de secours : seulement avec l'application d'authentification. */
+const noRecoveryCodes = computed(() => admin.me?.secondFactor === 'totp' && admin.me?.recoveryCodesLeft === 0);
 
 onMounted(async () => {
   try {
