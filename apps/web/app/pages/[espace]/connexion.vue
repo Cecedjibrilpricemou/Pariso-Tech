@@ -14,7 +14,7 @@ const route = useRoute();
 const base = useAdminBase();
 const admin = useAdminStore();
 
-type Step = 'password' | 'totp' | 'totp_setup' | 'recovery' | 'email_code';
+type Step = 'password' | 'totp' | 'totp_setup' | 'recovery' | 'email_code' | 'forgot' | 'forgot_sent';
 const step = ref<Step>('password');
 const email = ref('');
 const password = ref('');
@@ -133,6 +133,38 @@ function restart() {
   goTo('password');
 }
 
+/**
+ * Mot de passe oublié : un lien part par e-mail si le compte existe. La
+ * réponse est toujours la même, compte ou non. L'adresse de cette page est
+ * rendue par l'API après le changement, jamais mise dans l'e-mail.
+ */
+const turnstileToken = ref('');
+const turnstile = ref<{ reset: () => void; enabled: boolean } | null>(null);
+
+function forgot() {
+  error.value = '';
+  password.value = '';
+  goTo('forgot');
+}
+
+async function submitForgot() {
+  if (pending.value || !email.value.trim()) return;
+  if (turnstile.value?.enabled && !turnstileToken.value) {
+    error.value = tr('Cochez la vérification anti-robot, puis réessayez.');
+    return;
+  }
+  await run(async () => {
+    await $fetch('/api/auth/password-reset/request', {
+      method: 'POST',
+      body: { email: email.value.trim(), loginPath: `${base.value}/connexion` },
+      headers: turnstileToken.value ? { 'X-Turnstile-Token': turnstileToken.value } : undefined,
+    });
+    await goTo('forgot_sent');
+  });
+  turnstileToken.value = '';
+  turnstile.value?.reset();
+}
+
 /** Clé lisible pour la saisie à la main : groupes de 4 caractères. */
 const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join(' ') ?? '');
 </script>
@@ -238,7 +270,56 @@ const secretGroups = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join('
             <AppButton type="submit" class="w-full" :disabled="pending || !email || !password">
               {{ pending ? tr('Vérification…') : tr('Continuer') }}
             </AppButton>
+            <button type="button" class="w-full text-center text-[0.9375rem] font-medium underline underline-offset-4" @click="forgot">
+              {{ tr('Mot de passe oublié ?') }}
+            </button>
           </form>
+
+          <!-- Mot de passe oublié : l'adresse e-mail -->
+          <form v-else-if="step === 'forgot'" class="space-y-5" @submit.prevent="submitForgot">
+            <div>
+              <h1 ref="heading" tabindex="-1" class="text-2xl outline-none">{{ tr('Mot de passe oublié') }}</h1>
+              <p class="mt-2 text-ardoise">
+                {{ tr('Saisissez l’adresse e-mail de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe.') }}
+              </p>
+            </div>
+            <div>
+              <label for="admin-forgot-email" class="block font-medium">{{ tr('Adresse e-mail') }}</label>
+              <input
+                id="admin-forgot-email"
+                v-model="email"
+                type="email"
+                autocomplete="username"
+                required
+                maxlength="254"
+                class="champ mt-2"
+                @input="error = ''"
+              />
+            </div>
+            <TurnstileWidget ref="turnstile" v-model="turnstileToken" />
+            <p v-if="error" role="alert" class="font-medium text-erreur">{{ error }}</p>
+            <AppButton type="submit" class="w-full" :disabled="pending || !email">
+              {{ pending ? tr('Envoi…') : tr('Recevoir le lien') }}
+            </AppButton>
+            <button type="button" class="flex w-full items-center justify-center gap-2 text-[0.9375rem] font-medium underline underline-offset-4" @click="restart">
+              <ArrowLeft class="size-4" :stroke-width="1.75" aria-hidden="true" />
+              {{ tr('Retour à la connexion') }}
+            </button>
+          </form>
+
+          <!-- Mot de passe oublié : demande envoyée -->
+          <div v-else-if="step === 'forgot_sent'" class="space-y-5">
+            <div role="status">
+              <h1 ref="heading" tabindex="-1" class="text-2xl outline-none">{{ tr('Vérifiez votre boîte e-mail') }}</h1>
+              <p class="mt-2 text-ardoise">
+                {{ tr('Si un compte existe pour {email}, un lien vient de partir. Il est valable 30 minutes et ne sert qu’une fois. Pensez à regarder dans les courriers indésirables.', { email: email.trim() }) }}
+              </p>
+            </div>
+            <button type="button" class="flex w-full items-center justify-center gap-2 text-[0.9375rem] font-medium underline underline-offset-4" @click="restart">
+              <ArrowLeft class="size-4" :stroke-width="1.75" aria-hidden="true" />
+              {{ tr('Retour à la connexion') }}
+            </button>
+          </div>
 
           <!-- Étape 2 sans téléphone : code de secours -->
           <form v-else-if="step === 'recovery'" class="space-y-5" @submit.prevent="submitRecovery">

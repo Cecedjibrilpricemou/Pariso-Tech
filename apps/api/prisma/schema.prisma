@@ -51,6 +51,12 @@ model Admin {
   pendingEmail      String?
   emailTokenHash    String?   @unique
   emailTokenExpires DateTime?
+  /// Mot de passe oublié : empreinte SHA-256 du jeton du lien envoyé par
+  /// e-mail, valable 30 minutes et une seule fois.
+  resetTokenHash    String?   @unique
+  resetTokenExpires DateTime?
+  /// Adresse de connexion donnée après le changement (jamais dans l'e-mail).
+  resetLoginPath    String?
   passwordHash      String
   passwordChangedAt DateTime  @default(now())
   /// Clé TOTP de la vérification en deux étapes, chiffrée (AES-256-GCM).
