@@ -247,6 +247,15 @@ const subject = computed(() => {
             </a>
           </section>
 
+          <AdminConversation
+            :replies="request.replies"
+            :endpoint="`/admin/requests/${request.id}/replies`"
+            :email="request.email"
+            :name="request.fullName"
+            :expires-at="request.replyTokenExpiresAt"
+            @sent="load"
+          />
+
           <section class="rounded-2xl bg-surface p-6" aria-labelledby="titre-notes">
             <h2 id="titre-notes" class="text-xl">{{ tr('Notes internes') }}</h2>
             <p class="mt-1 text-[0.9375rem] text-ardoise">{{ tr('Visibles seulement dans le back office.') }}</p>

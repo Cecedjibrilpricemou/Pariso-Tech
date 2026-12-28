@@ -80,9 +80,105 @@ const fresh = () => ({
   products: [KALAN],
   /** Créneaux de démo du back office (vides sauf si un test en pose). */
   slots: [],
+  /** Blocs de l'accueil (les plateformes seules sauf si un test en pose d'autres). */
+  sections: [{ key: 'products', title: null, subtitle: null }],
+  /** Messages « Écrivez-nous » du back office. */
+  messages: someMessages(),
+  /** Demande avec e-mail, pour répondre depuis le back office. */
+  request: someRequest(),
+  /** Échange ouvert par le lien « bon-lien » de l'e-mail de réponse. */
+  conversation: {
+    kind: 'message',
+    topic: 'PROJECT',
+    fullName: 'Fanta Diallo',
+    locale: 'fr',
+    createdAt: '2026-12-20T09:00:00.000Z',
+    expiresAt: '2027-01-19T09:00:00.000Z',
+    original: 'Bonjour, nous voulons une application pour suivre nos livraisons à Conakry.',
+    replies: [{ author: 'TEAM', content: 'Bonjour Fanta, merci ! Pouvez-vous nous dire combien de livreurs vous avez ?', createdAt: '2026-12-21T10:00:00.000Z' }],
+  },
   /** Corps reçus, par « MÉTHODE /chemin ». */
   received: {},
 });
+
+function someMessages() {
+  return [
+    {
+      id: 'm1',
+      status: 'NEW',
+      subject: 'PROJECT',
+      fullName: 'Fanta Diallo',
+      email: 'fanta@exemple.test',
+      phone: '+224620000001',
+      message: 'Bonjour, nous voulons une application pour suivre nos livraisons à Conakry. Pouvez-vous nous rappeler ?',
+      locale: 'fr',
+      createdAt: '2026-12-27T09:00:00.000Z',
+      replyTokenExpiresAt: null,
+      replies: [],
+    },
+    {
+      id: 'm2',
+      status: 'ANSWERED',
+      subject: 'QUESTION',
+      fullName: 'John Smith',
+      email: 'john@exemple.test',
+      phone: null,
+      message: 'Hello, is Kalan École available in English?',
+      locale: 'en',
+      createdAt: '2026-12-20T09:00:00.000Z',
+      replyTokenExpiresAt: '2027-01-19T09:00:00.000Z',
+      replies: [
+        { id: 'rp1', author: 'TEAM', content: 'Hello John, yes it is.', createdAt: '2026-12-20T11:00:00.000Z', admin: { email: 'admin@exemple.test' } },
+      ],
+    },
+    {
+      id: 'm3',
+      status: 'ARCHIVED',
+      subject: 'OTHER',
+      fullName: 'Ancien contact',
+      email: 'ancien@exemple.test',
+      phone: null,
+      message: 'Un vieux message rangé dans les archives.',
+      locale: 'fr',
+      createdAt: '2026-11-02T09:00:00.000Z',
+      replyTokenExpiresAt: null,
+      replies: [],
+    },
+  ];
+}
+
+function someRequest() {
+  return {
+    id: 'r1',
+    reference: 'PT-2026-0042',
+    type: 'QUOTE',
+    status: 'NEW',
+    channel: 'EMAIL',
+    locale: 'fr',
+    fullName: 'Ibrahima Sow',
+    companyName: 'Sow Transport',
+    email: 'ibrahima@exemple.test',
+    phone: null,
+    message: 'Il nous faut un site pour présenter nos services de transport.',
+    answers: {},
+    product: null,
+    service: null,
+    jobOffer: null,
+    attachment: null,
+    appointment: null,
+    unreadReply: true,
+    replyTokenExpiresAt: null,
+    createdAt: '2026-12-26T09:00:00.000Z',
+    updatedAt: '2026-12-26T09:00:00.000Z',
+    notes: [],
+    replies: [
+      { id: 'rq1', author: 'TEAM', content: 'Bonjour Ibrahima, combien de pages souhaitez-vous ?', createdAt: '2026-12-26T10:00:00.000Z', admin: { email: 'admin@exemple.test' } },
+      { id: 'rq2', author: 'VISITOR', content: 'Cinq pages environ, avec un formulaire de devis.', createdAt: '2026-12-27T08:00:00.000Z', admin: null },
+    ],
+    contact: { whatsapp: null, email: 'mailto:ibrahima@exemple.test' },
+    _count: { notes: 0 },
+  };
+}
 let state = fresh();
 
 const today = new Date().toISOString().slice(0, 10);
@@ -107,6 +203,7 @@ function route(method, path, query, body) {
   if (key === 'POST /__test/login') return [200, (state.loggedIn = true, {})];
   if (key === 'POST /__test/products') return [200, (state.products = someProducts(Number(body?.count ?? 1)), {})];
   if (key === 'POST /__test/slots') return [200, (state.slots = body ?? [], {})];
+  if (key === 'POST /__test/sections') return [200, (state.sections = body ?? [], {})];
   if (key === 'POST /__test/no-codes') return [200, (state.profile.recoveryCodesLeft = 0, {})];
   if (key === 'POST /__test/member') {
     Object.assign(state, { role: 'MEMBER', permissions: body?.permissions ?? [] });
@@ -123,7 +220,7 @@ function route(method, path, query, body) {
       {
         locale: query.get('locale') === 'en' ? 'en' : 'fr',
         settings: { contact: state.settings.contact ?? {}, whatsapp: {}, socials: {}, hero: { headline: null, subheadline: null }, images: {} },
-        sections: [{ key: 'products', title: null, subtitle: null }],
+        sections: state.sections,
         keyFigures: null,
         products: state.products,
         services: null,
@@ -148,6 +245,17 @@ function route(method, path, query, body) {
   if (key === 'GET /api/public/demo-slots') return [200, []];
   if (key === 'POST /api/public/requests') return [201, { reference: 'PT-2026-0099', status: 'received', appointment: null }];
   if (key === 'POST /api/public/analytics/pageview') return [204, null];
+  if (key === 'POST /api/public/messages') return [201, { status: 'received' }];
+  // Lien de l'e-mail de réponse : seul « bon-lien » est valable.
+  const conversation = path.match(/^\/api\/public\/conversations\/([^/]+)(\/replies)?$/);
+  if (conversation) {
+    if (conversation[1] !== 'bon-lien') return [404, { statusCode: 404, message: 'Ce lien n’est plus valable. Écrivez-nous depuis le site.' }];
+    if (method === 'GET' && !conversation[2]) return [200, state.conversation];
+    if (method === 'POST' && conversation[2]) {
+      state.conversation.replies.push({ author: 'VISITOR', content: body?.content, createdAt: new Date().toISOString() });
+      return [201, { status: 'received' }];
+    }
+  }
   if (key === 'GET /api/public/legal') {
     const legal = state.settings.legal ?? {};
     const locale = query.get('locale') === 'en' ? 'en' : 'fr';
@@ -247,6 +355,55 @@ function route(method, path, query, body) {
         total: 2,
       },
     ];
+  // Messages « Écrivez-nous » : droit « messages », suppression par le propriétaire.
+  if (path.startsWith('/api/admin/messages') && state.role !== 'OWNER' && !state.permissions.includes('messages'))
+    return [403, { statusCode: 403, message: 'Vous n’avez pas accès à cette rubrique.' }];
+  if (key === 'GET /api/admin/messages') {
+    const status = query.get('status');
+    const qq = (query.get('q') ?? '').toLowerCase();
+    const items = state.messages
+      .filter((m) => (status ? m.status === status : m.status !== 'ARCHIVED'))
+      .filter((m) => !qq || `${m.fullName} ${m.email} ${m.message}`.toLowerCase().includes(qq))
+      .map(({ replies, ...m }) => ({ ...m, _count: { replies: replies.length } }));
+    const unread = state.messages.filter((m) => m.status === 'NEW').length;
+    return [200, { items, total: items.length, unread, page: 1, limit: Number(query.get('limit') ?? 25) }];
+  }
+  const message = path.match(/^\/api\/admin\/messages\/([a-z0-9]+)(?:\/([a-z]+))?$/);
+  if (message) {
+    const target = state.messages.find((m) => m.id === message[1]);
+    if (!target) return [404, { statusCode: 404, message: 'Message introuvable.' }];
+    if (method === 'GET' && !message[2]) {
+      if (target.status === 'NEW') target.status = 'READ';
+      return [200, target];
+    }
+    if (method === 'PATCH' && message[2] === 'status') return [200, Object.assign(target, { status: body.status })];
+    if (method === 'POST' && message[2] === 'replies') {
+      const reply = { id: `rp${Date.now()}`, author: 'TEAM', content: body.content, createdAt: new Date().toISOString(), admin: { email: state.profile.email } };
+      target.replies.push(reply);
+      Object.assign(target, { status: 'ANSWERED', replyTokenExpiresAt: new Date(Date.now() + 30 * 86400_000).toISOString() });
+      return [201, reply];
+    }
+    if (method === 'DELETE' && !message[2]) {
+      if (state.role !== 'OWNER') return [403, { statusCode: 403, message: 'Réservé au propriétaire du compte.' }];
+      return [204, (state.messages = state.messages.filter((m) => m !== target), null)];
+    }
+  }
+  // Demande « r1 » : liste, détail et réponse par e-mail.
+  if (key === 'GET /api/admin/requests') {
+    const { notes, replies, contact, ...summary } = state.request;
+    return [200, { items: [summary], total: 1, page: 1, limit: 25 }];
+  }
+  if (key === 'GET /api/admin/requests/r1') {
+    const shown = structuredClone(state.request);
+    state.request.unreadReply = false;
+    return [200, shown];
+  }
+  if (key === 'POST /api/admin/requests/r1/replies') {
+    const reply = { id: `rq${Date.now()}`, author: 'TEAM', content: body.content, createdAt: new Date().toISOString(), admin: { email: state.profile.email } };
+    state.request.replies.push(reply);
+    Object.assign(state.request, { status: 'IN_PROGRESS', replyTokenExpiresAt: new Date(Date.now() + 30 * 86400_000).toISOString() });
+    return [201, reply];
+  }
   if (key === 'GET /api/admin/settings') return [200, state.settings];
   if (key === 'GET /api/admin/profile') return [200, state.profile];
   if (key === 'PATCH /api/admin/profile') return [200, Object.assign(state.profile, { name: body?.name?.trim() || null })];

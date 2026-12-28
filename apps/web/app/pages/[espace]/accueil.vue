@@ -40,6 +40,11 @@ const BLOCKS: Record<BlockKey, { shows: string; manage: string; path: string }> 
   values: { shows: tr('Les valeurs.'), manage: tr('Modifier les valeurs'), path: 'contenus/valeurs' },
   posts: { shows: tr('Les trois derniers articles publiés.'), manage: tr('Modifier les actualités'), path: 'contenus/actualites' },
   faq: { shows: tr('Les questions fréquentes.'), manage: tr('Modifier les questions'), path: 'contenus/faq' },
+  contact: {
+    shows: tr('Le formulaire « Écrivez-nous ». Les messages arrivent par e-mail et dans Messages.'),
+    manage: tr('Lire les messages'),
+    path: 'messages',
+  },
 };
 
 /** Noms des blocs dans la langue du back office. */

@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LayoutGrid,
   LogOut,
+  Mail,
   Menu,
   Newspaper,
   ScrollText,
@@ -58,6 +59,7 @@ const groups = computed<{ label: string; links: NavLink[] }[]>(() => {
       links: [
         { to: b, label: tr('Tableau de bord'), icon: LayoutDashboard, exact: true },
         { to: `${b}/demandes`, label: tr('Demandes'), icon: Inbox, badge: admin.counts.newRequests, needs: 'requests' },
+        { to: `${b}/messages`, label: tr('Messages'), icon: Mail, badge: admin.counts.newMessages, needs: 'messages' },
         { to: `${b}/creneaux`, label: tr('Créneaux de démo'), icon: CalendarClock, needs: 'slots' },
         { to: `${b}/avis`, label: tr('Avis'), icon: Star, badge: admin.counts.pendingReviews, needs: 'reviews' },
       ],

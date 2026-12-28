@@ -40,6 +40,22 @@ export const CHANNEL_PHRASES: Record<string, string> = trRecord({
   EMAIL: 'par e-mail',
 });
 
+export const MESSAGE_STATUSES = ['NEW', 'READ', 'ANSWERED', 'ARCHIVED'] as const;
+
+export const MESSAGE_STATUS_LABELS: Record<(typeof MESSAGE_STATUSES)[number], string> = trRecord({
+  NEW: 'Nouveau',
+  READ: 'Lu',
+  ANSWERED: 'Répondu',
+  ARCHIVED: 'Archivé',
+});
+
+export const MESSAGE_SUBJECT_LABELS: Record<string, string> = trRecord({
+  QUESTION: 'Question',
+  PROJECT: 'Projet',
+  PARTNERSHIP: 'Partenariat',
+  OTHER: 'Autre',
+});
+
 /** Questions guidées (voir le formulaire du site). */
 export const ANSWER_LABELS: Record<string, string> = trRecord({
   organizationSize: 'Taille de l’organisation',

@@ -29,7 +29,40 @@ export interface AdminRequestSummary {
   service: { id: string; title: Translated } | null;
   product: { id: string; name: string } | null;
   appointment: { status: AppointmentStatus; slot: { startsAt: string; endsAt: string } } | null;
+  /** L'internaute a répondu depuis son lien et personne n'a encore lu. */
+  unreadReply?: boolean;
   _count: { notes: number };
+}
+
+/** Échange d'une conversation par e-mail (message ou demande). */
+export interface AdminReply {
+  id: string;
+  author: 'TEAM' | 'VISITOR';
+  content: string;
+  createdAt: string;
+  admin: { email: string } | null;
+}
+
+export type MessageStatus = 'NEW' | 'READ' | 'ANSWERED' | 'ARCHIVED';
+export type MessageSubject = 'QUESTION' | 'PROJECT' | 'PARTNERSHIP' | 'OTHER';
+
+/** Message « Écrivez-nous » de l'accueil. */
+export interface AdminMessage {
+  id: string;
+  status: MessageStatus;
+  subject: MessageSubject;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  message: string;
+  locale: string;
+  createdAt: string;
+  replyTokenExpiresAt: string | null;
+  _count?: { replies: number };
+}
+
+export interface AdminMessageDetail extends AdminMessage {
+  replies: AdminReply[];
 }
 
 export interface AdminRequestNote {
@@ -45,6 +78,8 @@ export interface AdminRequestDetail extends Omit<AdminRequestSummary, '_count'> 
   jobOffer: { id: string; title: Translated } | null;
   attachment: { id: string; originalName: string; sizeBytes: number } | null;
   notes: AdminRequestNote[];
+  replies: AdminReply[];
+  replyTokenExpiresAt: string | null;
   contact: { whatsapp: string | null; email: string | null };
 }
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AdminRequestSummary, Page } from '#shared/types/admin';
-import { CalendarCheck, Inbox, MessageSquareText, Search, SearchX } from '@lucide/vue';
+import { CalendarCheck, Inbox, MessageSquareText, Reply, Search, SearchX } from '@lucide/vue';
 
 definePageMeta({ layout: 'admin' });
 useHead({ title: () => tr('Demandes') });
@@ -141,6 +141,9 @@ const filtered = computed(() => Boolean(route.query.q || status.value || type.va
                 <span v-else-if="r.service">{{ r.service.title?.fr }}</span>
                 <span v-if="r.appointment" class="inline-flex items-center gap-1">
                   <CalendarCheck class="size-4" aria-hidden="true" />{{ formatDateTime(r.appointment.slot.startsAt) }}
+                </span>
+                <span v-if="r.unreadReply" class="inline-flex items-center gap-1 font-medium text-nuit">
+                  <Reply class="size-4" aria-hidden="true" />{{ tr('Nouvelle réponse') }}
                 </span>
                 <span v-if="r._count.notes" class="inline-flex items-center gap-1">
                   <MessageSquareText class="size-4" aria-hidden="true" />{{ trn(r._count.notes, '{n} note', '{n} notes') }}
