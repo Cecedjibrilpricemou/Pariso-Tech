@@ -2,8 +2,11 @@
 import type { Media } from '#shared/types/site';
 import type { RouteLocationRaw } from 'vue-router';
 
-/** En-tête des pages intérieures : fil d'Ariane, titre, chapeau, photo facultative. */
-defineProps<{
+/**
+ * En-tête des pages intérieures : fil d'Ariane, titre, chapeau, photo
+ * facultative, ou tout autre visuel passé dans l'emplacement « aside ».
+ */
+const props = defineProps<{
   title: string;
   lead?: string | null;
   trail?: { label: string; to: RouteLocationRaw }[];
@@ -12,12 +15,14 @@ defineProps<{
 }>();
 const { t } = useI18n();
 const localePath = useLocalePath();
+const slots = useSlots();
+const split = computed(() => !!props.image || !!slots.aside);
 </script>
 
 <template>
   <div class="mx-auto max-w-7xl px-5 pt-10 sm:px-8 lg:pt-14">
-    <div :class="image ? 'grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-14' : ''">
-      <div :class="image ? 'lg:col-span-7' : ''">
+    <div :class="split ? ['grid gap-10 lg:grid-cols-12 lg:gap-14', slots.aside ? 'lg:items-center' : 'lg:items-end'] : ''">
+      <div :class="split ? (slots.aside ? 'lg:col-span-6' : 'lg:col-span-7') : ''">
         <nav :aria-label="t('breadcrumb.label')">
           <ol class="flex flex-wrap gap-x-2 text-sm text-ardoise">
             <li>
@@ -34,7 +39,10 @@ const localePath = useLocalePath();
         <slot />
       </div>
 
-      <div v-if="image" class="relative aspect-[3/2] overflow-hidden rounded-bloc bg-brume lg:col-span-5">
+      <div v-if="slots.aside" class="lg:col-span-6">
+        <slot name="aside" />
+      </div>
+      <div v-else-if="image" class="relative aspect-[3/2] overflow-hidden rounded-bloc bg-brume lg:col-span-5">
         <AppImage
           :media="image"
           eager

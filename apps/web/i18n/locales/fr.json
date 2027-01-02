@@ -40,6 +40,8 @@
     "label": "Langue"
   },
   "footer": {
+    "platforms": "Nos plateformes",
+    "backToTop": "Haut de page",
     "tagline": "Plateformes, applications et services numériques, conçus en Guinée.",
     "contact": "Contact",
     "company": "Plan du site",
@@ -114,6 +116,15 @@
     "contact": "Écrivez-nous"
   },
   "products": {
+    "brief": "En bref",
+    "type": "Type",
+    "site": "Site",
+    "updated": "Mise à jour",
+    "enlarge": "Agrandir la capture {n}",
+    "viewer": "Captures de {name}",
+    "closeViewer": "Fermer",
+    "previous": "Capture précédente",
+    "next": "Capture suivante",
     "kind": {
       "PLATFORM": "Plateforme",
       "APPLICATION": "Application"

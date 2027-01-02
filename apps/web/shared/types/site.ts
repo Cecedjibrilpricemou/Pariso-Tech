@@ -17,6 +17,8 @@ export interface PublicSettings extends SiteSettings {
   images: Record<PageImageSlot, Media | null>;
   /** Logo choisi dans le back office, avec son icône PNG carrée. null : le P du site. */
   logo?: (Media & { icon: string }) | null;
+  /** Plateformes visibles, pour les liens du pied de page. */
+  platforms?: { slug: string; name: string }[];
 }
 
 export type SocialNetwork =

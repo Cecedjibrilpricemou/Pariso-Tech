@@ -310,6 +310,14 @@ describe('Contenus et médias (e2e)', () => {
     expect(page.body.logo.src).toMatch(/^\/api\/uploads\/.+\.webp$/);
     expect(page.body.screenshots).toHaveLength(1);
     expect(page.body.screenshots[0].srcset).toContain('480w');
+    expect(page.body.mobilePreview.src).toMatch(/^\/api\/uploads\/.+\.webp$/);
+
+    // Le pied de page liste les plateformes visibles, vers leur fiche.
+    const settings = await visitor.get('/api/public/settings').expect(200);
+    expect(settings.body.platforms).toContainEqual({
+      slug: 'afrika-school',
+      name: 'Afrika School',
+    });
 
     // Sur l'accueil, la carte montre la première capture en aperçu.
     const home = await visitor.get('/api/public/home').expect(200);
@@ -325,6 +333,10 @@ describe('Contenus et médias (e2e)', () => {
       .send({ isVisible: false })
       .expect(200);
     await visitor.get('/api/public/products/afrika-school').expect(404);
+    const after = await visitor.get('/api/public/settings').expect(200);
+    expect(
+      after.body.platforms.map((p: { slug: string }) => p.slug),
+    ).not.toContain('afrika-school');
 
     // Un identifiant d'image inexistant est refusé proprement.
     await api

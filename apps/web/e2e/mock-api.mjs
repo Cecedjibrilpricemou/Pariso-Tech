@@ -78,6 +78,8 @@ const someProducts = (count) =>
 const fresh = () => ({
   loggedIn: false,
   settings: { contact: { email: 'contact@exemple.test' } },
+  /** Réseaux et WhatsApp du site public (aucun sauf si un test en pose). */
+  publicExtras: {},
   profile: {
     id: 'a1',
     email: 'admin@exemple.test',
@@ -282,6 +284,12 @@ function route(method, path, query, body) {
     if (body?.preview) state.products[0] = { ...state.products[0], preview: shot(1440, 900), mobilePreview: body.mobile ? shot(390, 844) : null };
     return [200, {}];
   }
+  // Réseaux sociaux, téléphone et WhatsApp du pied de page.
+  if (key === 'POST /__test/public-extras') {
+    state.publicExtras = { socials: body?.socials, whatsapp: body?.whatsapp };
+    if (body?.phone) state.settings.contact = { ...state.settings.contact, phone: body.phone };
+    return [200, {}];
+  }
   if (key === 'POST /__test/services') return [200, (state.services = someServices(Number(body?.count ?? 0)), {})];
   if (key === 'POST /__test/slots') return [200, (state.slots = body ?? [], {})];
   if (key === 'POST /__test/sections') return [200, (state.sections = body ?? [], {})];
@@ -294,7 +302,31 @@ function route(method, path, query, body) {
 
   // Site public
   if (key === 'GET /api/public/settings')
-    return [200, { contact: state.settings.contact ?? {}, whatsapp: {}, socials: {}, images: {}, logo: publicLogo() }];
+    return [
+      200,
+      {
+        contact: state.settings.contact ?? {},
+        whatsapp: state.publicExtras.whatsapp ?? {},
+        socials: state.publicExtras.socials ?? {},
+        images: {},
+        logo: publicLogo(),
+        platforms: state.products.map(({ slug, name }) => ({ slug, name })),
+      },
+    ];
+  if (method === 'GET' && path.startsWith('/api/public/products/')) {
+    const product = state.products.find((p) => p.slug === path.split('/').pop());
+    if (!product) return [404, { message: 'Application introuvable.' }];
+    return [
+      200,
+      {
+        ...product,
+        description: 'La plateforme suit chaque élève.\nElle prépare aussi les bulletins.',
+        // Trois captures : une haute (page entière) et deux à l'écran.
+        screenshots: [shot(1440, 2700), shot(1440, 900), shot(1280, 800)],
+        updatedAt: '2026-12-20T09:00:00.000Z',
+      },
+    ];
+  }
   if (key === 'GET /api/public/home')
     return [
       200,

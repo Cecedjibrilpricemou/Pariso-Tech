@@ -48,5 +48,7 @@ export const useSiteStore = defineStore('site', () => {
     return Boolean(email || phone || address || whatsappUrl.value);
   });
 
-  return { settings, load, contact, whatsappUrl, socials, hasContact, pageImage };
+  const platforms = computed(() => settings.value?.platforms ?? []);
+
+  return { settings, load, contact, whatsappUrl, socials, hasContact, pageImage, platforms };
 });
