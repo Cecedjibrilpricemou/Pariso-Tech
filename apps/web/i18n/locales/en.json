@@ -40,6 +40,8 @@
     "label": "Language"
   },
   "footer": {
+    "platforms": "Our platforms",
+    "backToTop": "Back to top",
     "tagline": "Digital platforms, apps and services, built in Guinea.",
     "contact": "Contact",
     "company": "Site map",
@@ -114,6 +116,15 @@
     "contact": "Write to us"
   },
   "products": {
+    "brief": "At a glance",
+    "type": "Type",
+    "site": "Website",
+    "updated": "Updated",
+    "enlarge": "Enlarge screenshot {n}",
+    "viewer": "{name} screenshots",
+    "closeViewer": "Close",
+    "previous": "Previous screenshot",
+    "next": "Next screenshot",
     "kind": {
       "PLATFORM": "Platform",
       "APPLICATION": "App"

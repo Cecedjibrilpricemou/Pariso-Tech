@@ -17,3 +17,10 @@ export function summary(text: string | null | undefined, max = 155): string {
   if (clean.length <= max) return clean;
   return `${clean.slice(0, clean.lastIndexOf(' ', max - 1)).trim()}…`;
 }
+
+/** Numéro guinéen affiché par groupes : « +224 620 00 00 01 ». Autres numéros : tels quels. */
+export function displayPhone(phone: string): string {
+  const compact = phone.replace(/\s/g, '');
+  const m = /^\+224(\d{3})(\d{2})(\d{2})(\d{2})$/.exec(compact);
+  return m ? `+224 ${m[1]} ${m[2]} ${m[3]} ${m[4]}` : phone;
+}

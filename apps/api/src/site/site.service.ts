@@ -48,11 +48,18 @@ export class SiteService {
    * photos d'en-tête des pages intérieures et logo du site.
    */
   async settings(locale: Locale) {
-    const rows = await this.prisma.setting.findMany({
-      where: {
-        key: { in: ['contact', 'whatsapp', 'socials', 'page_images', 'brand'] },
-      },
-    });
+    const [rows, platforms] = await Promise.all([
+      this.prisma.setting.findMany({
+        where: {
+          key: { in: ['contact', 'whatsapp', 'socials', 'page_images', 'brand'] },
+        },
+      }),
+      // Liens du pied de page vers les fiches des plateformes.
+      this.prisma.product.findMany({
+        ...VISIBLE,
+        select: { slug: true, name: true },
+      }),
+    ]);
     const value = (key: string) =>
       rows.find((r) => r.key === key)?.value as
         Record<string, unknown> | undefined;
@@ -60,6 +67,7 @@ export class SiteService {
     const { logo } = await this.images('brand', brand, locale);
     return {
       ...contactSettings(rows),
+      platforms,
       images: await this.images('page_images', value('page_images'), locale),
       // Logo absent, supprimé ou privé : null, le site garde son P.
       logo:
@@ -379,7 +387,11 @@ export class SiteService {
   async product(slug: string, locale: Locale) {
     const p = await this.prisma.product.findFirst({
       where: { slug, isVisible: true },
-      include: { logo: MEDIA_SELECT, screenshots: GALLERY_INCLUDE },
+      include: {
+        logo: MEDIA_SELECT,
+        mobilePreview: MEDIA_SELECT,
+        screenshots: GALLERY_INCLUDE,
+      },
     });
     if (!p) throw new NotFoundException('Application introuvable.');
     return {
@@ -390,6 +402,7 @@ export class SiteService {
       description: localize(p.description, locale),
       websiteUrl: p.websiteUrl,
       logo: publicMedia(p.logo, locale),
+      mobilePreview: publicMedia(p.mobilePreview, locale),
       screenshots: publicGallery(p.screenshots, locale),
       updatedAt: p.updatedAt,
     };
