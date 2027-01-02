@@ -20,6 +20,7 @@ export class ProductsService extends CollectionService<
   protected readonly entity = 'product';
   protected override readonly include = {
     logo: MEDIA_SELECT,
+    mobilePreview: MEDIA_SELECT,
     screenshots: GALLERY_INCLUDE,
   };
   protected get delegate() {

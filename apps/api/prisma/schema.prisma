@@ -155,6 +155,7 @@ model Media {
   createdAt    DateTime @default(now())
 
   productLogos       Product[]           @relation("ProductLogo")
+  productMobilePreviews Product[]        @relation("ProductMobilePreview")
   productScreenshots ProductScreenshot[]
   projectCovers      Project[]           @relation("ProjectCover")
   projectImages      ProjectImage[]
@@ -224,6 +225,8 @@ model Product {
   /// Bilingue.
   description Json
   logoId      String?     @db.Uuid
+  /// Capture au format téléphone, posée devant l'ordinateur sur l'accueil.
+  mobilePreviewId String? @db.Uuid
   websiteUrl  String?
   position    Int         @default(0)
   isVisible   Boolean     @default(true)
@@ -231,6 +234,7 @@ model Product {
   updatedAt   DateTime    @updatedAt
 
   logo        Media?              @relation("ProductLogo", fields: [logoId], references: [id], onDelete: SetNull)
+  mobilePreview Media?            @relation("ProductMobilePreview", fields: [mobilePreviewId], references: [id], onDelete: SetNull)
   screenshots ProductScreenshot[]
   requests    Request[]
 

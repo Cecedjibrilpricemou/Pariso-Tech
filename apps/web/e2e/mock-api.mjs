@@ -44,6 +44,18 @@ const KALAN = {
   websiteUrl: 'https://kalan.exemple.test',
 };
 
+/** Capture servie par la fausse API (l'icône du site, quelle que soit la taille annoncée). */
+const shot = (width, height) => ({ src: `/api/uploads/capture-${width}.webp`, srcset: '', width, height, alt: '' });
+
+/** N services de test, chacun avec une icône. */
+const someServices = (count) =>
+  Array.from({ length: count }, (_, i) => ({
+    slug: `service-${i + 1}`,
+    title: `Service ${i + 1}`,
+    description: 'Conception, développement et mise en ligne, avec un suivi après le lancement.',
+    icon: ['webapp', 'mobile', 'ai', 'maintenance'][i % 4],
+  }));
+
 /** N plateformes de test : textes courts et longs, avec ou sans site. */
 const someProducts = (count) =>
   Array.from({ length: count }, (_, i) =>
@@ -100,6 +112,8 @@ const fresh = () => ({
   ],
   /** Plateformes de l'accueil (une seule sauf si un test en pose d'autres). */
   products: [KALAN],
+  /** Services de l'accueil (aucun sauf si un test en pose). */
+  services: null,
   /** Créneaux de démo du back office (vides sauf si un test en pose). */
   slots: [],
   /** Blocs de l'accueil (les plateformes seules sauf si un test en pose d'autres). */
@@ -262,7 +276,13 @@ function route(method, path, query, body) {
   if (key === 'POST /__test/reset') return [200, (state = fresh(), {})];
   if (key === 'GET /__test/state') return [200, state];
   if (key === 'POST /__test/login') return [200, (state.loggedIn = true, {})];
-  if (key === 'POST /__test/products') return [200, (state.products = someProducts(Number(body?.count ?? 1)), {})];
+  if (key === 'POST /__test/products') {
+    state.products = someProducts(Number(body?.count ?? 1));
+    // Captures : ordinateur (1440 × 900) et, si demandé, téléphone (390 × 844).
+    if (body?.preview) state.products[0] = { ...state.products[0], preview: shot(1440, 900), mobilePreview: body.mobile ? shot(390, 844) : null };
+    return [200, {}];
+  }
+  if (key === 'POST /__test/services') return [200, (state.services = someServices(Number(body?.count ?? 0)), {})];
   if (key === 'POST /__test/slots') return [200, (state.slots = body ?? [], {})];
   if (key === 'POST /__test/sections') return [200, (state.sections = body ?? [], {})];
   if (key === 'POST /__test/no-codes') return [200, (state.profile.recoveryCodesLeft = 0, {})];
@@ -284,7 +304,7 @@ function route(method, path, query, body) {
         sections: state.sections,
         keyFigures: null,
         products: state.products,
-        services: null,
+        services: state.services,
         projects: null,
         testimonials: null,
         reviews: null,

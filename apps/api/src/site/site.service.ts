@@ -117,6 +117,7 @@ export class SiteService {
           ...VISIBLE,
           include: {
             logo: MEDIA_SELECT,
+            mobilePreview: MEDIA_SELECT,
             // Première capture : aperçu de la plateforme sur sa carte.
             screenshots: { ...GALLERY_INCLUDE, take: 1 },
           },
@@ -194,6 +195,7 @@ export class SiteService {
           logo: publicMedia(p.logo, locale),
           websiteUrl: p.websiteUrl,
           preview: publicMedia(p.screenshots[0]?.media ?? null, locale),
+          mobilePreview: publicMedia(p.mobilePreview, locale),
         })) ?? null,
       services:
         services?.map((s) => ({

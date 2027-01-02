@@ -41,6 +41,8 @@ export interface ProductSummary {
   logo: Media | null;
   /** Première capture, sur la carte de l'accueil. */
   preview?: Media | null;
+  /** Capture au format téléphone, posée devant l'ordinateur. */
+  mobilePreview?: Media | null;
   /** Adresse du site de la plateforme, si elle en a un. */
   websiteUrl?: string | null;
 }

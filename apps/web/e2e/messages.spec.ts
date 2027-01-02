@@ -20,8 +20,14 @@ test.describe('Écrivez-nous (accueil)', () => {
     await section.getByLabel('Votre nom').fill('Fanta Diallo');
     await section.getByLabel('Votre e-mail').fill('fanta@exemple.test');
     await section.getByLabel(/Téléphone/).fill('620 00 00 01');
-    await section.getByLabel('Sujet').selectOption('PROJECT');
+    // Sujet : des puces à cocher, « Une question » par défaut.
+    const subject = section.getByRole('radiogroup', { name: 'Sujet' });
+    await expect(subject.getByRole('radio', { name: 'Une question' })).toBeChecked();
+    await subject.getByText('Un projet').click();
+    await expect(subject.getByRole('radio', { name: 'Un projet' })).toBeChecked();
+    await expect(section.getByText('0 / 2000')).toBeVisible();
     await section.getByLabel('Votre message').fill('Nous voulons une application de livraison.');
+    await expect(section.getByText('42 / 2000')).toBeVisible();
     await noOverflow(page);
     await send.click();
 

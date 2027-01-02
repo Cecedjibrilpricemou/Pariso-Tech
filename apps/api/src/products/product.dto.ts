@@ -43,6 +43,9 @@ export class CreateProductDto {
   @MediaIdField()
   logoId?: string | null;
 
+  @MediaIdField()
+  mobilePreviewId?: string | null;
+
   @HttpsUrlField()
   websiteUrl?: string | null;
 

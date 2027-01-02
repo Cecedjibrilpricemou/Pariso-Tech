@@ -356,6 +356,8 @@
     "requestHint": "Need a quote or a demo?",
     "requestLink": "Send a request",
     "direct": "Prefer to reach us directly:",
+    "whatsappHint": "Chat with the team directly.",
+    "emailTitle": "Email",
     "name": "Your name",
     "email": "Your email",
     "phone": "Phone",
