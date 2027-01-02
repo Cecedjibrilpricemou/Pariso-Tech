@@ -356,6 +356,8 @@
     "requestHint": "Besoin d’un devis ou d’une démonstration ?",
     "requestLink": "Faites une demande",
     "direct": "Vous préférez nous joindre directement :",
+    "whatsappHint": "Discutez avec l’équipe en direct.",
+    "emailTitle": "E-mail",
     "name": "Votre nom",
     "email": "Votre e-mail",
     "phone": "Téléphone",

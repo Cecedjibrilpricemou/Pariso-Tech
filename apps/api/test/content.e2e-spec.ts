@@ -262,8 +262,8 @@ describe('Contenus et médias (e2e)', () => {
   });
 
   it('gère une application avec logo et captures ordonnées, et sa fiche publique', async () => {
-    const [logo, shot1, shot2] = await Promise.all(
-      [400, 1200, 1300].map(
+    const [logo, shot1, shot2, phone] = await Promise.all(
+      [400, 1200, 1300, 390].map(
         async (w) =>
           (
             await api
@@ -284,9 +284,11 @@ describe('Contenus et médias (e2e)', () => {
         },
         description: { fr: 'Description complète.' },
         logoId: logo.id,
+        mobilePreviewId: phone.id,
         screenshotIds: [shot2.id, shot1.id],
       })
       .expect(201);
+    expect(created.body.mobilePreview.id).toBe(phone.id);
     expect(created.body.slug).toBe('afrika-school');
     expect(
       created.body.screenshots.map((s: { mediaId: string }) => s.mediaId),
@@ -315,6 +317,8 @@ describe('Contenus et médias (e2e)', () => {
       (p: { slug: string }) => p.slug === 'afrika-school',
     );
     expect(card.preview.srcset).toContain('480w');
+    // Et l'aperçu mobile, pour le téléphone posé devant l'ordinateur.
+    expect(card.mobilePreview.src).toMatch(/^\/api\/uploads\/.+\.webp$/);
 
     await api
       .patch(`/api/admin/products/${created.body.id}`)

@@ -83,3 +83,46 @@ test.describe('Accueil : grille des plateformes', () => {
     await expect(page.locator('#plateformes').getByRole('button', { name: /Tout afficher/ })).toHaveCount(0);
   });
 });
+
+test.describe('Accueil : aperçu dans un ordinateur', () => {
+  test('capture dans l’ordinateur, téléphone posé devant quand il y a un aperçu mobile', async ({ page, mock, request }) => {
+    void mock;
+    await request.post('http://127.0.0.1:3101/__test/products', { data: { count: 1, preview: true, mobile: true } });
+    await page.goto('/');
+    const card = page.locator('#plateformes').getByRole('listitem').first();
+    await expect(card.locator('.ordinateur img')).toHaveAttribute('src', '/api/uploads/capture-1440.webp');
+    await expect(card.locator('.telephone img')).toHaveAttribute('src', '/api/uploads/capture-390.webp');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  });
+
+  test('sans aperçu mobile, l’ordinateur seul ; sans capture, il montre le nom', async ({ page, mock, request }) => {
+    void mock;
+    await request.post('http://127.0.0.1:3101/__test/products', { data: { count: 2, preview: true } });
+    await page.goto('/');
+    const [first, second] = await page.locator('#liste-plateformes > li').all();
+    await expect(first!.locator('.ordinateur img')).toBeVisible();
+    await expect(first!.locator('.telephone')).toHaveCount(0);
+    await expect(second!.locator('.ordinateur')).toContainText('Plateforme 2');
+  });
+});
+
+test.describe('Accueil : nos services', () => {
+  test('des cartes avec leur icône, la dernière ligne incomplète centrée', async ({ page, mock, request, isMobile }) => {
+    void mock;
+    await request.post('http://127.0.0.1:3101/__test/sections', { data: [{ key: 'services', title: null, subtitle: null }] });
+    await request.post('http://127.0.0.1:3101/__test/services', { data: { count: 4 } });
+    await page.goto('/');
+    const items = page.locator('#services li');
+    await expect(items).toHaveCount(4);
+    for (const item of await items.all()) await expect(item.locator('svg').first()).toBeVisible();
+    await expect(items.last().getByRole('link', { name: /Demander un devis/ })).toHaveAttribute('href', '/demande?type=devis&service=service-4');
+
+    if (!isMobile) {
+      // 3 par ligne : la 4e carte, seule sur sa ligne, est au milieu.
+      const list = (await page.locator('#services ul').boundingBox())!;
+      const last = (await items.last().boundingBox())!;
+      expect(Math.abs(last.x + last.width / 2 - (list.x + list.width / 2))).toBeLessThan(2);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  });
+});
